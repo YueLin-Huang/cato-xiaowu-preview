@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>笔记本</title>
+<style>
+/* 笔记本（第 3 版）：把层级理清楚
+   ① 第 2 版的问题：日记和笔记混在一个列表里，又按分类（全部/日记/灵感/生活/读书）分、又按时间（今天/昨天）分，每行还带「分类 · 正文」，一眼看过去有四五层。
+   ② 现在只分两样，左上角切换（和日程页的「待办 | 日历」是同一个位置、同一个样子）：
+      · 笔记：一行 = 标题 + 一句正文，按今天 / 昨天 / 最近 7 天排。
+      · 日记：一天一篇，灰色小字写日期，下面直接就是那天写的话，不用点开也能看。
+   ③ 全页只有两种字：灰色小字 = 说明（日期、分组），黑字 = 内容。日程页用的是同一套。
+   ④ 点开：笔记是标题接过去，日记是那段话接过去；返回再接回来。右下角圆钮：在「笔记」里 = 记一条，在「日记」里 = 写今天。 */
+:root{--bg:#F7F7F6;--ink:#1D1B1C;--txt:#2B2729;--sub:#9B9799;--faint:#CFCBCD;--line:#E7E4E3;--pill:#ECEBEA;--ac:#D9819F;--acbg:#FBE7EE}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:170px;background:linear-gradient(rgba(247,247,246,0),var(--bg) 44%);pointer-events:none;z-index:8}
+/* 列表 */
+#app{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity .28s ease}
+#app.in{opacity:1}
+#top{flex:none;display:flex;align-items:center;padding:56px 16px 0 20px;height:100px}
+#seg{display:flex;padding:3px;border-radius:19px;background:var(--pill)}
+#seg button{flex:none;height:32px;padding:0 18px;border-radius:16px;color:var(--sub);font-size:15px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
+#seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:0 20px 170px;transition:opacity .16s ease}
+#list>div{min-height:calc(100% + 1px)}
+/* 说明：灰色小字 */
+.gh,.dl{font-size:15px;line-height:22px;color:var(--sub)}
+.gh{margin:24px 0 2px}.gh:first-child{margin-top:14px}
+/* 笔记：标题 + 一句正文 */
+.nt{display:block;width:100%;text-align:left;padding:10px 0 11px}
+.nt b{display:block;font-size:17px;line-height:24px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt small{display:block;margin-top:2px;font-size:14px;line-height:20px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt:active,.de:active{opacity:.55}
+/* 日记：日期 + 那天写的话 */
+.de{padding:0 0 30px;cursor:pointer}.de:first-child{padding-top:14px}
+.dl{margin:0 0 6px}
+.dt{font-size:17.5px;line-height:1.8;color:var(--txt);max-height:189px;overflow:hidden}
+.dt p{margin:0 0 18px}.dt p:last-child{margin:0}
+.dt.more{-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.none{margin:64px 0;text-align:center;font-size:14px;color:var(--faint)}
+/* 打开一篇（看和写是同一页） */
+#rd{position:absolute;inset:0;z-index:5;visibility:hidden;pointer-events:none}
+#rd.on{visibility:visible;pointer-events:auto}
+#pg{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:122px 20px 220px}
+#rh{position:absolute;left:0;right:0;top:0;height:116px;padding:56px 16px 0;z-index:3;pointer-events:none;background:linear-gradient(var(--bg) 78%,rgba(247,247,246,0));transition:opacity .25s ease}
+#rh>*{pointer-events:auto}
+.rb{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);color:#26222A;display:grid;place-items:center;box-shadow:0 2px 12px rgba(60,40,60,.08)}
+.rb svg{width:22px;height:22px}
+.rb:active{transform:scale(.96)}
+#ti,#bd{outline:none;-webkit-user-select:text;user-select:text;word-break:break-word}
+#ti{font-size:26px;line-height:36px;font-weight:500;min-height:36px;transform-origin:0 0}
+#ti:empty::before{content:"标题";color:var(--faint)}
+#me{margin:6px 0 22px;font-size:15px;line-height:22px;color:var(--sub)}
+#pg.dia #me{display:none}#pg.dia #ti{margin-bottom:20px}
+#bd{font-size:17.5px;line-height:1.8;color:var(--txt);min-height:260px;transform-origin:0 0}
+#bd>p,#bd>div{margin:0 0 18px}
+#bd:empty::before{content:"写点什么…";color:var(--faint)}
+.fx{transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+/* 单独打开这一页时（不在小屋里）自己带一个圆钮；在小屋里用小屋右下角那个 */
+#add{position:fixed;right:20px;bottom:44px;z-index:9;width:56px;height:56px;border-radius:50%;border:1px solid rgba(176,104,138,.38);color:#b0688a;display:none;place-items:center;transition:opacity .25s,transform .3s}
+#add svg{width:22px;height:22px}
+body.solo #add{display:grid}
+body.rd #add{opacity:0;transform:scale(.7);pointer-events:none}
+#tip{position:fixed;left:50%;bottom:118px;transform:translate(-50%,6px);padding:8px 16px;border-radius:18px;background:rgba(29,27,28,.84);color:#fff;font-size:13px;opacity:0;transition:opacity .25s,transform .3s;z-index:40;pointer-events:none;white-space:nowrap}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><div id="seg"><button data-v="n">笔记</button><button data-v="d">日记</button></div></div>
+  <div id="list"></div>
+</div>
+<div id="rd" aria-hidden="true">
+  <div id="pg">
+    <div id="ti" contenteditable="true" spellcheck="false"></div>
+    <div id="me"></div>
+    <div id="bd" contenteditable="true" spellcheck="false"></div>
+  </div>
+  <div id="rh"><button class="rb" id="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg></button></div>
+</div>
+<button id="add" aria-label="写"><svg viewBox="0 0 24 24"><path d="M5 19l1-4L16.500 4.500a1.800 1.800 0 0 1 2.600 0l.4.4a1.800 1.800 0 0 1 0 2.600L9 18z"/><path d="M14.500 6.500l3 3"/></svg></button>
+<div id="tip"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=m=>{try{if(parent!==window)parent.postMessage(m,'*')}catch(e){}};
+// ---------- 内容（演示里的「今天」和日程页一样：11月23日 周一） ----------
+const TODAY='11月23日',TODAY_T='11月23日 周一';
+// k: n = 笔记，d = 日记；d = 几天前写的
+const BASE=[
+ {id:'n1',k:'n',d:0,m:'11月23日',t:'读书笔记｜消费主义和新穷人',p:['书里有一个说法让我停下来想了很久：好的商业模式，往往不是靠某一个特别厉害的人撑起来的，而是把每个环节都做成可以替换、可以复制的标准。','比如连锁咖啡店，新来的兼职第一天就能上手，因为流程已经被拆得足够细。店不需要花半年去培养一个人，人也随时可以换。这样的模式，天然适合放大。','反过来想，对一个人来说，真正值钱的是什么？是能把自己做成的事情，沉淀成别人也能照着做的方法。以前是写成流程文档，现在可能是做成一个 AI 工作流。','一个人做好一件事，影响的是自己；把它变成工具，影响的就是一群人。','记一个提醒给自己：做完一件事，多花十分钟想想，能不能把它留下来。']},
+ {id:'n2',k:'n',d:0,m:'11月23日',t:'表情包：咪生气的时候',p:['耳朵往后压，尾巴甩一下，但眼睛还是圆的——生气也不凶。']},
+ {id:'n4',k:'n',d:1,m:'11月22日',t:'小屋改版想法',p:['画面是内容，界面是相框。界面不从画面里取颜色，不抢画面。','日程页要干净、整洁、清晰，元素越少越好。粉色只表示「现在」。','笔记本也一样：一行只留标题和一句话。']},
+ {id:'n7',k:'n',d:4,m:'11月19日',t:'猫猫用品清单',p:['猫粮快吃完了，下周一前补货。','逗猫棒换一根新的，旧的羽毛掉光了。','猫砂选无尘款。']},
+ {id:'n8',k:'n',d:4,m:'11月19日',t:'专注页：场景是主角',p:['咪坐在角落，和你一起看窗外。','白噪音自己做，不要 AI 生成的。']},
+ {id:'n9',k:'n',d:6,m:'11月17日',t:'周末想去的地方',p:['湖边那家书店，下午人少。','新开的花市，周日早上去。']},
+ {id:'d1',k:'d',d:0,t:'11月23日 周一',p:['早上去买了花，咪一直盯着花瓶看，看了很久。','下午太阳很好，窗台暖暖的。']},
+ {id:'d2',k:'d',d:1,t:'11月22日 周日',p:['出去看电影。回来路上买了热可可，咪在窗边等我。']},
+ {id:'d3',k:'d',d:3,t:'11月20日 周五',p:['下雨，一整天都在家改图。','晚上雨停了，窗外很安静。']},
+ {id:'d4',k:'d',d:5,t:'11月18日 周三',p:['加班到很晚。到家的时候咪已经睡了，窝在我的外套上。']}];
+// 自己记的、改过的，存在这台设备上
+const KEY='mi-notes3';let ST={add:[],ed:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.add)&&s.ed)ST=s}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const all=()=>ST.add.concat(BASE).map(n=>ST.ed[n.id]?Object.assign({},n,ST.ed[n.id]):n);
+const grp=d=>d===0?'今天':d===1?'昨天':d<=7?'最近 7 天':'更早';
+let view='n',cur=null,isNew=false,busy=false,tT=0;
+const app=$('#app'),list=$('#list'),rd=$('#rd'),pg=$('#pg'),rh=$('#rh'),ti=$('#ti'),me=$('#me'),bd=$('#bd');
+const tip=t=>{const e=$('#tip');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),1500)};
+const paras=p=>p.map(x=>'<p>'+esc(x)+'</p>').join('');
+// ---------- 列表 ----------
+function drawSeg(){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===view))}
+function drawList(){const N=all().filter(n=>n.k===view);let h='',last='';
+ if(view==='n')N.forEach(n=>{const g=grp(n.d);if(g!==last){h+='<div class="gh">'+g+'</div>';last=g}
+  h+='<button class="nt" data-id="'+n.id+'"><b>'+esc(n.t)+'</b><small>'+esc(n.p[0]||'')+'</small></button>'});
+ else N.forEach(n=>{h+='<div class="de" data-id="'+n.id+'"><div class="dl">'+(n.d===0?'今天 · ':n.d===1?'昨天 · ':'')+esc(n.t)+'</div><div class="dt">'+paras(n.p)+'</div></div>'});
+ list.innerHTML='<div>'+(h||'<div class="none">'+(view==='n'?'还没有笔记':'还没有写过日记')+'</div>')+'</div>';
+ list.querySelectorAll('.dt').forEach(e=>e.classList.toggle('more',e.scrollHeight>e.clientHeight+2))}
+function setView(v){if(v===view)return;view=v;drawSeg();list.style.opacity='0';setTimeout(()=>{drawList();list.scrollTop=0;list.style.opacity='1'},150)}
+// ---------- 打开 / 返回：笔记是标题接过去，日记是那段话接过去 ----------
+const SC=17/26,srcOf=(row,dia)=>row&&row.querySelector(dia?'.dt':'b');
+function place(el,src,sc){const z=el.getBoundingClientRect(),a=src.getBoundingClientRect();el.style.transform='translate('+(a.left-z.left)+'px,'+(a.top-z.top)+'px)'+(sc===1?'':' scale('+sc+')')}
+function open(n,row){if(busy)return;busy=true;cur=n;const dia=n.k==='d',mv=dia?bd:ti;
+ pg.classList.toggle('dia',dia);ti.textContent=n.t;ti.contentEditable=dia?'false':'true';me.textContent=dia?'':n.m;bd.innerHTML=paras(n.p);
+ pg.scrollTop=0;rd.classList.add('on');rd.setAttribute('aria-hidden','false');document.body.classList.add('rd');post({cab:'nbRd',on:true});
+ [ti,me,bd].forEach(e=>{e.classList.remove('fx');e.style.transition='';e.style.transitionDelay='';e.style.opacity='0';e.style.transform='translateY(10px)'});
+ rh.style.transition='none';rh.style.opacity='0';
+ const src=srcOf(row,dia);mv.style.transform='none';
+ if(src&&(dia||ti.getBoundingClientRect().height<40)){mv.style.opacity='1';place(mv,src,dia?1:SC);src.style.visibility='hidden'}else mv.style.transform='translateY(10px)';
+ app.style.pointerEvents='none';app.classList.remove('in');
+ void pg.offsetWidth;// 先让起点落定，再开始动
+ rh.style.transition='';rh.style.opacity='1';
+ [mv].concat([ti,me,bd].filter(e=>e!==mv)).forEach((e,i)=>{e.classList.add('fx');e.style.transitionDelay=(i?.08+i*.06:0)+'s';e.style.opacity='1';e.style.transform='none'});
+ setTimeout(()=>{busy=false;if(src)src.style.visibility='';if(isNew)try{bd.focus()}catch(e){}},520)}
+function read(){const t=ti.innerText.replace(/\s+/g,' ').trim(),p=bd.innerText.split(/\n+/).map(s=>s.trim()).filter(Boolean);return{t,p}}
+function save(){const r=read(),o=cur,dia=o.k==='d';
+ if(isNew){if(!r.p.length&&(dia||!r.t))return false;const n=Object.assign({},o,{t:dia?o.t:(r.t||r.p[0].slice(0,18)),p:r.p});ST.add.unshift(n);keep();cur=n;tip(dia?'写好了':'记下了');return true}
+ const t=dia?o.t:(r.t||o.t);if(t!==o.t||JSON.stringify(r.p)!==JSON.stringify(o.p)){const i=ST.add.findIndex(x=>x.id===o.id);
+  if(i>=0)Object.assign(ST.add[i],{t,p:r.p});else ST.ed[o.id]={t,p:r.p};keep();cur=Object.assign({},o,{t,p:r.p})}
+ return true}
+function close(){if(busy||!rd.classList.contains('on'))return;busy=true;try{document.activeElement&&document.activeElement.blur()}catch(e){}
+ const ok=save(),dia=cur.k==='d',mv=dia?bd:ti;isNew=false;
+ drawList();list.style.opacity='1';
+ const row=ok&&[...list.querySelectorAll('.nt,.de')].find(x=>x.dataset.id===cur.id),src=srcOf(row,dia);
+ if(row){const lr=list.getBoundingClientRect(),rr=row.getBoundingClientRect();if(rr.top<lr.top+4||rr.top>innerHeight-220)list.scrollTop+=rr.top-lr.top-40}
+ if(ok){ti.textContent=cur.t;if(dia)bd.innerHTML=paras(cur.p)}
+ [ti,me,bd].forEach(e=>{e.classList.remove('fx');e.style.transitionDelay=''});
+ [ti,me,bd].filter(e=>e!==mv).forEach(e=>{e.style.transition='opacity .16s ease';e.style.opacity='0'});rh.style.opacity='0';
+ void pg.offsetWidth;
+ if(src&&(dia||ti.getBoundingClientRect().height<40)){src.style.visibility='hidden';mv.style.transition='transform .42s cubic-bezier(.4,0,.2,1)';place(mv,src,dia?1:SC)}
+ else{mv.style.transition='opacity .16s ease';mv.style.opacity='0'}
+ setTimeout(()=>app.classList.add('in'),60);
+ setTimeout(()=>{if(src)src.style.visibility='';rd.classList.remove('on');rd.setAttribute('aria-hidden','true');document.body.classList.remove('rd');post({cab:'nbRd',on:false});
+  [ti,me,bd].forEach(e=>{e.style.transition='';e.style.transform='';e.style.opacity=''});app.style.pointerEvents='';busy=false},440)}
+// 圆钮：笔记里 = 记一条；日记里 = 写今天（今天写过了就接着写）
+function write(){if(busy||rd.classList.contains('on'))return;
+ if(view==='d'){const row=[...list.querySelectorAll('.de')].find(x=>{const n=all().find(y=>y.id===x.dataset.id);return n&&n.d===0});
+  if(row){isNew=false;return open(all().find(y=>y.id===row.dataset.id),row)}
+  isNew=true;return open({id:'u'+Date.now(),k:'d',d:0,t:TODAY_T,p:[]},null)}
+ isNew=true;open({id:'u'+Date.now(),k:'n',d:0,m:TODAY,t:'',p:[]},null)}
+// ---------- 点 ----------
+document.addEventListener('click',e=>{const t=e.target;
+ const s=t.closest('#seg button');if(s)return setView(s.dataset.v);
+ const r=t.closest('.nt,.de');if(r){const n=all().find(x=>x.id===r.dataset.id);if(n){isNew=false;open(n,r)}return}
+ if(t.closest('#back'))return close();
+ if(t.closest('#add'))return write()});
+// 标题里回车 = 跳到正文；粘贴只留纯文字
+ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bd.focus()}});
+[ti,bd].forEach(el=>el.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');try{document.execCommand('insertText',false,s)}catch(er){}}));
+// 从左边缘往右滑也能返回
+let sx=null;document.addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=rd.classList.contains('on')&&x<30?x:null},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;if(e.changedTouches[0].clientX-sx>70)close();sx=null},{passive:true});
+// 小屋那边：右下角圆钮
+window.addEventListener('message',e=>{const d=e&&e.data;if(!d||!d.cab)return;if(d.cab==='nbNew')write()});
+// 小屋里有右下角那个圆钮就用它；单独打开这一页时，自己带一个
+let host=false;try{host=parent!==window&&!!parent.document.querySelector('.h2-send')}catch(e){}
+if(!host)document.body.classList.add('solo');
+drawSeg();drawList();void app.offsetWidth;app.classList.add('in');
+window.__nb={close,write,view:setView};
+}
+</script>
+</body>
+</html>
