@@ -444,7 +444,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 .c2-av{width:34px;height:34px;box-shadow:0 1px 8px rgba(60,40,60,.1)}
 .c2-who:active{opacity:.6}
 
-/* ---------- V21 拆解：便签贴到镜头玻璃上 → 一张一张划走 ---------- */
+/* ---------- V22 拆解：便签贴到镜头玻璃上 → 一张一张，一刀划开 ---------- */
 .gd{position:absolute;inset:0;z-index:7;overflow:hidden;visibility:hidden;pointer-events:none;color:#fff;transition:visibility 0s 560ms;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gd.on{visibility:visible;pointer-events:auto;transition:none}
 .g-on .h2-nav,.g-on .h2-send{opacity:0 !important;pointer-events:none !important}
@@ -516,6 +516,21 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 @keyframes gdRpB{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(2.5)}}
 .gd-x{position:absolute;right:16px;top:56px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;align-items:center;justify-content:center}
 .gd[data-ph="fin"] .gd-x{opacity:0;pointer-events:none}
+/* V22 一刀划开。刀光画在一张画布上 */
+.gd-tr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:12}
+/* 裂开的两半：各是一整张便签的副本，外面套一层只露出刀口一侧 */
+.ct{position:absolute;inset:0;pointer-events:none;z-index:10;will-change:transform,opacity}
+.ct .nt{transition:none}
+.ct .nt .nt-in{animation:none !important;opacity:1;transform:rotate(var(--r))}
+.ct .nt .nt-b,.ct .nt .nt-c{animation:none !important}
+/* 刀口上的一道白光 */
+.gd-sl{position:absolute;z-index:11;height:3px;margin-top:-1.5px;border-radius:2px;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 16%,#fff 84%,rgba(255,255,255,0));box-shadow:0 0 12px 2px rgba(255,214,232,.9);animation:gdSl 280ms ease-out forwards}
+@keyframes gdSl{0%{opacity:1;clip-path:inset(-20px 100% -20px 0)}30%{opacity:1;clip-path:inset(-20px 0 -20px 0)}100%{opacity:0;clip-path:inset(-20px 0 -20px 0)}}
+/* 小纸屑 */
+.gd-fk{position:absolute;z-index:11;width:6px;height:4px;margin:-2px 0 0 -3px;border-radius:1px;background:#FFFDF8;pointer-events:none}
+/* 提示该在哪下刀：一道斜光从正中这张上面划过去 */
+.gd-ht{position:absolute;z-index:11;left:35px;top:408px;width:320px;height:3px;border-radius:2px;pointer-events:none;opacity:0;transform:rotate(-17deg);background:linear-gradient(90deg,rgba(226,96,146,0),rgba(226,96,146,.9) 30%,#fff 62%,rgba(226,96,146,.85) 80%,rgba(226,96,146,0));box-shadow:0 0 10px 2px rgba(232,110,158,.55);animation:gdHt 820ms ease-in-out forwards}
+@keyframes gdHt{0%{opacity:0;clip-path:inset(-20px 100% -20px 0)}25%{opacity:1}60%{opacity:1;clip-path:inset(-20px 0 -20px 0)}100%{opacity:0;clip-path:inset(-20px 0 -20px 0)}}
 @media (prefers-reduced-motion:reduce){.nt.on .nt-b,.nt.on .nt-c{animation:none}}
 </style>
 </helmet>
@@ -861,7 +876,7 @@ class Component extends DCLogic {
     return { say, out: [{ k: 'cat', x: say }] }
   }
 
-  // ---------- V21：拆解。便签一张一张贴到镜头玻璃上，再一张一张划走 ----------
+  // ---------- V22：拆解。便签一张一张贴到镜头玻璃上，再一张一张，一刀划开 ----------
   // 认出「现在的状态 + 想做的事」或「帮我把…拆一下」，给出这件事的名字和几件很小的事（演示用，写死了几组）
   guidePlan(text) {
     const t = String(text || '').trim()
@@ -881,7 +896,7 @@ class Component extends DCLogic {
   gSnd() {
     if (this._gs) return this._gs
     const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} }
-    const none = { AC: null, wake() {}, rest() {}, scribble() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, rip() {}, land() {}, fin() {}, buzz }
+    const none = { AC: null, wake() {}, rest() {}, scribble() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, rip() {}, land() {}, fin() {}, cut() {}, miss() {}, buzz }
     const C = window.AudioContext || window.webkitAudioContext
     if (!C) { this._gs = none; return none }
     try {
@@ -965,8 +980,20 @@ class Component extends DCLogic {
       const land = () => { const t = AC.currentTime; noise(t, 0.05, 'bandpass', 1500, 900, 0.7, 0.34, 0.002, 0.15); tone(t, 'sine', 120, 70, 0.45, 0.005, 0.14, 0.1) }
       // 全部划完：一串往上的音
       const fin = () => { const t = AC.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((f, j) => { tone(t + j * 0.09, 'sine', f, f, 0.22, 0.005, 1.5, 0.7); tone(t + j * 0.09, 'triangle', f, f, 0.07, 0.005, 0.6, 0.4) }); tone(t, 'sine', 130.81, 130.81, 0.3, 0.01, 1.0, 0.3) }
+      // 一刀划开：刀过去的「嚓」+ 纸裂开的「嘶啦」（几下碎的），跟着一声清亮的「叮」，一张比一张高
+      const cut = (i) => {
+        const t = AC.currentTime, f = F2[Math.min(i, F2.length - 1)]
+        noise(t, 0.09, 'highpass', 3800, 7500, 0.8, 0.5, 0.004, 0.1)
+        noise(t + 0.02, 0.17, 'bandpass', 2600, 1100, 1.6, 0.5, 0.01, 0.12)
+        ;[0.03, 0.055, 0.085, 0.12].forEach((d) => noise(t + d, 0.022, 'bandpass', 3000, 2000, 2, 0.32, 0.002, 0))
+        tone(t + 0.06, 'sine', f, f, 0.3, 0.004, 0.75, 0.5)
+        tone(t + 0.06, 'sine', f * 2, f * 2, 0.08, 0.004, 0.4, 0.5)
+        tone(t + 0.06, 'triangle', f / 2, f / 2, 0.1, 0.004, 0.3, 0.2)
+      }
+      // 没划到便签：只有刀带起来的一下风
+      const miss = () => { noise(AC.currentTime, 0.14, 'bandpass', 1200, 3200, 0.8, 0.12, 0.05, 0.05) }
       const safe = (fn) => (...a) => { try { fn(...a) } catch (e) {} }
-      this._gs = { AC, wake, rest, scribble: safe(scribble), whoosh: safe(whoosh), slap: safe(slap), tap: safe(tap), chime: safe(chime), rip: safe(rip), land: safe(land), fin: safe(fin), buzz }
+      this._gs = { AC, wake, rest, scribble: safe(scribble), whoosh: safe(whoosh), slap: safe(slap), tap: safe(tap), chime: safe(chime), rip: safe(rip), land: safe(land), fin: safe(fin), cut: safe(cut), miss: safe(miss), buzz }
     } catch (e) { this._gs = none }
     return this._gs
   }
@@ -975,7 +1002,7 @@ class Component extends DCLogic {
     if (g && g.tm) { g.tm.forEach((id) => clearTimeout(id)); g.tm = [] }
     this.stop('g1'); this.stop('g4'); this.stop('g5')
   }
-  // V21：过场（咪说「咪帮你拆一下」）→ 便签一张一张拍到玻璃上 → 停半秒 → 第 1 张放大到正中 → 随手一划，这张就解决了，下一张上来 → 划完回小屋
+  // V22：过场（咪说「咪帮你拆一下」）→ 便签一张一张拍到玻璃上 → 停半秒 → 第 1 张放大到正中 → 手指像小刀一样从它身上划过去，便签沿着划的那条线裂成两半掉下去，下一张上来 → 划完回小屋
   guideStart(gp) {
     const el = this._gd
     if (!el) return
@@ -996,13 +1023,13 @@ class Component extends DCLogic {
     const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.3 9.6l.7 -3.2 2.7 1.9M16.7 9.6l-.7 -3.2 -2.7 1.9M8.2 13q1.2 -1.7 2.4 0M13.4 13q1.2 -1.7 2.4 0M10.9 15.6q1.1 1 2.2 0"></path></svg>'
     el.innerHTML = '<div class="gd-bg"></div><div class="gd-glare"></div>'
       + '<div class="gd-say"><span>咪帮你拆一下</span><b><i></i><i></i><i></i></b></div>'
-      + '<div class="gd-q">' + FACE + '<span>先不想「' + esc(g.title) + '」，只管这一件</span><em>做完就把它划走</em></div>'
+      + '<div class="gd-q">' + FACE + '<span>先不想「' + esc(g.title) + '」，只管这一件</span><em>做完就在它身上划一刀</em></div>'
       + '<div class="gd-cam">' + g.steps.map((t, i) => {
         const p = pos[i]
         return '<div class="nt" data-i="' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px;--r:' + ROT[i] + 'deg;--dx:' + (CAT.x - p.x - W / 2) + 'px;--dy:' + (CAT.y - p.y - H / 2) + 'px;--f:' + FL[i] + 's"><div class="nt-in">'
           + '<div class="nt-sh"></div><div class="nt-p"><div class="nt-a"><u class="nt-tp">' + PAW + '</u><div class="nt-b"><b class="nt-n">' + (i + 1) + '</b><span' + (Array.from(t).length > 9 ? ' class="sm"' : '') + '>' + esc(t) + '</span><div class="nt-c"></div></div></div></div></div></div>'
       }).join('') + '</div>'
-      + '<div class="gd-wv"></div>'
+      + '<div class="gd-wv"></div><canvas class="gd-tr"></canvas>'
       + '<button type="button" class="gd-x" aria-label="先不做了"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path></svg></button>'
     const q = (sel) => el.querySelector(sel)
     const cam = q('.gd-cam'), wv = q('.gd-wv'), nts = Array.from(el.querySelectorAll('.nt'))
@@ -1037,9 +1064,25 @@ class Component extends DCLogic {
         }
       })
     }
-    // 第一次没划之前，正中这张每隔几秒自己往旁边晃一下
+    // 正中那张便签占的地方（放大以后的一半宽、一半高，四周多留一点）
     let drag = null
-    const nudge = () => { if (g.ph !== 'focus' || g.swiped) return; if (!drag && !g.lock) kick(nts[g.cur], 'n'); later(nudge, 3400) }
+    const RX = 166, RY = 72, PAD = 8
+    const X0 = CX - RX - PAD, X1 = CX + RX + PAD, Y0 = CY - RY - PAD, Y1 = CY + RY + PAD
+    // 线段 a→b 有哪一段落在便签那块地方里：返回 [t0, t1]（0 是 a，1 是 b），没碰到返回 null
+    const seg = (a, b) => {
+      let t0 = 0, t1 = 1
+      const dx = b.x - a.x, dy = b.y - a.y, PP = [-dx, dx, -dy, dy], QQ = [a.x - X0, X1 - a.x, a.y - Y0, Y1 - a.y]
+      for (let k = 0; k < 4; k += 1) {
+        if (PP[k] === 0) { if (QQ[k] < 0) return null; continue }
+        const r = QQ[k] / PP[k]
+        if (PP[k] < 0) { if (r > t1) return null; if (r > t0) t0 = r } else { if (r < t0) return null; if (r < t1) t1 = r }
+      }
+      return [t0, t1]
+    }
+    const at = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+    // 提示该在哪下刀：第一次没划之前，每隔几秒有一道光从正中这张上面斜着划过去
+    const hint = () => { const h = document.createElement('i'); h.className = 'gd-ht'; wv.appendChild(h); setTimeout(() => { if (h.parentNode) h.parentNode.removeChild(h) }, 900) }
+    const nudge = () => { if (g.ph !== 'focus' || g.swiped) return; if (!drag && !g.lock) hint(); later(nudge, 3400) }
     const focus = () => { setPh('focus'); g.cur = 0; lay(); S.land(); later(nudge, 1700) }
     // 全部划完：一串音、三圈涟漪，焦点回到房间；今天记一条做完的事
     const fin = () => {
@@ -1054,55 +1097,151 @@ class Component extends DCLogic {
       this.stamp().push({ k: 'cat', x: g.say }, { k: 'stk', s: 'happy' })
       later(() => this.guideEnd(g.say), 950)
     }
-    // 划走：便签顺着手的方向飞出去，下一张上来
-    const fling = (nd, dx, dy) => {
-      const i = g.cur, c = home(i), dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist
+    // 刀光：跟着手指的一道亮线，尾巴细、刀尖粗，170 毫秒就消失
+    const cv = q('.gd-tr'), SW = el.offsetWidth || 390, SH = el.offsetHeight || 848, DPR = Math.min(2, window.devicePixelRatio || 1)
+    let c2 = null
+    try { cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR); c2 = cv.getContext('2d') } catch (er) {}
+    let trail = [], raf = 0
+    const draw = () => {
+      raf = 0
+      if (!c2 || this._g !== g) return
+      const now = performance.now()
+      trail = trail.filter((p) => now - p.t < 170)
+      c2.setTransform(DPR, 0, 0, DPR, 0, 0); c2.clearRect(0, 0, SW, SH)
+      const m = trail.length
+      if (m > 1) {
+        c2.lineCap = 'round'; c2.shadowColor = 'rgba(232,96,150,.95)'; c2.shadowBlur = 11
+        for (let k = 1; k < m; k += 1) {
+          const a = trail[k - 1], b = trail[k], f = k / (m - 1)
+          c2.strokeStyle = 'rgba(255,255,255,' + (0.2 + 0.78 * f).toFixed(2) + ')'; c2.lineWidth = 1 + 6.5 * f
+          c2.beginPath(); c2.moveTo(a.x, a.y); c2.lineTo(b.x, b.y); c2.stroke()
+        }
+      }
+      if (m) raf = requestAnimationFrame(draw)
+    }
+    const mark = (p) => { trail.push({ x: p.x, y: p.y, t: performance.now() }); if (!raf) raf = requestAnimationFrame(draw) }
+    // 一刀划开：E、X 是刀在便签身上划过的两个点。便签沿着这条线裂成两半，先往两边弹开，再各自转着掉下去；下一张上来
+    const cut = (E, X) => {
+      const i = g.cur, nd = nts[i]
+      let ux = X.x - E.x, uy = X.y - E.y
+      const L = Math.hypot(ux, uy) || 1
+      ux /= L; uy /= L
+      const nx = -uy, ny = ux, FAR = 1300
       g.lock = true; g.swiped = true; g.done += 1
-      nd.style.transition = 'transform 300ms cubic-bezier(.4,0,.9,.5),opacity 300ms ease-in'
-      nd.style.transform = 'translate(' + Math.round(c.tx + dx + ux * 520) + 'px,' + Math.round(c.ty + dy + uy * 520) + 'px) scale(1.08) rotate(' + (dx * 0.045 + ux * 24).toFixed(1) + 'deg)'
-      nd.style.opacity = '0'
-      S.rip(i); S.buzz(i === n - 1 ? 26 : 16)
-      ripple(CX, CY)
+      // 刀口：沿着这条线一路走过去，每隔一小段往两边偏一点点，像纸的毛边。两半用同一条刀口，所以对得上
+      const edge = [[E.x - ux * FAR, E.y - uy * FAR]]
+      for (let d = -350; d <= L + 350; d += 9) { const o = (Math.random() - 0.5) * 2.8; edge.push([E.x + ux * d + nx * o, E.y + uy * d + ny * o]) }
+      edge.push([E.x + ux * FAR, E.y + uy * FAR])
+      const poly = (sd) => 'polygon(' + edge.concat([[E.x + ux * FAR + nx * sd * FAR, E.y + uy * FAR + ny * sd * FAR], [E.x - ux * FAR + nx * sd * FAR, E.y - uy * FAR + ny * sd * FAR]]).map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')'
+      // 下面两段纸正飘到哪个角度，副本就停在哪个角度，裂开的一瞬间才不会跳一下
+      let bT = '', cT = ''
+      try { bT = getComputedStyle(nd.querySelector('.nt-b')).transform; cT = getComputedStyle(nd.querySelector('.nt-c')).transform } catch (er) {}
+      const c0 = (CX - E.x) * nx + (CY - E.y) * ny, hn = Math.abs(nx) * RX + Math.abs(ny) * RY   // 便签中心离刀口多远；便签在垂直刀口方向上的一半宽
+      const fx = CX - nx * c0, fy = CY - ny * c0
+      const halves = [1, -1].map((sd) => {
+        const w = document.createElement('div')
+        w.className = 'ct'
+        const pg = poly(sd)
+        w.style.webkitClipPath = pg; w.style.clipPath = pg
+        const cl = nd.cloneNode(true)
+        cl.classList.remove('j1', 'j2', 'n1', 'n2')
+        const b = cl.querySelector('.nt-b'), c = cl.querySelector('.nt-c')
+        if (b) b.style.transform = bT && bT !== 'none' ? bT : 'rotateX(-5deg)'
+        if (c) c.style.transform = cT && cT !== 'none' ? cT : 'rotateX(-17deg)'
+        w.appendChild(cl)
+        const off = (c0 + sd * hn) / 2                                                           // 这一半的中心，绕着它转
+        w.style.transformOrigin = (fx + nx * off).toFixed(1) + 'px ' + (fy + ny * off).toFixed(1) + 'px'
+        cam.appendChild(w)
+        return { w, sd }
+      })
+      nd.classList.add('gone')
+      halves.forEach(({ w, sd }) => {
+        const px = nx * sd, py = ny * sd, sp = 0.85 + Math.random() * 0.4
+        const rs = Math.abs(px) > 0.2 ? (px > 0 ? 1 : -1) : sd
+        const rk = Math.min(1, 80 / (Math.abs(ux) * RX + Math.abs(uy) * RY))                     // 这一半沿着刀口有多长：越长转得越少
+        const T = (a, d, r) => 'translate(' + (px * a + ux * d).toFixed(1) + 'px,' + (py * a + uy * d).toFixed(1) + 'px) rotate(' + (rs * r).toFixed(1) + 'deg)'
+        const end = 'translate(' + (px * 88 * sp + ux * 26).toFixed(1) + 'px,' + (py * 88 * sp + uy * 26 + 540).toFixed(1) + 'px) rotate(' + (rs * rk * (16 + Math.random() * 12)).toFixed(1) + 'deg)'
+        try {
+          w.animate([
+            { transform: 'translate(0px,0px) rotate(0deg)', opacity: 1, easing: 'cubic-bezier(.1,.8,.3,1)' },
+            { transform: T(21, 5, 3 * rk), offset: 0.18, easing: 'cubic-bezier(.5,0,.85,.55)' },
+            { opacity: 1, offset: 0.72 },
+            { transform: end, opacity: 0 }
+          ], { duration: 660, fill: 'forwards' })
+        } catch (er) { w.style.transition = 'transform 600ms ease-in,opacity 600ms ease-in'; requestAnimationFrame(() => { w.style.transform = end; w.style.opacity = '0' }) }
+      })
+      setTimeout(() => halves.forEach(({ w }) => { if (w.parentNode) w.parentNode.removeChild(w) }), 700)
+      // 刀口在便签身上的那一段：亮一道白光，飞出几片小纸屑
+      const far0 = { x: E.x - ux * 700, y: E.y - uy * 700 }, far1 = { x: E.x + ux * 700, y: E.y + uy * 700 }, rr = seg(far0, far1) || [0.45, 0.55]
+      const A = at(far0, far1, rr[0]), B = at(far0, far1, rr[1]), AB = Math.hypot(B.x - A.x, B.y - A.y)
+      const sl = document.createElement('i')
+      sl.className = 'gd-sl'
+      sl.style.left = (A.x - ux * 26).toFixed(1) + 'px'; sl.style.top = (A.y - uy * 26).toFixed(1) + 'px'; sl.style.width = (AB + 52).toFixed(1) + 'px'
+      sl.style.transform = 'rotate(' + Math.atan2(uy, ux).toFixed(4) + 'rad)'
+      wv.appendChild(sl)
+      setTimeout(() => { if (sl.parentNode) sl.parentNode.removeChild(sl) }, 320)
+      for (let k = 0; k < 9; k += 1) {
+        const fk = document.createElement('i'), t = Math.random(), sd = k % 2 ? 1 : -1, v = 22 + Math.random() * 50, al = (Math.random() - 0.3) * 46
+        fk.className = 'gd-fk'
+        fk.style.left = (A.x + (B.x - A.x) * t).toFixed(1) + 'px'; fk.style.top = (A.y + (B.y - A.y) * t).toFixed(1) + 'px'
+        wv.appendChild(fk)
+        const dur = 420 + Math.random() * 240
+        try {
+          fk.animate([
+            { transform: 'translate(0px,0px) rotate(0deg)', opacity: 1 },
+            { transform: 'translate(' + (nx * sd * v + ux * al).toFixed(1) + 'px,' + (ny * sd * v + uy * al + 90).toFixed(1) + 'px) rotate(' + Math.round((Math.random() - 0.5) * 500) + 'deg)', opacity: 0 }
+          ], { duration: dur, easing: 'cubic-bezier(.2,.5,.6,1)', fill: 'forwards' })
+        } catch (er) {}
+        setTimeout(() => { if (fk.parentNode) fk.parentNode.removeChild(fk) }, dur + 40)
+      }
+      S.cut(i); S.buzz(i === n - 1 ? 26 : 16)
+      cam.classList.toggle('k1'); cam.classList.toggle('k2', !cam.classList.contains('k1'))
       later(() => {
-        nd.classList.add('gone'); g.cur = i + 1
+        g.cur = i + 1
         if (g.cur >= n) { fin(); return }
-        g.lock = false
         lay()
         const k = g.cur
-        later(() => { S.land(); if (g.cur === k && !drag) kick(nts[k], 'j') }, 300)
-      }, 200)
+        // 下一张贴稳了才能再下刀。手指这时候还没抬起来也行，接着划就是
+        later(() => { S.land(); g.lock = false; if (drag) drag.E = null; if (g.cur === k) kick(nts[k], 'j') }, 300)
+      }, 220)
     }
-    // 手指：在屏幕任何地方按下去拖，正中这张就跟着走；松手时划得够远或够快就算划走，不然弹回去
-    const pt = (e) => { const r = el.getBoundingClientRect(), k = r.width ? el.offsetWidth / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, t: e.timeStamp || Date.now() } }
+    // 手指：按下去就是刀。刀从便签身上划过去（进去、再出来）的那一下就裂开，不用等抬手
+    const pt = (e) => { const r = el.getBoundingClientRect(), k = r.width ? el.offsetWidth / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k } }
     el.onpointerdown = (e) => {
-      if (g.ph !== 'focus' || g.lock || drag) return
+      if (g.ph !== 'focus' || drag) return
       if (e.target && e.target.closest && e.target.closest('.gd-x')) return
-      const nd = nts[g.cur]
-      if (!nd) return
       S.wake()
       const p = pt(e)
-      drag = { id: e.pointerId, p0: p, last: p, prev: p, nd, moved: false }
+      drag = { id: e.pointerId, p0: p, last: p, E: null, moved: false, did: false }
       try { el.setPointerCapture(e.pointerId) } catch (er) {}
-      nd.classList.remove('n1', 'n2')
-      nd.style.transition = 'none'
+      mark(p)
     }
     el.onpointermove = (e) => {
       if (!drag || e.pointerId !== drag.id) return
-      const p = pt(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y, c = home(g.cur)
-      drag.prev = drag.last; drag.last = p
-      if (Math.hypot(dx, dy) > 6) drag.moved = true
-      drag.nd.style.transform = 'translate(' + (c.tx + dx).toFixed(1) + 'px,' + (c.ty + dy).toFixed(1) + 'px) scale(1.16) rotate(' + (dx * 0.045).toFixed(2) + 'deg)'
+      const p = pt(e), a = drag.last
+      drag.last = p
+      if (Math.hypot(p.x - drag.p0.x, p.y - drag.p0.y) > 6) drag.moved = true
+      mark(p)
+      if (g.ph !== 'focus' || g.lock) { drag.E = null; return }
+      const r = seg(a, p)
+      if (!r) return
+      if (!drag.E) drag.E = at(a, p, r[0])                    // 刀进到便签里的那一点（从便签里面开始划，就是按下去的那一点）
+      if (r[1] < 1) {                                         // 刀从便签另一边出去了
+        const E = drag.E, X = at(a, p, r[1])
+        drag.E = null
+        if (Math.hypot(X.x - E.x, X.y - E.y) >= 48) { drag.did = true; cut(E, X) }   // 只蹭到一个小角不算
+      }
     }
     const up = (e) => {
       if (!drag || (e && e.pointerId !== drag.id)) return
       const d = drag
       drag = null
       try { el.releasePointerCapture(d.id) } catch (er) {}
-      const dx = d.last.x - d.p0.x, dy = d.last.y - d.p0.y, dist = Math.hypot(dx, dy)
-      const v = Math.hypot(d.last.x - d.prev.x, d.last.y - d.prev.y) / Math.max(1, d.last.t - d.prev.t)
-      if (e && e.type === 'pointerup' && (dist > 64 || (dist > 18 && v > 0.5))) { fling(d.nd, dx, dy); return }
-      d.nd.style.transition = ''; d.nd.style.transform = ''
-      if (!d.moved) { kick(d.nd, 'j'); S.tap(); S.buzz(10) }
+      if (g.ph !== 'focus' || g.lock) return
+      // 在便签里面抬手：划得够长也算一刀，刀口顺着划的方向延长到整张
+      if (e && e.type === 'pointerup' && d.E && Math.hypot(d.last.x - d.E.x, d.last.y - d.E.y) >= 40) { cut(d.E, d.last); return }
+      if (!d.moved) { kick(nts[g.cur], 'j'); S.tap(); S.buzz(10); return }
+      if (!d.did) { S.miss(); hint() }                        // 划了，但没划到便签
     }
     el.onpointerup = up
     el.onpointercancel = up
