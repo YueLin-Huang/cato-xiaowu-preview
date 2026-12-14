@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>木桌·第一版 · 薄膜键盘 4 张</title>
+<style>
+:root{--bg:#191720;--panel:#221f2b;--line:#34303f;--ink:#eeeaf2;--mute:#a49eb1;--lamp:#f0c27a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:0 0 60px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{padding:30px 0 10px}
+h1{font-size:24px;line-height:1.3;font-weight:600}
+.lead{color:var(--mute);max-width:72ch;margin-top:8px}
+.grid{display:grid;gap:12px;margin-top:18px;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+figure.orig{border-style:dashed;opacity:.92}
+figure img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;cursor:zoom-in;background:#000}
+figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.55}
+figcaption b{display:block;font-size:14px;font-weight:600}
+figcaption span{color:var(--mute)}
+.note{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lamp);border-radius:10px;padding:12px 16px;color:var(--mute);font-size:14px}
+.note b{color:var(--ink);font-weight:600}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;user-select:none;-webkit-user-select:none}
+#lb.on{display:flex}
+#lb img{max-width:96vw;max-height:84vh;object-fit:contain;-webkit-touch-callout:none}
+#lbbar{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+#lbbar button{background:#2c2836;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+#lbbar button.hold{border-color:var(--lamp);color:var(--lamp)}
+#lbcap{color:var(--mute);font-size:13px;min-width:6em;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>木桌·第一版 1K · 换薄膜键盘、咪的手放在键盘上</h1>
+<p class="lead">只改了两件事：粉色机械键盘换成薄薄的薄膜键盘；咪不再拿笔写字，两只手搭在键盘上（笔放在本子上）。灯、窗帘、柜子、显示器、光线都按原图保持。因为原来键盘离咪太远，手要放上去，键盘就挪到了咪正前方。</p>
+</header>
+<div class="grid" id="g"></div>
+<div class="note"><b>看图小技巧：</b>点开大图后，<b>按住「按住看原图」</b>就能切回原图对比，松手回到新图，方便看「其他不变」有没有守住。左右键或下方按钮切换。<br>柜子和台灯这次没动，等你定了这一张再一起调。</div>
+</div>
+<div id="lb"><img id="lbimg" alt=""><div id="lbbar"><button id="prev">‹ 上一张</button><span id="lbcap"></span><button id="next">下一张 ›</button><button id="hold" class="hold">按住看原图</button><button id="close">关闭</button></div></div>
+<script>
+const P='assets/rounds/desk_k1/';
+const L=[
+ {f:'k0_orig.jpg',t:'原图 · 木桌第一版 1K',d:'咪拿笔在本子上写字；粉色机械键盘在显示器前面',o:1},
+ {f:'k1.jpg',t:'① 键盘在本子左边',d:'两只手都稳稳搭在键上，画面最干净；本子边缘轻轻压着键盘'},
+ {f:'k2.jpg',t:'② 键盘斜放、更靠左',d:'像刚把键盘拉过来要打字，一只手在键盘、一只靠在本子边'},
+ {f:'k3.jpg',t:'③ 本子在前、键盘在后',d:'咪趴在键盘上打字，前面摊着笔记；桌面层次最清楚'},
+ {f:'k4.jpg',t:'④ 键盘靠右、带一根线',d:'和③同样的摆法，键盘更靠右，多了一根细线，更像真用着'}
+];
+const g=document.getElementById('g');
+L.forEach((x,i)=>{const fg=document.createElement('figure');if(x.o)fg.className='orig';fg.innerHTML=`<img src="${P+x.f}" alt="${x.t}" loading="eager"><figcaption><b>${x.t}</b><span>${x.d}</span></figcaption>`;fg.querySelector('img').onclick=()=>open(i);g.appendChild(fg)});
+const lb=document.getElementById('lb'),im=document.getElementById('lbimg'),cap=document.getElementById('lbcap');let cur=0;
+function show(){im.src=P+L[cur].f;cap.textContent=L[cur].t}
+function open(i){cur=i;show();lb.classList.add('on')}
+function step(d){cur=(cur+d+L.length)%L.length;show()}
+document.getElementById('prev').onclick=e=>{e.stopPropagation();step(-1)};
+document.getElementById('next').onclick=e=>{e.stopPropagation();step(1)};
+document.getElementById('close').onclick=()=>lb.classList.remove('on');
+const h=document.getElementById('hold');
+const down=e=>{e.preventDefault();im.src=P+L[0].f;cap.textContent='原图'};const up=()=>show();
+h.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(t=>h.addEventListener(t,up));
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='Escape')lb.classList.remove('on')});
+// 预先把大图都载好，切换时不闪
+L.forEach(x=>{const i=new Image();i.src=P+x.f});
+</script>
+</body>
+</html>
