@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>猫猫小屋 · 哪一张最像「进来就陷下去」</title>
+<style>
+:root{--bg:#191720;--panel:#221f2b;--line:#34303f;--ink:#eeeaf2;--mute:#a49eb1;--lamp:#f0c27a;--ok:#9fd0a6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:0 0 60px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header{padding:34px 0 18px}
+h1{font-size:26px;line-height:1.3;font-weight:600}
+h2{font-size:19px;font-weight:600;margin:34px 0 6px}
+.lead{color:var(--mute);max-width:70ch;margin-top:8px}
+.star{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lamp);border-radius:10px;padding:14px 16px}
+.star b{color:var(--lamp);font-weight:600}
+.grid{display:grid;gap:12px;margin-top:14px}
+.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.g7{grid-template-columns:repeat(7,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.g6,.g7{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.g6,.g7{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+figure img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;cursor:zoom-in;background:#000}
+figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.55}
+figcaption b{display:block;font-size:14px;font-weight:600}
+figcaption .n{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.rank{display:inline-block;min-width:22px;text-align:center;border-radius:6px;background:#3a3446;margin-right:6px;font-size:12px}
+.top .rank{background:var(--lamp);color:#1b1822}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pair img{aspect-ratio:9/16}
+.pair span{display:block;text-align:center;font-size:11px;color:var(--mute);padding:2px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:500}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+#lb.on{display:flex}#lb img{max-width:96vw;max-height:94vh;object-fit:contain}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>哪一张最像「一进来就陷下去」</h1>
+  <p class="lead">按首页现在的设定来判断：进 App 有一层很轻的环境声（屋里低低的底噪、窗帘被风吹的沙沙声、一点点回声），画面要让人一下子放松、沉进去。桌子只看「桌子」那六张；换装场景从 R35–R37 里每个场景挑一张。图都能点开看大图。</p>
+  <div class="star">我的结论：<b>木桌 · 第一版（1K）</b>最接近你要的感觉，可以当「北极星」——整个房间是安静的蓝，只有一盏台灯在木桌上落下一小片暖光，咪在这片光里写字，后面的东西都退在暗处。白桌里最好的是<b>白桌 · 第一版（1K）</b>。下面的换装场景，都用它的明暗和色调去统一。</div>
+</header>
+
+<h2>一、桌子六张（按「陷下去」的程度排）</h2>
+<p class="lead">数字：亮度 = 整张画面的亮度中位数（越低越沉）；冷暖 = 偏暖为正、偏冷为负；碎 = 画面里细碎边缘多不多（越低越干净）。</p>
+<div class="grid g6">
+  <figure class="top"><img src="assets/rounds/desk_pick/wood_v1.jpg" alt=""><figcaption><b><span class="rank">1</span>木桌 · 第一版 1K</b>蓝色的屋子 + 一盏暖灯落在木头上，冷暖对比最清楚；后面的架子退在暗处。缺点只有清晰度。<div class="n">亮度 0.27 · 冷暖 −5 · 碎 2.7</div></figcaption></figure>
+  <figure><img src="assets/rounds/desk_pick/white_v1.jpg" alt=""><figcaption><b><span class="rank">2</span>白桌 · 第一版 1K</b>暖暖的一层粉光从左边来，白桌不显得冷，是白桌里最温柔的一张。<div class="n">亮度 0.29 · 冷暖 +2 · 碎 3.1</div></figcaption></figure>
+  <figure><img src="assets/rounds/desk_pick/wood_z2.jpg" alt=""><figcaption><b><span class="rank">3</span>木桌 · 质感版 2K</b>更清楚，但整张偏冷、偏平，暖灯那一小片变弱了，「被包住」的感觉少了一点。<div class="n">亮度 0.29 · 冷暖 −15 · 碎 2.9</div></figcaption></figure>
+  <figure><img src="assets/rounds/desk_pick/white_z2.jpg" alt=""><figcaption><b><span class="rank">4</span>白桌 · 质感版 2K</b>通透，但发灰发冷，没有一处暖的地方让眼睛停下来；不配音乐时好看，配音乐撑不住。<div class="n">亮度 0.33 · 冷暖 −14 · 碎 3.3</div></figcaption></figure>
+  <figure><img src="assets/rounds/desk_pick/wood_sofa.jpg" alt=""><figcaption><b><span class="rank">5</span>木桌 · 沙发角（定稿）</b>整体亮了一档，后面多了沙发、抱枕、照片墙，更有生活气，但没那么静。<div class="n">亮度 0.34 · 冷暖 −11 · 碎 2.6</div></figcaption></figure>
+  <figure><img src="assets/rounds/desk_pick/white_sofa.jpg" alt=""><figcaption><b><span class="rank">6</span>白桌 · 沙发角</b>最亮、最软，兔子玩偶和米色沙发让它往「奶油风」走，最不像能让人陷下去的一张。<div class="n">亮度 0.35 · 冷暖 −1 · 碎 2.8</div></figcaption></figure>
+</div>
+<p class="lead" style="margin-top:12px">顺带一提：现在 V14 首页里放的两段视频（木桌、白桌）亮度都在 0.40 左右、颜色很淡，比这六张都亮。配上那层环境声，会显得「薄」。建议首页视频以后换成第一版的光——<b>第一版的光 + 质感版的清晰度</b>，就是桌子的定稿方向。</p>
+
+<h2>二、七个换装场景：每个挑一张</h2>
+<p class="lead">左边是原图，右边是「往木桌第一版的明暗和色调靠 60%」的统一调色预览（只动明暗和色偏，构图和物件都没动），看七张放在一起像不像一个产品。</p>
+<div class="grid g7">
+  <figure><div class="pair"><div><img src="assets/rounds/R37/c_work_A.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_1_work_R37A.jpg" alt=""><span>统一后</span></div></div><figcaption><b>上班咪 · R37</b>雨天大窗边的暗咖啡馆，安静、有呼吸感。R36 的绿窗更亮更暖，R35 办公室班味重。<div class="n">亮度 0.35 · 冷暖 +13</div></figcaption></figure>
+  <figure><div class="pair"><div><img src="assets/rounds/R37/c_water_A.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_2_water_R37A.jpg" alt=""><span>统一后</span></div></div><figcaption><b>喝水咪 · R37</b>颜色最克制的摊位。R36 的黄格子桌布太亮太鲜（鲜艳 28–62%）。还偏亮，要再压。<div class="n">亮度 0.41 · 冷暖 +2</div></figcaption></figure>
+  <figure><div class="pair"><div><img src="assets/rounds/R37/c_chef_A.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_3_chef_R37A.jpg" alt=""><span>统一后</span></div></div><figcaption><b>厨师咪 · R37</b>R36 的复古棕面包店太橙太浓（饱和 0.86），和白色页面会打架；R37 安静很多。<div class="n">亮度 0.35 · 冷暖 +26</div></figcaption></figure>
+  <figure><div class="pair"><div><img src="assets/rounds/R37/c_study_A.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_4_study_R37A.jpg" alt=""><span>统一后</span></div></div><figcaption><b>读书咪 · R37</b>七张里最接近北极星的数字：暗、一盏绿台灯、长桌退到暗处。R36 那两张太橙。<div class="n">亮度 0.26 · 冷暖 +18</div></figcaption></figure>
+  <figure><div class="pair"><div><img src="assets/rounds/R36/c_sleep_V2.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_5_sleep_R36V2.jpg" alt=""><span>统一后</span></div></div><figcaption><b>睡觉咪 · R36</b>你定过的星空阁楼，透视按你的参考改过；暖灯 + 天窗月光，最像「睡前」。原图偏暖，统一后刚好。<div class="n">亮度 0.31 · 冷暖 +50</div></figcaption></figure>
+  <figure><div class="pair"><div><img src="assets/rounds/R36/c_baby_V2.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_6_baby_R36V2.jpg" alt=""><span>统一后</span></div></div><figcaption><b>宝宝咪 · R36 第二版</b>木婴儿床 + 小熊 + 景深，最「被包住」；R37 白婴儿床太亮（0.49），R35 更亮（0.6+）。<div class="n">亮度 0.36 · 冷暖 +79</div></figcaption></figure>
+  <figure><div class="pair"><div><img src="assets/rounds/R36/c_bath_V2.jpg" alt=""><span>原</span></div><div><img src="assets/final_pick/g_7_bath_R36V2.jpg" alt=""><span>统一后</span></div></div><figcaption><b>洗澡咪 · R36 第二版</b>你说过 OK 的浴室：傍晚的窗、干净、细节少（碎只有 2.4，七张里最干净）。<div class="n">亮度 0.28 · 冷暖 +29</div></figcaption></figure>
+</div>
+
+<h2>三、按北极星定的「感受标准」（定稿时每张都量）</h2>
+<table>
+  <tr><th>项</th><th>木桌第一版</th><th>定稿要求</th><th>为什么</th></tr>
+  <tr><td>亮度中位数</td><td>0.27</td><td>0.25–0.32</td><td>配环境声时，暗一点才「陷得下去」；再暗会像熄灯</td></tr>
+  <tr><td>光的结构</td><td>蓝色房间 + 一盏暖灯</td><td>冷底 + 一处暖光（台灯/吊灯/小夜灯）</td><td>眼睛有一个地方停下来，其他地方退开</td></tr>
+  <tr><td>冷暖</td><td>−5</td><td>−15 ～ +20</td><td>太暖（R36 面包店 +97）会发橙、发闷</td></tr>
+  <tr><td>鲜艳面积</td><td>15%</td><td>≤ 15%</td><td>颜色浓可以，但不能又浓又亮</td></tr>
+  <tr><td>细碎程度</td><td>2.7</td><td>尽量 ≤ 4</td><td>东西少、细节不堆，切到白色页面不突兀</td></tr>
+  <tr><td>咪</td><td>在光里，低头做事</td><td>坐正，镜头给角度；眼睛看自己手上的事，不看镜头</td><td>R37 有几只咪直直看着镜头，定稿时要改</td></tr>
+</table>
+</div>
+<div id="lb"><img alt=""></div>
+<script>
+const lb=document.getElementById('lb'), li=lb.querySelector('img');
+document.querySelectorAll('figure img').forEach(i=>i.onclick=()=>{li.src=i.src;lb.classList.add('on')});
+lb.onclick=()=>lb.classList.remove('on');
+</script>
+</body>
+</html>
