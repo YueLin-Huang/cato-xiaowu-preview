@@ -444,89 +444,65 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 .c2-av{width:34px;height:34px;box-shadow:0 1px 8px rgba(60,40,60,.1)}
 .c2-who:active{opacity:.6}
 
-/* ---------- V19 拆解：照「猫猫御守 · 硬币」那一页（全黑的台子、暖金色、宋体） ---------- */
-.gd{position:absolute;inset:0;z-index:7;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;color:#fff;font-family:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",serif;-webkit-font-smoothing:antialiased;background:radial-gradient(120% 80% at 50% 42%,#0b0906 0%,#040303 55%,#000 100%);transition:opacity 900ms ease,visibility 0s 900ms;touch-action:none}
-.gd.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 260ms ease}
+/* ---------- V20 拆解 · 只试弹出：便签一张一张贴到镜头玻璃上 ---------- */
+.gd{position:absolute;inset:0;z-index:7;overflow:hidden;visibility:hidden;pointer-events:none;color:#fff;transition:visibility 0s 560ms;touch-action:none}
+.gd.on{visibility:visible;pointer-events:auto;transition:none}
 .g-on .h2-nav,.g-on .h2-send{opacity:0 !important;pointer-events:none !important}
-.gd-vg{position:absolute;left:50%;top:400px;width:470px;height:470px;margin:-235px 0 0 -235px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,120,.16),rgba(255,190,90,.05) 45%,rgba(0,0,0,0) 70%);opacity:0;transition:opacity 1200ms ease;pointer-events:none}
-.gd[data-ph="burst"] .gd-vg,.gd[data-ph="pick"] .gd-vg,.gd[data-ph="focus"] .gd-vg{opacity:1}
+/* 焦点拉到玻璃上：房间变虚、压暗 */
+.gd-bg{position:absolute;inset:0;opacity:0;transition:opacity 560ms ease;background:radial-gradient(120% 72% at 50% 46%,rgba(24,17,36,.3) 0%,rgba(13,9,22,.7) 80%);-webkit-backdrop-filter:blur(9px) saturate(.92);backdrop-filter:blur(9px) saturate(.92)}
+.gd.on .gd-bg{opacity:1}
+.gd-glare{position:absolute;left:-30%;right:-30%;top:-10%;bottom:-10%;pointer-events:none;opacity:0;background:linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.13) 47%,rgba(255,255,255,.04) 52%,rgba(255,255,255,0) 58%)}
+.gd[data-ph="think"] .gd-glare{animation:gdGl 1200ms ease-out 140ms both}
+@keyframes gdGl{0%{opacity:0;transform:translateX(-60%)}30%{opacity:1}100%{opacity:0;transform:translateX(60%)}}
+.gd-q,.gd-cam,.gd-x,.gd-re{transition:opacity 320ms ease}
+.gd:not(.on) .gd-q,.gd:not(.on) .gd-cam,.gd:not(.on) .gd-x,.gd:not(.on) .gd-re{opacity:0 !important}
+/* 过场：刚说的那句话 + 三个小点；开始弹的时候它缩到顶上去 */
+.gd-q{position:absolute;left:34px;right:34px;top:344px;text-align:center;pointer-events:none;transition:transform 560ms cubic-bezier(.3,.9,.3,1),opacity 420ms ease;animation:gdUp 460ms ease-out 120ms both}
+@keyframes gdUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.gd-q span{display:block;font-size:19px;line-height:28px;font-weight:600;color:rgba(255,255,255,.95);text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.gd-q b{display:flex;justify-content:center;gap:7px;margin-top:20px;transition:opacity 200ms ease}
+.gd-q b i{width:6px;height:6px;border-radius:50%;background:#fff;animation:gdDot 1000ms ease-in-out infinite}
+.gd-q b i:nth-child(2){animation-delay:150ms}.gd-q b i:nth-child(3){animation-delay:300ms}
+@keyframes gdDot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}
+.gd[data-ph="pop"] .gd-q,.gd[data-ph="done"] .gd-q{animation:none;transform:translateY(-262px) scale(.76);opacity:.62}
+.gd[data-ph="pop"] .gd-q b,.gd[data-ph="done"] .gd-q b{opacity:0}
+/* 镜头被拍了一下，晃一晃（两套一样的动画轮着用，好让它每次都重新放） */
+.gd-cam{position:absolute;inset:0;pointer-events:none}
+.gd-cam.k1{animation:gdK1 200ms ease-out}.gd-cam.k2{animation:gdK2 200ms ease-out}
+@keyframes gdK1{0%{transform:translate(0,0)}25%{transform:translate(2px,4px) scale(1.012)}60%{transform:translate(-1px,-2px)}100%{transform:none}}
+@keyframes gdK2{0%{transform:translate(0,0)}25%{transform:translate(-2px,4px) scale(1.012)}60%{transform:translate(1px,-2px)}100%{transform:none}}
+/* 一张便签：从咪那里朝镜头飞过来，拍在玻璃上 */
+.nt{position:absolute;width:270px;height:124px;opacity:0;transform:rotate(var(--r))}
+.nt.on{opacity:1;pointer-events:auto;animation:ntIn 430ms linear both}
+@keyframes ntIn{0%{opacity:0;filter:blur(7px);transform:translate(var(--dx),var(--dy)) scale(.05) rotate(calc(var(--r) * -3));animation-timing-function:cubic-bezier(.55,0,.9,.45)}14%{opacity:1}76%{opacity:1;filter:blur(0);transform:translate(0,0) scale(1.14) rotate(var(--r));animation-timing-function:cubic-bezier(.2,.8,.3,1)}88%{transform:translate(0,0) scale(.965) rotate(var(--r))}100%{opacity:1;filter:none;transform:translate(0,0) scale(1) rotate(var(--r))}}
+.nt.on.j1{animation:ntJ1 420ms ease-out}.nt.on.j2{animation:ntJ2 420ms ease-out}
+@keyframes ntJ1{0%{transform:rotate(var(--r))}28%{transform:translateY(3px) rotate(calc(var(--r) + 1.3deg))}62%{transform:rotate(calc(var(--r) - .7deg))}100%{transform:rotate(var(--r))}}
+@keyframes ntJ2{0%{transform:rotate(var(--r))}28%{transform:translateY(3px) rotate(calc(var(--r) - 1.3deg))}62%{transform:rotate(calc(var(--r) + .7deg))}100%{transform:rotate(var(--r))}}
+.nt-sh{position:absolute;left:12px;right:12px;top:30px;bottom:-18px;border-radius:14px;background:rgba(6,3,12,.55);filter:blur(14px);transform:translateY(8px)}
+/* 纸分三段折：上面一段被胶带贴在玻璃上，下面两段悬空，越往下越往房间里翘 */
+.nt-p{position:absolute;inset:0;perspective:560px;perspective-origin:50% 0}
+.nt-a{position:absolute;left:0;right:0;top:0;height:35px;border-radius:5px 5px 0 0;background:#FFFDF8;transform-style:preserve-3d}
+.nt-b{position:absolute;left:0;right:0;top:calc(100% - 1px);height:57px;background:linear-gradient(180deg,#FFFDF8,#F7F1EE);transform-origin:50% 0;transform:rotateX(-7deg);transform-style:preserve-3d;display:flex;align-items:center;justify-content:center;text-align:center}
+.nt-b span{padding:0 16px;font-size:23px;line-height:28px;font-weight:700;letter-spacing:.01em;color:#3B2B3A}
+.nt-b span.sm{font-size:19px;line-height:25px}
+.nt-c{position:absolute;left:0;right:0;top:calc(100% - 1px);height:34px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#F5EEEB,#E6DBDA);transform-origin:50% 0;transform:rotateX(-12deg)}
+.nt-tp{position:absolute;left:50%;top:-9px;width:86px;height:22px;margin-left:-43px;transform:rotate(-2.5deg);background:repeating-linear-gradient(115deg,rgba(238,146,186,.9) 0,rgba(238,146,186,.9) 7px,rgba(246,178,206,.9) 7px,rgba(246,178,206,.9) 14px);box-shadow:0 1px 2px rgba(60,20,40,.2)}
+/* 拍上去时下半截甩一下再回弹，之后一直轻轻飘 */
+.nt.on .nt-b{animation:ntFb 780ms cubic-bezier(.3,.6,.3,1) 300ms both,ntIb var(--f) ease-in-out 1080ms infinite alternate}
+.nt.on .nt-c{animation:ntFc 780ms cubic-bezier(.3,.6,.3,1) 300ms both,ntIc calc(var(--f) * .8) ease-in-out 1080ms infinite alternate}
+@keyframes ntFb{0%{transform:rotateX(0deg)}22%{transform:rotateX(-30deg)}48%{transform:rotateX(-2deg)}72%{transform:rotateX(-13deg)}100%{transform:rotateX(-7deg)}}
+@keyframes ntFc{0%{transform:rotateX(0deg)}22%{transform:rotateX(-44deg)}48%{transform:rotateX(-1deg)}72%{transform:rotateX(-22deg)}100%{transform:rotateX(-12deg)}}
+@keyframes ntIb{from{transform:rotateX(-7deg)}to{transform:rotateX(-3deg)}}
+@keyframes ntIc{from{transform:rotateX(-12deg)}to{transform:rotateX(-22deg)}}
+/* 拍上去那一下，玻璃上荡开很淡的一圈 */
 .gd-wv{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.gd-tap{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:1.5px solid rgba(255,226,170,.9);animation:gdTp .9s cubic-bezier(.16,.6,.3,1) forwards}
-@keyframes gdTp{0%{opacity:.9;transform:scale(.05)}100%{opacity:0;transform:scale(1)}}
-.gd-shk{position:absolute;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;border:1.5px solid rgba(255,246,222,.95);box-shadow:0 0 18px rgba(255,220,150,.8),inset 0 0 18px rgba(255,220,150,.45);animation:gdWv 1s cubic-bezier(.2,.6,.3,1) forwards}
-@keyframes gdWv{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(6)}}
-.gd-fg{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s ease;background:radial-gradient(closest-side,rgba(255,244,214,.55),rgba(255,214,140,.22) 45%,rgba(255,206,120,0));mix-blend-mode:screen}
-/* ① 刚说的那句话 + 心跳 */
-.gd-q{position:absolute;left:36px;right:36px;top:306px;text-align:center;font-size:20px;line-height:34px;letter-spacing:.14em;color:rgba(255,241,214,.92);text-shadow:0 0 24px rgba(255,200,110,.3);transition:transform 300ms cubic-bezier(.5,0,.8,.4),opacity 260ms ease,filter 260ms ease;pointer-events:none}
-.gd-q i,.gd-msg p i{display:inline-block;font-style:normal;opacity:0;filter:blur(8px);transform:translateY(8px)}
-.gd-q i{animation:gdCh 900ms cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes gdCh{to{opacity:1;filter:none;transform:none}}
-.gd:not([data-ph="think"]) .gd-q{opacity:0;transform:translateY(62px) scale(.3);filter:blur(8px)}
-.gd-hb{position:absolute;left:0;right:0;top:420px;display:flex;flex-direction:column;align-items:center;transition:opacity 260ms ease;pointer-events:none}
-.gd-hb b{position:relative;width:84px;height:84px}
-.gd-hb u,.gd-ring u{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;border:1.5px solid #ffe6b0;box-shadow:0 0 10px rgba(255,206,120,.55),inset 0 0 10px rgba(255,206,120,.3);opacity:0}
-.gd-hb u{transform:scale(.06);animation:gdRp 1600ms cubic-bezier(.16,.6,.3,1) infinite}
-.gd-hb u:nth-child(2){animation-name:gdRq;animation-delay:.22s}.gd-hb u:nth-child(3){animation-delay:.8s}.gd-hb u:nth-child(4){animation-name:gdRq;animation-delay:1.02s}
-@keyframes gdRp{0%{opacity:0;transform:scale(.06)}12%{opacity:1}100%{opacity:0;transform:scale(1)}}
-@keyframes gdRq{0%{opacity:0;transform:scale(.06)}12%{opacity:.6}100%{opacity:0;transform:scale(.8)}}
-.gd-hb span,.gd-cap{font-size:12px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,240,214,.5)}
-.gd-hb span{margin-top:16px}
-.gd:not([data-ph="think"]) .gd-hb{opacity:0}
-/* ② ③ 几件小事：平时缩在中间那个点里，弹出来排成一列；被挑中的飞到正中间变大 */
-.gd-it{position:absolute;left:24px;right:24px;top:0;height:96px;margin:0;border:0;padding:0;background:none;display:flex;align-items:center;justify-content:center;text-align:center;font-family:inherit;font-size:33px;line-height:44px;font-weight:600;letter-spacing:.05em;color:rgba(255,241,214,.94);opacity:0;pointer-events:none;transform:translateY(352px) scale(.12);filter:blur(10px);transition:transform 460ms cubic-bezier(.2,1.6,.35,1),opacity 220ms ease,filter 260ms ease;-webkit-tap-highlight-color:transparent}
-.gd-it.in{opacity:.84;pointer-events:auto;transform:translateY(var(--y)) scale(.667);filter:none}
-.gd-it.in.lead{opacity:1;text-shadow:0 0 22px rgba(255,200,110,.5)}
-.gd-it.cur{opacity:1;transform:translateY(288px) scale(1);filter:none;text-shadow:0 0 30px rgba(255,200,110,.5);transition:transform 620ms cubic-bezier(.2,.9,.2,1),opacity 300ms ease,filter 300ms ease}
-.gd-it.away{opacity:0;transform:translateY(var(--y)) scale(.56);filter:blur(12px);transition:transform 600ms ease,opacity 380ms ease,filter 380ms ease}
-.gd-it.pre{opacity:0;transform:translateY(372px) scale(.8);filter:blur(10px);transition:none}
-.gd-it.gone{opacity:0;transform:translateY(214px) scale(1.1);filter:blur(16px);text-shadow:0 0 40px rgba(255,226,170,1);transition:transform 560ms cubic-bezier(.3,.6,.3,1),opacity 440ms ease 60ms,filter 440ms ease 60ms}
-.gd-cap{position:absolute;left:0;right:0;top:676px;text-align:center;opacity:0;transition:opacity 600ms ease;pointer-events:none}
-.gd[data-ph="pick"] .gd-cap{opacity:1;animation:gdTb 3.6s ease-in-out infinite}
-@keyframes gdTb{0%,100%{opacity:.5}12%{opacity:1}45%{opacity:.5}}
-/* ④ 金色圆环：按一下，里面盖上咪的章 */
-.gd-ring{position:absolute;left:50%;top:462px;width:84px;height:84px;margin-left:-42px;opacity:0;transform:scale(.6);transition:opacity 400ms ease,transform 500ms cubic-bezier(.3,1.4,.4,1);pointer-events:none}
-.gd[data-ph="focus"] .gd-ring{opacity:1;transform:none;transition-delay:240ms}
-.gd-ring u{animation:gdHi 2.4s cubic-bezier(.3,.1,.3,1) infinite}
-.gd-ring u:nth-child(2){animation-delay:1.2s}
-@keyframes gdHi{0%{opacity:0;transform:scale(1.7)}35%{opacity:.7}80%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-.gd-ring::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;border:1.5px solid rgba(255,230,176,.5);background:radial-gradient(closest-side,rgba(255,214,140,.1),rgba(255,214,140,0));transition:border-color 80ms ease,background 80ms ease}
-.gd-ring svg{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;fill:none;stroke:#ffe6b0;stroke-width:.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(1.25) rotate(-12deg);filter:drop-shadow(0 0 8px rgba(255,206,120,.85));transition:opacity 220ms ease}
-.gd-ring.hit svg{opacity:1;transform:rotate(-12deg);transition:opacity 50ms ease,transform 260ms cubic-bezier(.3,1.8,.5,1)}
-.gd-ring.hit::before{border-color:rgba(255,230,176,0);background:radial-gradient(closest-side,rgba(255,214,140,.42),rgba(255,214,140,0))}
-.gd-ring.hit u{animation:none}
-.gd-dots{position:absolute;left:0;right:0;top:592px;display:flex;justify-content:center;gap:9px;opacity:0;transition:opacity 400ms ease;pointer-events:none}
-.gd[data-ph="focus"] .gd-dots{opacity:1}
-.gd-dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,236,200,.22);transition:background 200ms ease,box-shadow 200ms ease}
-.gd-dots i.on{background:#ffe6b0;box-shadow:0 0 8px rgba(255,206,120,.9)}
-.gd-x{position:absolute;right:16px;top:56px;width:44px;height:44px;margin:0;border-radius:50%;border:1px solid rgba(255,236,200,.18);padding:0;background:none;color:rgba(255,236,200,.5);display:flex;align-items:center;justify-content:center;transition:opacity 300ms ease}
-.gd[data-ph="fin"] .gd-x{opacity:0;pointer-events:none}
-/* ②⑤ 中间那团光：出来之前闪一下；全部做完时炸开铺满 */
-.gd-bloom{position:absolute;left:50%;top:400px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fff 0%,#fff6dc 22%,rgba(255,226,160,.85) 46%,rgba(255,206,120,0) 100%)}
-.gd-bloom.fl{animation:gdFl 560ms ease-out forwards}
-@keyframes gdFl{0%{opacity:0;transform:scale(.2)}25%{opacity:.95}100%{opacity:0;transform:scale(3.4)}}
-.gd[data-ph="fin"] .gd-bloom{animation:gdBl 1700ms cubic-bezier(.3,.2,.2,1) forwards}
-@keyframes gdBl{0%{opacity:0;transform:scale(.3)}30%{opacity:1}55%{opacity:1;transform:scale(20)}100%{opacity:0;transform:scale(20)}}
-/* ⑤ 金色的雾 */
-.gd-fin{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#f3e0b4 0%,#e9cc8f 34%,#dfbb78 62%,#e6c98f 100%);transition:opacity 400ms ease 650ms}
-.gd[data-ph="fin"] .gd-fin{opacity:1}
-.gd-fin .m{position:absolute;border-radius:50%;filter:blur(38px)}
-.gd-fin .m1{left:-30%;top:-18%;width:160%;height:62%;background:radial-gradient(closest-side,rgba(255,252,240,.98),rgba(255,244,214,.55) 55%,rgba(255,236,190,0));animation:gdD1 16s ease-in-out infinite alternate}
-.gd-fin .m2{left:-40%;top:46%;width:120%;height:50%;background:radial-gradient(closest-side,rgba(255,226,160,.9),rgba(246,206,130,0));animation:gdD2 19s ease-in-out infinite alternate}
-.gd-fin .m3{left:30%;top:58%;width:120%;height:56%;background:radial-gradient(closest-side,rgba(255,246,222,.85),rgba(255,236,190,0));animation:gdD3 23s ease-in-out infinite alternate}
-@keyframes gdD1{to{transform:translate(4%,5%) scale(1.08)}}@keyframes gdD2{to{transform:translate(14%,-6%) scale(1.12)}}@keyframes gdD3{to{transform:translate(-12%,-8%) scale(.94)}}
-.gd-rg{position:absolute;left:50%;top:400px;border-radius:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;border:1px solid rgba(255,255,255,.5);box-shadow:0 0 26px rgba(255,255,255,.4),inset 0 0 40px rgba(255,255,255,.28)}
-.gd-rg.r2{width:290px;height:290px}.gd-rg.r3{width:500px;height:500px;border-color:rgba(255,255,255,.26)}
-.gd[data-ph="fin"] .gd-rg{animation:gdRg 2.8s cubic-bezier(.2,.7,.2,1) .7s forwards}
-.gd[data-ph="fin"] .gd-rg.r3{animation-delay:.95s}
-@keyframes gdRg{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-.gd-msg{position:absolute;left:0;right:0;top:400px;transform:translateY(-50%);padding:0 34px;text-align:center}
-.gd-veil{position:absolute;left:50%;top:400px;width:470px;height:270px;margin:-135px 0 0 -235px;border-radius:50%;background:radial-gradient(closest-side,rgba(196,146,66,.46),rgba(206,160,84,0));filter:blur(20px)}
-.gd-msg small{display:block;font-size:12px;letter-spacing:.6em;text-indent:.6em;color:rgba(255,255,255,.72);opacity:0;transition:opacity 1.4s ease 1.3s}
-.gd-msg p{margin:18px 0 0;font-size:34px;line-height:48px;font-weight:600;letter-spacing:.14em;text-indent:.14em;color:rgba(255,255,255,.97);text-shadow:0 0 22px rgba(255,255,255,.75),0 2px 30px rgba(190,130,40,.45)}
-.gd[data-ph="fin"] .gd-msg p i{animation:gdCh 1.6s cubic-bezier(.2,.7,.2,1) forwards}
-.gd-msg em{display:block;margin-top:22px;font-style:normal;font-family:"Cormorant Garamond","Times New Roman",serif;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:rgba(255,255,255,.62);opacity:0;transition:opacity 1.4s ease 2s}
-.gd[data-ph="fin"] .gd-msg small,.gd[data-ph="fin"] .gd-msg em{opacity:1}
-@media (prefers-reduced-motion:reduce){.gd-hb u,.gd-ring u,.gd-fin .m{animation:none}}
+.gd-rp{position:absolute;width:300px;height:170px;margin:-85px 0 0 -150px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42);animation:gdRp 440ms ease-out forwards}
+@keyframes gdRp{0%{opacity:.7;transform:scale(.62)}100%{opacity:0;transform:scale(1.3)}}
+.gd-x,.gd-re{position:absolute;margin:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;align-items:center;justify-content:center}
+.gd-x{right:16px;top:56px;width:44px;height:44px}
+.gd-re{left:50%;top:752px;width:52px;height:52px;margin-left:-26px;opacity:0;pointer-events:none;transform:scale(.8);transition:opacity 320ms ease,transform 420ms cubic-bezier(.3,1.5,.4,1)}
+.gd[data-ph="done"] .gd-re{opacity:1;pointer-events:auto;transform:none}
+@media (prefers-reduced-motion:reduce){.nt.on .nt-b,.nt.on .nt-c{animation:none}}
 </style>
 </helmet>
 <div class="h2 {{cls}}">
@@ -871,7 +847,7 @@ class Component extends DCLogic {
     return { say, out: [{ k: 'cat', x: say }] }
   }
 
-  // ---------- V19：拆解（照「猫猫御守 · 硬币」那一页：全黑的台子、暖金色、宋体、摁哪儿都行、每一下都有声音和震动）----------
+  // ---------- V20：拆解，只试「弹出来」这几秒：便签一张一张贴到镜头玻璃上 ----------
   // 认出「现在的状态 + 想做的事」或「帮我把…拆一下」，给出这件事的名字和几件很小的事（演示用，写死了几组）
   guidePlan(text) {
     const t = String(text || '').trim()
@@ -887,50 +863,83 @@ class Component extends DCLogic {
     else steps = ['先站起来', '把要用的东西拿到手边', '只做 2 分钟「' + title.replace(/^去/, '') + '」']
     return { text: t, title, steps }
   }
-  // 声音和震动：做法照硬币页（一声带泛音和混响的「噔」、一下低沉的「咚」、一阵风声），接在小屋已有的声音引擎上
+  // 声音和震动（V20）：比 V19 响得多。咪写字的沙沙声、便签飞过来的风声、拍在玻璃上的「啪 + 咚 + 噔」
   gSnd() {
     if (this._gs) return this._gs
     const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} }
-    const none = { AC: null, ping() {}, thump() {}, whoosh() {}, buzz }
+    const none = { AC: null, wake() {}, rest() {}, scribble() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, buzz }
     const C = window.AudioContext || window.webkitAudioContext
     if (!C) { this._gs = none; return none }
     try {
       if (!this._ac) this._ac = new C()
       const AC = this._ac
-      const OUT = AC.createDynamicsCompressor(); OUT.threshold.value = -10; OUT.ratio.value = 6; OUT.connect(AC.destination)
-      const len = Math.floor(AC.sampleRate * 2.8), ir = AC.createBuffer(2, len, AC.sampleRate)
-      for (let ch = 0; ch < 2; ch += 1) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i += 1) { const q = 1 - i / len; d[i] = (Math.random() * 2 - 1) * q * q * q } }
+      const OUT = AC.createDynamicsCompressor(); OUT.threshold.value = -8; OUT.knee.value = 6; OUT.ratio.value = 5; OUT.attack.value = 0.002; OUT.release.value = 0.12
+      const MG = AC.createGain(); MG.gain.value = 1.15; OUT.connect(MG); MG.connect(AC.destination)
+      // 一点点房间的回声（短的，像屋子里）
+      const len = Math.floor(AC.sampleRate * 0.9), ir = AC.createBuffer(2, len, AC.sampleRate)
+      for (let ch = 0; ch < 2; ch += 1) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) }
       const REV = AC.createConvolver(); REV.buffer = ir
-      const rg = AC.createGain(); rg.gain.value = 0.45; REV.connect(rg); rg.connect(OUT)
-      const ping = (f0, vol, dur, wet) => {
-        const t = AC.currentTime
-        const P = [[1, 1], [2.32, 0.55], [3.86, 0.34], [5.31, 0.2], [7.07, 0.11]]
-        P.forEach((p, i) => {
-          const o = AC.createOscillator(), g = AC.createGain()
-          o.frequency.value = f0 * p[0] * (1 + (Math.random() - 0.5) * 0.004)
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * p[1], t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (1 + i * 0.55))
-          o.connect(g); g.connect(OUT)
-          if (wet) { const w = AC.createGain(); w.gain.value = wet; g.connect(w); w.connect(REV) }
-          o.start(t); o.stop(t + dur + 0.1)
-        })
+      const rg = AC.createGain(); rg.gain.value = 0.3; REV.connect(rg); rg.connect(OUT)
+      const NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate)   // 1 秒白噪声，大家共用
+      { const d = NB.getChannelData(0); for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1 }
+      const send = (g, wet) => { g.connect(OUT); if (wet) { const w = AC.createGain(); w.gain.value = wet; g.connect(w); w.connect(REV) } }
+      const noise = (t, dur, type, f0, f1, q, vol, att, wet) => {
+        const ns = AC.createBufferSource(); ns.buffer = NB
+        const bp = AC.createBiquadFilter(); bp.type = type; bp.Q.value = q
+        bp.frequency.setValueAtTime(f0, t); if (f1 !== f0) bp.frequency.exponentialRampToValueAtTime(f1, t + dur)
+        const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+        ns.connect(bp); bp.connect(g); send(g, wet)
+        ns.start(t, Math.random() * 0.5, dur + 0.05)
       }
-      const thump = (k) => {
-        const t = AC.currentTime, b = AC.createOscillator(), g = AC.createGain()
-        b.frequency.setValueAtTime(74 + 54 * k, t); b.frequency.exponentialRampToValueAtTime(40 + 22 * k, t + 0.22)
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16 + 0.3 * k, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3)
-        b.connect(g); g.connect(OUT); g.connect(REV); b.start(t); b.stop(t + 0.34)
+      const tone = (t, type, f0, f1, vol, att, dur, wet) => {
+        const o = AC.createOscillator(), g = AC.createGain(); o.type = type
+        o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.7)
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+        o.connect(g); send(g, wet)
+        o.start(t); o.stop(t + dur + 0.05)
       }
-      const whoosh = (v) => {
-        const t = AC.currentTime, nb = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.4), AC.sampleRate), d = nb.getChannelData(0)
-        for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1
-        const ns = AC.createBufferSource(); ns.buffer = nb
-        const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9
-        bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(2400, t + 0.16); bp.frequency.exponentialRampToValueAtTime(320, t + 0.38)
-        const g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38)
-        ns.connect(bp); bp.connect(g); g.connect(OUT); g.connect(REV); ns.start(t)
+      const F = [392, 440, 523.25, 587.33, 659.25, 783.99]   // 噔的音，一张比一张高
+      // 咪写字：沙、沙沙
+      const scribble = () => { const t = AC.currentTime; [0, 0.11, 0.2].forEach((d, i) => noise(t + d, 0.09 + i * 0.02, 'bandpass', 3200 + i * 500, 4600 - i * 300, 1.4, 0.16, 0.02, 0)) }
+      // 便签朝镜头飞过来：风声越来越大，到拍上的那一下收住
+      const whoosh = (v) => { noise(AC.currentTime, 0.32, 'bandpass', 320, 2600, 0.9, v, 0.26, 0.2) }
+      // 拍在玻璃上：啪（纸和手掌）+ 咚（玻璃被碰了一下）+ 噔（一个音）
+      const slap = (i) => {
+        const t = AC.currentTime, f = F[Math.min(i, F.length - 1)]
+        noise(t, 0.07, 'bandpass', 1700, 900, 0.7, 0.8, 0.002, 0.25)
+        noise(t, 0.03, 'highpass', 4000, 4000, 0.7, 0.3, 0.001, 0)
+        tone(t, 'sine', 150, 58, 0.85, 0.006, 0.2, 0.15)
+        tone(t + 0.012, 'triangle', f, f, 0.34, 0.004, 0.5, 0.35)
+        tone(t + 0.012, 'sine', f * 2, f * 2, 0.12, 0.004, 0.3, 0.35)
+        tone(t + 0.012, 'sine', f * 3.01, f * 3.01, 0.05, 0.004, 0.18, 0.2)
+      }
+      // 手指碰一下便签
+      const tap = () => { const t = AC.currentTime; noise(t, 0.04, 'bandpass', 2200, 1400, 0.8, 0.3, 0.002, 0.1); tone(t, 'sine', 180, 90, 0.3, 0.004, 0.1, 0) }
+      // 全部贴完：很轻的两声「叮」
+      const chime = (i) => { const t = AC.currentTime, f = F[Math.min(i, F.length - 1)] * 2; tone(t, 'sine', f, f, 0.1, 0.006, 0.9, 0.6); tone(t + 0.09, 'sine', f * 1.5, f * 1.5, 0.08, 0.006, 1.1, 0.6) }
+      // 叫醒声音。iPhone 侧边的静音键会把网页的声音关掉：新系统直接声明「这是要播放的声音」，老系统放一段听不见的循环声音来顶开
+      let sil = null
+      const wake = () => {
+        try { if (AC.state !== 'running') AC.resume() } catch (e) {}
+        try {
+          if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return }
+          if (!sil) {
+            const n = 4000, b = new Uint8Array(44 + n), dv = new DataView(b.buffer)
+            const w = (o, x) => { for (let k = 0; k < x.length; k += 1) b[o + k] = x.charCodeAt(k) }
+            w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true)
+            dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true)
+            b.fill(128, 44)
+            sil = document.createElement('audio'); sil.loop = true; sil.setAttribute('playsinline', ''); sil.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))
+          }
+          const p = sil.play(); if (p && p.catch) p.catch(() => {})
+        } catch (e) {}
+      }
+      const rest = () => {
+        try { if (sil) sil.pause() } catch (e) {}
+        try { if (navigator.audioSession) navigator.audioSession.type = 'auto' } catch (e) {}
       }
       const safe = (fn) => (...a) => { try { fn(...a) } catch (e) {} }
-      this._gs = { AC, ping: safe(ping), thump: safe(thump), whoosh: safe(whoosh), buzz }
+      this._gs = { AC, wake, rest, scribble: safe(scribble), whoosh: safe(whoosh), slap: safe(slap), tap: safe(tap), chime: safe(chime), buzz }
     } catch (e) { this._gs = none }
     return this._gs
   }
@@ -939,129 +948,91 @@ class Component extends DCLogic {
     if (g && g.tm) { g.tm.forEach((id) => clearTimeout(id)); g.tm = [] }
     this.stop('g1'); this.stop('g4'); this.stop('g5')
   }
+  // V20 只试「弹出来」这几秒：过场（焦点拉到玻璃上）→ 便签一张一张拍到玻璃上 → 出完停住（可以再看一遍，或 × 回小屋）
   guideStart(gp) {
     const el = this._gd
     if (!el) return
     this.guideKill()
     const S = this.gSnd()
-    const wake = () => { try { if (S.AC && S.AC.state === 'suspended') S.AC.resume() } catch (e) {} }
-    wake()
-    const g = this._g = { text: gp.text, title: gp.title, steps: gp.steps.slice(0, 6), done: [], cur: -1, ph: 'think', lock: false, t0: Date.now(), tm: [], say: '' }
+    S.wake()
+    const g = this._g = { text: gp.text, title: gp.title, steps: gp.steps.slice(0, 6), ph: 'think', popped: 0, runs: 0, tm: [] }
     const n = g.steps.length
     const later = (fn, ms) => { const id = setTimeout(() => { if (this._g === g && g.ph !== 'closed') fn() }, ms); g.tm.push(id) }
     const esc = (x) => String(x).replace(/[&<>]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'))
-    const chars = (x, d0, step) => Array.from(x).map((c, i) => '<i style="animation-delay:' + (d0 + i * step) + 'ms">' + esc(c) + '</i>').join('')
-    const F = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]   // 一个比一个高
-    const CX = 195, CY = 400
-    el.innerHTML = '<div class="gd-vg"></div><div class="gd-wv"></div>'
-      + '<div class="gd-q">' + chars(g.text, 120, 38) + '</div>'
-      + '<div class="gd-hb"><b><u></u><u></u><u></u><u></u></b><span>咪在想</span></div>'
-      + g.steps.map((t, i) => '<button type="button" class="gd-it" data-i="' + i + '" style="--y:' + Math.round(CY - 48 + (i - (n - 1) / 2) * 64) + 'px"><span>' + esc(t) + '</span></button>').join('')
-      + '<div class="gd-cap">点一件，开始</div>'
-      + '<div class="gd-ring"><u></u><u></u><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.3 9.6l.7 -3.2 2.7 1.9M16.7 9.6l-.7 -3.2 -2.7 1.9M8.2 13q1.2 -1.7 2.4 0M13.4 13q1.2 -1.7 2.4 0M10.9 15.6q1.1 1 2.2 0"></path></svg></div>'
-      + '<div class="gd-dots">' + g.steps.map(() => '<i></i>').join('') + '</div>'
-      + '<div class="gd-fin"><div class="m m1"></div><div class="m m2"></div><div class="m m3"></div><div class="gd-rg r3"></div><div class="gd-rg r2"></div><div class="gd-veil"></div>'
-      + '<div class="gd-msg"><small>小咪陪你做完了</small><p>' + chars(g.title, 1000, 130) + '</p><em>' + n + ' / ' + n + '</em></div></div>'
-      + '<div class="gd-bloom"></div><div class="gd-fg"></div>'
-      + '<button type="button" class="gd-x" aria-label="先不做了"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path></svg></button>'
-    el.dataset.ph = 'think'
+    const ROT = [-4, 3, -2.5, 4.5, -3, 2.5], FL = [3.1, 2.5, 3.6, 2.8, 3.3, 2.6]   // 每张歪的角度、飘的快慢都不一样
+    const pitch = Math.min(112, Math.round(470 / Math.max(1, n - 1)))              // 后一张压住前一张的底边
+    const top0 = Math.round(425 - ((n - 1) * pitch + 124) / 2)
+    const CAT = { x: 255, y: 430 }                                                 // 咪在画面里的位置，便签从这里飞出来
+    const pos = g.steps.map((t, i) => ({ x: i % 2 ? 84 : 36, y: top0 + i * pitch }))
+    el.innerHTML = '<div class="gd-bg"></div><div class="gd-glare"></div>'
+      + '<div class="gd-q"><span>' + esc(g.text) + '</span><b><i></i><i></i><i></i></b></div>'
+      + '<div class="gd-cam">' + g.steps.map((t, i) => {
+        const p = pos[i]
+        return '<div class="nt" data-i="' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px;--r:' + ROT[i] + 'deg;--dx:' + (CAT.x - p.x - 135) + 'px;--dy:' + (CAT.y - p.y - 62) + 'px;--f:' + FL[i] + 's">'
+          + '<div class="nt-sh"></div><div class="nt-p"><div class="nt-a"><u class="nt-tp"></u><div class="nt-b"><span' + (Array.from(t).length > 10 ? ' class="sm"' : '') + '>' + esc(t) + '</span><div class="nt-c"></div></div></div></div></div>'
+      }).join('') + '</div>'
+      + '<div class="gd-wv"></div>'
+      + '<button type="button" class="gd-re" aria-label="再看一遍"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"></path><path d="M4 4.5v4.2h4.2"></path></svg></button>'
+      + '<button type="button" class="gd-x" aria-label="回小屋"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path></svg></button>'
     const q = (sel) => el.querySelector(sel)
-    const its = Array.from(el.querySelectorAll('.gd-it')), dots = Array.from(el.querySelectorAll('.gd-dots i'))
-    const wv = q('.gd-wv'), ring = q('.gd-ring'), bloom = q('.gd-bloom'), fg = q('.gd-fg')
-    const spot = (cls, x, y, life) => { const u = document.createElement('u'); u.className = cls; u.style.left = x + 'px'; u.style.top = y + 'px'; wv.appendChild(u); setTimeout(() => { if (u.parentNode) u.parentNode.removeChild(u) }, life) }
-    const at = (e) => { const r = el.getBoundingClientRect(), k = r.width ? el.offsetWidth / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k } }
+    const cam = q('.gd-cam'), wv = q('.gd-wv'), nts = Array.from(el.querySelectorAll('.nt'))
     const setPh = (p) => { g.ph = p; el.dataset.ph = p }
-    this.setState({ gPh: 'on', bubs: this.clearBubs(), fresh: '' })
-    S.whoosh(0.1)
-
-    // ② 噔噔噔噔：那句话缩成一个点闪一下，几件小事一件一件弹出来
-    const burst = () => {
-      if (g.ph !== 'think') return
-      setPh('burst')
-      S.thump(1); S.buzz(22)
-      bloom.classList.add('fl'); spot('gd-shk', CX, CY, 1000)
-      its.forEach((it, i) => later(() => { it.classList.add('in'); S.ping(F[i], 0.13, 1.5, 0.4); S.thump(0.25); S.buzz(10); spot('gd-tap', CX, CY, 900) }, 260 + i * 200))
-      later(() => { setPh('pick'); its[0].classList.add('lead') }, 260 + n * 200 + 360)
+    const flip = (node, a, b) => { if (node.classList.contains(a)) { node.classList.remove(a); node.classList.add(b) } else { node.classList.remove(b); node.classList.add(a) } }
+    const ripple = (x, y) => { const u = document.createElement('u'); u.className = 'gd-rp'; u.style.left = x + 'px'; u.style.top = y + 'px'; wv.appendChild(u); setTimeout(() => { if (u.parentNode) u.parentNode.removeChild(u) }, 520) }
+    // 拍上玻璃的那一下：声音、震动、镜头晃、已经贴着的几张跟着抖、玻璃上荡开一圈
+    const hit = (i) => {
+      g.popped = i + 1
+      S.slap(i); S.buzz(i === n - 1 ? [22, 30, 30] : 18)
+      flip(cam, 'k1', 'k2')
+      nts.forEach((nd, k) => { if (k < i) flip(nd, 'j1', 'j2') })
+      ripple(pos[i].x + 135, pos[i].y + 62)
     }
-    // ③ 挑一件开始：它飞到正中间变大，其他的散进黑里
-    const focus = (i) => {
-      setPh('focus'); g.cur = i; g.lock = true
-      S.whoosh(0.16); S.ping(F[0] / 2, 0.1, 1.2, 0.4); S.buzz(12)
-      its.forEach((it, j) => { it.classList.remove('lead', 'in'); it.classList.add(j === i ? 'cur' : 'away') })
-      later(() => { g.lock = false }, 420)
-    }
-    // ⑤ 全部做完：炸开，金色的雾
-    const fin = () => {
-      setPh('fin')
-      S.thump(1); S.buzz([30, 40, 60])
-      ;[523.25, 659.25, 783.99, 1046.5].forEach((f, j) => later(() => S.ping(f, 0.11, 3.4, 0.7), j * 90))
-      const D = this.D()
-      const day = D.days[23] || (D.days[23] = [])
-      // 记一条做完的事。演示里两页的「现在」对不上（小屋 19:20、日程页 09:30），所以先记在「随时」里；正式做时应该记在做完的那个时间
-      day.push({ id: 'i' + D.seq(), t: '全天', n: g.title, done: 1, fresh: 1 })
-      g.say = '「' + g.title + '」' + n + ' 件小事都做完啦' + (/吃/.test(g.title) ? '，好好吃饭～' : '')
-      this.stamp().push({ k: 'cat', x: g.say }, { k: 'stk', s: 'happy' })
-      later(() => { g.finOk = true }, 1500)
-      later(() => this.guideEnd(g.say), 4200)
-    }
-    // ④ 做完按一下：震荡波，这句话往上化掉，圆环里盖上章，下一件升上来
-    const complete = (p) => {
-      g.lock = true
-      const i = g.cur
-      g.done.push(i)
-      const k = g.done.length
-      S.thump(0.45 + 0.55 * k / n); S.ping(F[Math.min(k - 1, 5)] * 2, 0.12, 1.7, 0.5); S.buzz(18)
-      spot('gd-shk', p.x, p.y, 1000)
-      its[i].classList.remove('cur'); its[i].classList.add('gone')
-      ring.classList.add('hit'); dots[k - 1].classList.add('on')
-      const nx = g.steps.findIndex((t, j) => g.done.indexOf(j) < 0)
-      if (nx < 0) { later(fin, 420); return }
+    const pop = (i) => { nts[i].classList.add('on'); S.whoosh(0.2); later(() => hit(i), 320) }
+    const run = () => {
+      g.runs += 1; g.popped = 0
+      setPh('think')
+      S.whoosh(0.07)
+      later(() => S.scribble(), 300); later(() => S.scribble(), 720); later(() => S.scribble(), 1120)
       later(() => {
-        ring.classList.remove('hit')
-        const it = its[nx]
-        it.classList.remove('away'); it.classList.add('pre'); void it.offsetWidth; it.classList.remove('pre'); it.classList.add('cur')
-        g.cur = nx
-        S.ping(F[Math.min(k, 5)], 0.08, 1.2, 0.35)
-        later(() => { g.lock = false }, 140)
-      }, 300)
+        setPh('pop')
+        for (let i = 0; i < n; i += 1) later(() => pop(i), 260 + i * 460)
+        later(() => { setPh('done'); S.chime(n - 1) }, 260 + (n - 1) * 460 + 320 + 560)
+      }, 1500)
     }
+    const replay = () => {
+      if (g.ph !== 'done') return
+      this.guideKill()
+      nts.forEach((nd) => nd.classList.remove('on', 'j1', 'j2')); cam.classList.remove('k1', 'k2')
+      void el.offsetWidth
+      S.wake(); S.tap()
+      run()
+    }
+    // 出完以后，手指碰哪张，哪张就抖一下（只是手感，还没接「选一件开始」）
     el.onpointerdown = (e) => {
-      wake()
-      if (this._g !== g || g.ph === 'closed') return
-      if (e.target.closest && e.target.closest('.gd-x')) return
-      const p = at(e)
-      fg.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; fg.style.opacity = '1'
-      if (g.ph === 'think') { spot('gd-tap', p.x, p.y, 900); if (Date.now() - g.t0 > 500) burst(); return }
-      if (g.ph === 'pick') { spot('gd-tap', p.x, p.y, 900); const it = e.target.closest ? e.target.closest('.gd-it') : null; focus(it ? Number(it.dataset.i) : 0); return }
-      if (g.ph === 'focus') { if (g.lock) spot('gd-tap', p.x, p.y, 900); else complete(p); return }
-      if (g.ph === 'fin' && g.finOk) this.guideEnd(g.say)
-      else spot('gd-tap', p.x, p.y, 900)
+      const nd = e.target && e.target.closest ? e.target.closest('.nt') : null
+      if (!nd || g.ph !== 'done') return
+      flip(nd, 'j1', 'j2'); S.tap(); S.buzz(10)
     }
-    el.onpointerup = el.onpointercancel = el.onpointerleave = () => { fg.style.opacity = '0' }
     el.oncontextmenu = (e) => e.preventDefault()
     q('.gd-x').onclick = () => this.guideQuit()
-    later(burst, 1700)
+    q('.gd-re').onclick = replay
+    this.setState({ gPh: 'on', bubs: this.clearBubs(), fresh: '' })
+    run()
   }
-  // 右上角 ×：先不做了，这件事放进今天的「随时」
+  // 右上角 ×：回小屋。这一版只试弹出，不往日程里记东西，也不加红点
   guideQuit() {
     const g = this._g
     if (!g || g.ph === 'closed' || !this.st().gPh) return
-    if (g.ph === 'fin') { this.guideEnd(g.say); return }
-    this.addItem({ kind: 'task', d: 23, t: '', n: g.title })
-    const say = '「' + g.title + '」先放在今天，想做了再叫咪'
-    this.stamp().push({ k: 'cat', x: say })
-    this.guideEnd(say)
+    this.guideEnd()
   }
-  guideEnd(say) {
+  guideEnd() {
     const g = this._g
     if (!g || g.ph === 'closed') return
     g.ph = 'closed'
     this.guideKill()
-    const s = this.st()
-    this._needScroll = true
-    this.setState({ gPh: '', badge: s.badge + 1, badgeK: s.badgeK + 1, hitN: s.hitN + 1, glowN: s.glowN + 1 })
-    if (say) this.timers().g4 = setTimeout(() => this.sayBub(say), 700)
-    this.timers().g5 = setTimeout(() => { const el = this._gd; if (el && !this.st().gPh) { el.innerHTML = ''; el.removeAttribute('data-ph') } }, 1200)
+    this.gSnd().rest()
+    this.setState({ gPh: '' })
+    this.timers().g5 = setTimeout(() => { const el = this._gd; if (el && !this.st().gPh) { el.innerHTML = ''; el.removeAttribute('data-ph') } }, 700)
   }
   // 咪在小屋里说一句（6 秒后淡掉）
   sayBub(x) {
@@ -1686,7 +1657,7 @@ class Component extends DCLogic {
     this.reply(() => {
       const r = this.respond(text)
       r.out.forEach((x) => M.push(x))
-      if (r.guide) { this.closeChat(); this.timers().g1 = setTimeout(() => this.guideStart(r.guide), 380) }
+      if (r.guide) { this.closeChat(); this.gSnd().wake(); this.timers().g1 = setTimeout(() => this.guideStart(r.guide), 380) }
       if (r.items && r.items.length) this.setState({ badge: this.st().badge + r.items.length, badgeK: this.st().badgeK + 1 })
     })
   }
