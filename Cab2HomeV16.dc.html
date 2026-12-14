@@ -443,6 +443,74 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 .c2-who small{font-size:11.5px;color:#8E868C}
 .c2-av{width:34px;height:34px;box-shadow:0 1px 8px rgba(60,40,60,.1)}
 .c2-who:active{opacity:.6}
+
+/* ---------- V18 带着做：黑幕 + 中间一句大字 + 一个圆圈 ---------- */
+.gd{position:absolute;inset:0;z-index:7;opacity:0;visibility:hidden;pointer-events:none;color:#fff;transition:opacity 460ms ease,visibility 0s 460ms}
+.gd.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 160ms ease}
+.g-on .h2-nav,.g-on .h2-send{opacity:0 !important;pointer-events:none !important}
+.gd-bg{position:absolute;inset:0;margin:0;border:0;padding:0;border-radius:0;background:radial-gradient(130% 60% at 50% 47%,rgba(10,8,18,.8) 0%,rgba(10,8,18,.95) 80%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:default}
+.gd-th{position:absolute;left:34px;right:34px;top:318px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity 280ms ease,transform 280ms ease;pointer-events:none}
+.ph-think .gd-th{opacity:1;transform:none;transition:opacity 360ms ease 100ms,transform 360ms ease 100ms}
+.gd-q{font-size:16px;line-height:24px;color:rgba(255,255,255,.62)}
+.gd-tk{margin-top:16px;font-size:24px;line-height:32px;font-weight:700;letter-spacing:.04em}
+.gd-tk i{display:inline-block;width:5px;height:5px;margin-left:5px;border-radius:50%;background:#fff;animation:gdDot 1100ms ease-in-out infinite}
+.gd-tk i:nth-child(2){animation-delay:160ms}.gd-tk i:nth-child(3){animation-delay:320ms}
+@keyframes gdDot{0%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.gd-list{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
+.gd-s{position:absolute;left:30px;right:30px;top:316px;height:88px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:31px;line-height:42px;font-weight:700;letter-spacing:.02em;opacity:0;transform:translateY(56px) scale(.62);transition:transform 560ms cubic-bezier(.3,1,.3,1),opacity 420ms ease;will-change:transform,opacity}
+.gd-s span{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(243,166,194,0);transition:text-decoration-color 160ms ease}
+.gd-s.dn span{text-decoration-color:rgba(243,166,194,.95)}
+.gd.n3 .gd-s.k0{transform:translateY(-2px) scale(.62)}.gd.ph-all.n3 .gd-s.k0{transform:translateY(-18px) scale(.62)}
+.gd.n3 .gd-s.k1{transform:translateY(56px) scale(.62)}.gd.ph-all.n3 .gd-s.k1{transform:translateY(40px) scale(.62)}
+.gd.n3 .gd-s.k2{transform:translateY(114px) scale(.62)}.gd.ph-all.n3 .gd-s.k2{transform:translateY(98px) scale(.62)}
+.gd.n4 .gd-s.k0{transform:translateY(-31px) scale(.62)}.gd.ph-all.n4 .gd-s.k0{transform:translateY(-47px) scale(.62)}
+.gd.n4 .gd-s.k1{transform:translateY(27px) scale(.62)}.gd.ph-all.n4 .gd-s.k1{transform:translateY(11px) scale(.62)}
+.gd.n4 .gd-s.k2{transform:translateY(85px) scale(.62)}.gd.ph-all.n4 .gd-s.k2{transform:translateY(69px) scale(.62)}
+.gd.n4 .gd-s.k3{transform:translateY(143px) scale(.62)}.gd.ph-all.n4 .gd-s.k3{transform:translateY(127px) scale(.62)}
+.gd.n5 .gd-s.k0{transform:translateY(-60px) scale(.62)}.gd.ph-all.n5 .gd-s.k0{transform:translateY(-76px) scale(.62)}
+.gd.n5 .gd-s.k1{transform:translateY(-2px) scale(.62)}.gd.ph-all.n5 .gd-s.k1{transform:translateY(-18px) scale(.62)}
+.gd.n5 .gd-s.k2{transform:translateY(56px) scale(.62)}.gd.ph-all.n5 .gd-s.k2{transform:translateY(40px) scale(.62)}
+.gd.n5 .gd-s.k3{transform:translateY(114px) scale(.62)}.gd.ph-all.n5 .gd-s.k3{transform:translateY(98px) scale(.62)}
+.gd.n5 .gd-s.k4{transform:translateY(172px) scale(.62)}.gd.ph-all.n5 .gd-s.k4{transform:translateY(156px) scale(.62)}
+.gd.n6 .gd-s.k0{transform:translateY(-89px) scale(.62)}.gd.ph-all.n6 .gd-s.k0{transform:translateY(-105px) scale(.62)}
+.gd.n6 .gd-s.k1{transform:translateY(-31px) scale(.62)}.gd.ph-all.n6 .gd-s.k1{transform:translateY(-47px) scale(.62)}
+.gd.n6 .gd-s.k2{transform:translateY(27px) scale(.62)}.gd.ph-all.n6 .gd-s.k2{transform:translateY(11px) scale(.62)}
+.gd.n6 .gd-s.k3{transform:translateY(85px) scale(.62)}.gd.ph-all.n6 .gd-s.k3{transform:translateY(69px) scale(.62)}
+.gd.n6 .gd-s.k4{transform:translateY(143px) scale(.62)}.gd.ph-all.n6 .gd-s.k4{transform:translateY(127px) scale(.62)}
+.gd.n6 .gd-s.k5{transform:translateY(201px) scale(.62)}.gd.ph-all.n6 .gd-s.k5{transform:translateY(185px) scale(.62)}
+.gd.ph-all .gd-s{opacity:.95}
+.gd.ph-all .gd-s.k0{transition-delay:200ms}.gd.ph-all .gd-s.k1{transition-delay:370ms}.gd.ph-all .gd-s.k2{transition-delay:540ms}.gd.ph-all .gd-s.k3{transition-delay:710ms}.gd.ph-all .gd-s.k4{transition-delay:880ms}.gd.ph-all .gd-s.k5{transition-delay:1050ms}
+/* 聚焦：现在这一件在中间，做完的在上面、还没做的在下面，都退成很暗的小字 */
+.gd.ph-one .gd-s.r0{opacity:1;transform:translateY(0) scale(1)}
+.gd.ph-one.hit .gd-s.r0{opacity:.5}
+.gd.ph-one .gd-s.p1{opacity:.26;transform:translateY(292px) scale(.55)}
+.gd.ph-one .gd-s.p2{opacity:.13;transform:translateY(336px) scale(.55)}
+.gd.ph-one .gd-s.p3{opacity:0;transform:translateY(380px) scale(.55)}
+.gd.ph-one .gd-s.m1{opacity:.26;transform:translateY(-104px) scale(.55)}
+.gd.ph-one .gd-s.m2{opacity:.13;transform:translateY(-148px) scale(.55)}
+.gd.ph-one .gd-s.m3{opacity:0;transform:translateY(-192px) scale(.55)}
+.gd.ph-fin .gd-s{opacity:0;transition:transform 560ms cubic-bezier(.3,1,.3,1),opacity 200ms ease}
+.gd-ok{position:absolute;left:50%;top:446px;width:88px;height:88px;margin:0 0 0 -44px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,255,255,.92);padding:0;background:rgba(255,255,255,.07);opacity:0;transform:scale(.7);pointer-events:none;transition:opacity 240ms ease,transform 240ms ease,background 120ms ease,border-color 120ms ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ph-one .gd-ok{opacity:1;transform:none;pointer-events:auto;transition:opacity 320ms ease 240ms,transform 460ms cubic-bezier(.3,1.4,.4,1) 240ms,background 120ms ease,border-color 120ms ease}
+.gd-ok::before{content:"";position:absolute;left:-14px;top:-14px;right:-14px;bottom:-14px;border-radius:50%;border:1px solid rgba(255,255,255,.4);opacity:0;animation:gdRing 2200ms ease-out infinite}
+@keyframes gdRing{0%{transform:scale(.84);opacity:0}30%{opacity:.75}100%{transform:scale(1.16);opacity:0}}
+.gd-ok svg{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;fill:none;stroke:#F3A6C2;stroke-width:.85;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(1.2) rotate(-12deg);transition:opacity 160ms ease}
+.gd.ph-one.hit .gd-ok{background:rgba(243,166,194,.16);border-color:rgba(243,166,194,0);transform:scale(.96);transition:background 60ms ease,border-color 60ms ease,transform 120ms ease}
+.hit .gd-ok::before{animation:none}
+.hit .gd-ok svg{opacity:1;transform:rotate(-12deg);transition:opacity 50ms ease,transform 260ms cubic-bezier(.3,1.8,.5,1)}
+.gd-dots{position:absolute;left:0;right:0;top:568px;display:flex;justify-content:center;gap:7px;opacity:0;transition:opacity 300ms ease;pointer-events:none}
+.ph-one .gd-dots,.ph-fin .gd-dots{opacity:1}
+.gd-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:background 200ms ease,transform 200ms ease}
+.gd-dots i.on{background:#F3A6C2}.gd-dots i.cur{background:#fff;transform:scale(1.3)}
+.gd-fin{position:absolute;left:30px;right:30px;top:296px;text-align:center;opacity:0;transform:scale(.9);transition:opacity 200ms ease,transform 200ms ease;pointer-events:none}
+.ph-fin .gd-fin{opacity:1;transform:none;transition:opacity 220ms ease 140ms,transform 460ms cubic-bezier(.3,1.6,.4,1) 140ms}
+.gd-fs{display:block;width:136px;height:136px;margin:0 auto}
+.gd-fs svg{display:block;width:100%;height:100%;fill:rgba(243,166,194,.14);stroke:#F3A6C2;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-12deg)}
+.gd-fs svg path{fill:none}
+.gd-fin b{display:block;margin-top:22px;font-size:31px;line-height:42px;font-weight:700;letter-spacing:.02em}
+.gd-x{position:absolute;right:16px;top:56px;width:44px;height:44px;margin:0;border-radius:50%;border:1px solid rgba(255,255,255,.26);padding:0;background:rgba(255,255,255,.08);color:rgba(255,255,255,.82);display:flex;align-items:center;justify-content:center;transition:opacity 200ms ease}
+.ph-fin .gd-x{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gd-ok::before,.gd-tk i{animation:none}}
 </style>
 </helmet>
 <div class="h2 {{cls}}">
@@ -477,7 +545,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 
 <div class="h2-qk" aria-label="快捷指令">
 <button type="button" class="h2-q" onClick="{{q0}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2h12a6 6 0 0 1-12 0z"></path><path d="M7 6.4c0-1.1.9-1.1.9-2.2M10.6 6.4c0-1.1.9-1.1.9-2.2"></path></svg>中午12点提醒我吃饭</button>
-<button type="button" class="h2-q" onClick="{{q1}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.5h8M6.8 9h8M6.8 13.5h8"></path><path d="M3.2 4.5h.1M3.2 9h.1M3.2 13.5h.1"></path></svg>帮我把「去吃饭」拆解一下</button>
+<button type="button" class="h2-q" onClick="{{q1}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.5h8M6.8 9h8M6.8 13.5h8"></path><path d="M3.2 4.5h.1M3.2 9h.1M3.2 13.5h.1"></path></svg>我瘫着不想动，该去吃饭了</button>
 <button type="button" class="h2-q" onClick="{{q2}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.6c2.6 3.1 4.3 5.3 4.3 7.6a4.3 4.3 0 0 1-8.6 0c0-2.3 1.7-4.5 4.3-7.6z"></path></svg>小咪我喝水了</button>
 <span class="h2-q-end" aria-hidden="true"></span>
 </div>
@@ -528,10 +596,20 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 </span>
 </button>
 
+<div class="{{gdCls}}">
+<button type="button" class="gd-bg" onClick="{{gdBg}}" tabindex="-1" aria-label="咪带你一件一件做"></button>
+<div class="gd-th"><div class="gd-q">{{gdQ}}</div><div class="gd-tk">咪思考中<i></i><i></i><i></i></div></div>
+<div class="gd-list" aria-live="polite"><sc-for list="{{gdSteps}}" as="g" hint-placeholder-count="4"><div class="{{g.cls}}"><span>{{g.n}}</span></div></sc-for></div>
+<button type="button" class="gd-ok" onPointerDown="{{gdHit}}" onClick="{{gdKey}}" onContextMenu="{{noMenu}}" aria-label="{{gdOkAria}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.3 9.6l.7 -3.2 2.7 1.9M16.7 9.6l-.7 -3.2 -2.7 1.9M8.2 13q1.2 -1.7 2.4 0M13.4 13q1.2 -1.7 2.4 0M10.9 15.6q1.1 1 2.2 0"></path></svg></button>
+<div class="gd-dots" aria-hidden="true"><sc-for list="{{gdDots}}" as="d" hint-placeholder-count="4"><i class="{{d.cls}}"></i></sc-for></div>
+<div class="gd-fin"><span class="gd-fs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.3 9.6l.7 -3.2 2.7 1.9M16.7 9.6l-.7 -3.2 -2.7 1.9M8.2 13q1.2 -1.7 2.4 0M13.4 13q1.2 -1.7 2.4 0M10.9 15.6q1.1 1 2.2 0"></path></svg></span><b>{{gdTitle}}</b></div>
+<button type="button" class="gd-x" onClick="{{gdQuit}}" aria-label="先不做了"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path></svg></button>
+</div>
+
 <div class="h2-toast" aria-live="polite"><b>{{toast}}</b></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"demo":{"editor":"enum","options":["none","home","got","fly","noted","voice","chat","book","focus","pause"],"default":"none"},"tone":{"editor":"enum","options":["a","b","c"],"default":"a"},"secs":{"editor":"int","default":1800,"min":5,"max":10800},"$preview":{"width":390,"height":848}}'>
+<script type="text/x-dc" data-dc-script data-props='{"demo":{"editor":"enum","options":["none","home","got","fly","noted","voice","chat","book","focus","pause","guide"],"default":"none"},"tone":{"editor":"enum","options":["a","b","c"],"default":"a"},"secs":{"editor":"int","default":1800,"min":5,"max":10800},"$preview":{"width":390,"height":848}}'>
 class Component extends DCLogic {
   // 长按说的话：每按一次换下一句，新建提醒和「做完了」轮着来
   voiceLines() {
@@ -565,12 +643,13 @@ class Component extends DCLogic {
   }
 
   st() {
-    const base = { loud: false, tab: 'home', chat: false, prev: '', navN: 0, kick: '', kickN: 0, mode: 'home', heard: 0, say: '', sayOn: false, bubs: [], badge: 0, badgeK: 0, hitN: 0, fresh: '', glowN: 0, toast: '', tst: false, sent: '', day: 23, rev: 0, fLeft: null, fPaused: false, fPause: 0, fDone: false, fQuiet: false, fHold: false, bkCover: false, cText: '', cvOn: false, tray: false, ckb: false }
+    const base = { loud: false, tab: 'home', chat: false, prev: '', navN: 0, kick: '', kickN: 0, mode: 'home', heard: 0, say: '', sayOn: false, bubs: [], badge: 0, badgeK: 0, hitN: 0, fresh: '', glowN: 0, toast: '', tst: false, sent: '', day: 23, rev: 0, fLeft: null, fPaused: false, fPause: 0, fDone: false, fQuiet: false, fHold: false, bkCover: false, cText: '', cvOn: false, tray: false, ckb: false, gPh: '', gI: 0, gHit: false }
     const demos = {
       book: { tab: 'book' },
       focus: { tab: 'focus', fLeft: this.total() - 18, fQuiet: true },
       pause: { tab: 'focus', fLeft: this.total() - 18, fPaused: true, fPause: 7 },
       chat: { chat: true },
+      guide: { gPh: 'one', gI: 1 },
       voice: { mode: 'voice', heard: 26 },
       got: { bubs: [{ id: 1, x: '收到～帮老大记了 3 件：明天 15:00 和沛杰聊首页，一个想法，咖啡 23 元' }], badge: 3, glowN: 1 },
       stack: { bubs: [{ id: 1, x: '记下啦～今天 12:00 吃饭，到点咪叫你' }, { id: 2, x: '记下啦～今天 20:00 买药，到点咪叫你' }, { id: 3, x: '喝水记上啦，今天第 4 杯' }], badge: 2, glowN: 1 },
@@ -644,7 +723,7 @@ class Component extends DCLogic {
         { k: 'stk', s: 'work' },
         { k: 'day', t: '19:20' },
         { k: 'cat', x: '老大，还有 10 分钟要去拿快递啦' },
-        { k: 'ask', opts: ['中午12点提醒我吃饭', '帮我把「去吃饭」拆解一下', '小咪我喝水了'] },
+        { k: 'ask', opts: ['中午12点提醒我吃饭', '我瘫着不想动，该去吃饭了', '小咪我喝水了'] },
       ],
       water: 3,
       seq: () => (seq += 1),
@@ -764,19 +843,9 @@ class Component extends DCLogic {
       const say = '今天还剩 ' + L.length + ' 件，咪帮你排好了'
       return { say, out: [{ k: 'cat', x: say }, { k: 'list', rows: L.slice(0, 6) }] }
     }
-    // V17 演示：任务拆解。拆出来的几步就是普通的事，直接放进日程，不分父子层级
-    const sp = /把[「“"']?(.+?)[」”"']?(?:这件事)?拆/.exec(text)
-    if (sp) {
-      const what = sp[1].replace(/^去/, '')
-      const steps = /吃饭|午饭|晚饭/.test(sp[1])
-        ? [{ d: 23, t: '', n: '选一家想吃的店' }, { d: 23, t: '11:00', n: '订位子' }, { d: 23, t: '12:00', n: '出门去餐厅' }, { d: 24, t: '', n: '把饭钱 A 给同事' }]
-        : [{ d: 23, t: '', n: '列一下「' + what + '」要准备什么' }, { d: 23, t: '', n: '先做「' + what + '」最小的一步' }, { d: 24, t: '', n: '看看「' + what + '」还差什么' }]
-      const items = steps.map((st) => { const dayTxt = st.d === 23 ? '今天' : '明天'; const when = dayTxt + (st.t ? ' ' + st.t : ''); return { kind: 'task', d: st.d, t: st.t, n: st.n, dayTxt, when, brief: when + ' ' + st.n } })
-      items.forEach((it) => this.addItem(it))
-      const say = '「' + sp[1] + '」拆成 ' + items.length + ' 步，都放进日程啦'
-      const cards = items.map((it) => ({ k: 'task', tt: it.t || '全天', tn: it.n, tday: '记到「咪的本子」 · ' + it.dayTxt, d: it.d }))
-      return { say, items, out: [{ k: 'cat', x: say }].concat(cards) }
-    }
+    // V18：拆成几件小事，在小屋这一页带着做（见 guideStart）
+    const gp = this.guidePlan(text)
+    if (gp) { const say = '来，咪带你一件一件做'; return { say, guide: gp, out: [{ k: 'cat', x: say }] } }
     const fin = this.finish(text)
     if (fin) return fin
     const items = this.digest(text)
@@ -793,6 +862,90 @@ class Component extends DCLogic {
     if (/累|烦|难过|不想/.test(text)) return { say: '辛苦了老大，先歇一会儿，咪陪着你', out: [{ k: 'cat', x: '辛苦了老大，先歇一会儿，咪陪着你' }, { k: 'stk', s: 'moved' }] }
     const say = '唔…这句咪没太懂。说「几点提醒我做什么」，咪就帮你记下'
     return { say, out: [{ k: 'cat', x: say }] }
+  }
+
+  // ---------- V18：带着做 ----------
+  // 认出「现在的状态 + 想做的事」或「帮我把…拆一下」，给出这件事的名字和几件很小的事（演示用，写死了几组）
+  guidePlan(text) {
+    const t = String(text || '').trim()
+    const m1 = /把[「“"']?(.+?)[」”"']?(?:这件事)?拆/.exec(t)
+    const lazy = /不想动|瘫|躺着|赖|拖着|拖延|懒得|刷手机|刷视频/.test(t)
+    const m2 = /(?:该|想|得|要)(去?[^，,。！!\s了]{1,8})了?[。！!～~]*$/.exec(t)
+    if (!m1 && !(lazy && m2)) return null
+    const title = (m1 ? m1[1] : m2[1]).trim()
+    let steps
+    if (/吃饭|午饭|晚饭|吃东西/.test(title)) steps = ['先站起来，伸个懒腰', '拿上手机和钥匙', '就去楼下最近的那家', '换鞋，出门']
+    else if (/睡/.test(title)) steps = ['暂停正在放的视频', '手机屏幕朝下放桌上', '去刷牙洗脸', '关灯，躺下']
+    else if (/跑步|运动|健身/.test(title)) steps = ['把跑鞋放到门口', '换上运动的衣服', '走到门口，深呼吸三次', '只跑 5 分钟']
+    else steps = ['先站起来', '把要用的东西拿到手边', '只做 2 分钟「' + title.replace(/^去/, '') + '」']
+    return { text: t, title, steps }
+  }
+  guideStart(gp) {
+    ['g1', 'g2', 'g3', 'g4'].forEach((k) => this.stop(k))
+    this._g = { text: gp.text, title: gp.title, steps: gp.steps.slice(0, 6), t0: Date.now() }
+    this._gSay = ''
+    const n = this._g.steps.length
+    this.setState({ gPh: 'think', gI: 0, gHit: false, bubs: this.clearBubs(), fresh: '' })
+    this.timers().g1 = setTimeout(() => this.setState({ gPh: 'all' }), 1500)
+    this.timers().g2 = setTimeout(() => this.setState({ gPh: 'one' }), 1500 + 200 + n * 170 + 420 + 1300)
+  }
+  // 按圆圈：马上盖章，不到半秒换下一件
+  guideHit() {
+    const s = this.st()
+    const g = this._g
+    if (!g || s.gPh !== 'one' || s.gHit) return
+    try { navigator.vibrate && navigator.vibrate(14) } catch (e) {}
+    this.ping()
+    this.setState({ gHit: true })
+    this.timers().g3 = setTimeout(() => {
+      const i = this.st().gI + 1
+      if (i >= g.steps.length) this.guideFin()
+      else this.setState({ gI: i, gHit: false })
+    }, 400)
+  }
+  guideFin() {
+    const g = this._g
+    const D = this.D()
+    const day = D.days[23] || (D.days[23] = [])
+    // 记一条做完的事。演示里两页的「现在」对不上（小屋 19:20、日程页 09:30），所以先记在「随时」里，进日程页一眼能看到；正式做时应该记在做完的那个时间
+    day.push({ id: 'i' + D.seq(), t: '全天', n: g.title, done: 1, fresh: 1 })
+    const say = '「' + g.title + '」' + g.steps.length + ' 件小事都做完啦' + (/吃/.test(g.title) ? '，好好吃饭～' : '')
+    this.stamp().push({ k: 'cat', x: say }, { k: 'stk', s: 'happy' })
+    this._gSay = say
+    this.setState({ gPh: 'fin', gHit: false, gI: g.steps.length })
+    this.timers().g4 = setTimeout(() => this.guideClose(), 2200)
+  }
+  // 右上角 ×：先不做了，这件事放进今天的「随时」
+  guideQuit() {
+    const g = this._g
+    const s = this.st()
+    if (!g || !s.gPh) return
+    if (s.gPh === 'fin') { this.guideClose(); return }
+    this.addItem({ kind: 'task', d: 23, t: '', n: g.title })
+    const say = '「' + g.title + '」先放在今天，想做了再叫咪'
+    this.stamp().push({ k: 'cat', x: say })
+    this._gSay = say
+    this.guideClose()
+  }
+  guideClose() {
+    ['g1', 'g2', 'g3', 'g4'].forEach((k) => this.stop(k))
+    const s = this.st()
+    if (!s.gPh) return
+    const say = this._gSay || ''
+    this._gSay = ''
+    this._needScroll = true
+    this.setState({ gPh: '', gHit: false, badge: s.badge + 1, badgeK: s.badgeK + 1, hitN: s.hitN + 1, glowN: s.glowN + 1 })
+    if (say) this.timers().g4 = setTimeout(() => this.sayBub(say), 320)
+  }
+  // 咪在小屋里说一句（6 秒后淡掉）
+  sayBub(x) {
+    this._bid = (this._bid || 0) + 1
+    const id = this._bid
+    this.setState({ bubs: this.st().bubs.concat([{ id, x }]) })
+    this.timers()['bo' + id] = setTimeout(() => {
+      this.setState({ bubs: this.st().bubs.map((b) => (b.id === id ? Object.assign({}, b, { out: true }) : b)) })
+      this.timers()['bx' + id] = setTimeout(() => this.dropBub(id), 1400)
+    }, 6000)
   }
 
   stamp() {
@@ -1364,6 +1517,7 @@ class Component extends DCLogic {
     const r = this.respond(line)
     M.push({ k: 'me', x: line })
     r.out.forEach((x) => M.push(x))
+    if (r.guide) { this._needScroll = true; this.ping(); this.setState({ mode: 'home', sent: '', heard: 0 }); this.guideStart(r.guide); return }
     this._needScroll = true
     this.ping()
     const s0 = this.st()
@@ -1406,6 +1560,7 @@ class Component extends DCLogic {
     this.reply(() => {
       const r = this.respond(text)
       r.out.forEach((x) => M.push(x))
+      if (r.guide) { this.closeChat(); this.timers().g1 = setTimeout(() => this.guideStart(r.guide), 380) }
       if (r.items && r.items.length) this.setState({ badge: this.st().badge + r.items.length, badgeK: this.st().badgeK + 1 })
     })
   }
@@ -1549,13 +1704,18 @@ class Component extends DCLogic {
         this._ambGo = true
         this.amb(loud)
       }),
-      q0: quick('中午12点提醒我吃饭'), q1: quick('帮我把「去吃饭」拆解一下'), q2: quick('小咪我喝水了'),
+      q0: quick('中午12点提醒我吃饭'), q1: quick('我瘫着不想动，该去吃饭了'), q2: quick('小咪我喝水了'),
       tabBook: live(() => { if (this._lpBook) { this._lpBook = false; return } this.goTab('book') }),
       refNav: (el) => this.setNav(el),
       tabHome: live(() => this.goTab('home')),
       tabFocus: live(() => this.goTab('focus')),
       refSend: (el) => { this.setWheel(el); this.ambArm() },
       noMenu: (e) => e.preventDefault(),
+      // V18 带着做：圆圈一按下去就算（不等手指抬起来）；键盘回车也行；点黑幕可以跳过「一起出现」那一下、或收掉做完的画面
+      gdHit: live((e) => { if (e && e.button) return; this.guideHit() }),
+      gdKey: live((e) => { if (e.detail === 0) this.guideHit() }),
+      gdQuit: live(() => this.guideQuit()),
+      gdBg: live(() => { const ph = this.st().gPh; if (ph === 'fin') this.guideClose(); else if (ph === 'all') { this.stop('g2'); this.setState({ gPh: 'one' }) } }),
       // 右下的圆钮：点一下，对话页从底下升上来；按住不放是说话
       down: live(() => {
         const m = this.st().mode
@@ -1618,7 +1778,7 @@ class Component extends DCLogic {
     const D = this.D()
     const live = !this.isStill()
     const p = this.page()
-    const cls = [s.bubs.filter((b) => !b.out).length > 1 ? 'many' : '', 'tone-' + this.tone(), this.fitFull() ? 'fit-full' : '', 'p-' + p, s.chat ? 'c-open' : '', s.tab === 'home' ? '' : 'away', s.bkCover ? 'bk-cover' : '', s.loud ? 'loud' : '', 'm-' + s.mode,  s.glowN ? (s.glowN % 2 ? 'gl-a' : 'gl-b') : '', s.tst ? 'tst' : '', s.fQuiet ? 'f-quiet' : '', s.fPaused ? 'f-paused' : '', s.fDone ? 'f-done' : '', s.fHold ? 'f-hold' : '', live ? '' : 'still'].join(' ')
+    const cls = [s.bubs.filter((b) => !b.out).length > 1 ? 'many' : '', 'tone-' + this.tone(), this.fitFull() ? 'fit-full' : '', 'p-' + p, s.chat ? 'c-open' : '', s.tab === 'home' ? '' : 'away', s.bkCover ? 'bk-cover' : '', s.loud ? 'loud' : '', 'm-' + s.mode,  s.glowN ? (s.glowN % 2 ? 'gl-a' : 'gl-b') : '', s.tst ? 'tst' : '', s.gPh ? 'g-on' : '', s.fQuiet ? 'f-quiet' : '', s.fPaused ? 'f-paused' : '', s.fDone ? 'f-done' : '', s.fHold ? 'f-hold' : '', live ? '' : 'still'].join(' ')
     const pg = (k, extra) => 'pg pg-' + k + (p === k ? ' cur' + (s.navN ? ' fade' : '') : (s.prev === k ? ' prev' : '')) + (extra || '')
     // 左上角：接下来要做的几件（今天、还没做、时间在现在之后），半小时以内的在时间后面写上「几分钟后」
     const NOW = 19 * 60 + 20
@@ -1668,7 +1828,17 @@ class Component extends DCLogic {
     const mins = Math.max(1, Math.round(total / 60))
     const span = total >= 60 ? mins + ' 分钟' : total + ' 秒'
 
+    // V18 带着做
+    const G = this._g || { text: '我瘫着不想动，该去吃饭了', title: '去吃饭', steps: ['先站起来，伸个懒腰', '拿上手机和钥匙', '就去楼下最近的那家', '换鞋，出门'] }
+    const gRel = (i) => { const r = Math.max(-3, Math.min(3, i - s.gI)); return r === 0 ? 'r0' : (r < 0 ? 'm' + (-r) : 'p' + r) }
+    const gDone = (i) => i < s.gI || (i === s.gI && s.gHit)
+
     return Object.assign({
+      gdCls: 'gd n' + G.steps.length + (s.gPh ? ' on ph-' + s.gPh : '') + (s.gHit ? ' hit' : ''),
+      gdQ: '「' + G.text + '」', gdTitle: G.title,
+      gdSteps: G.steps.map((n, i) => ({ n, cls: 'gd-s k' + i + ' ' + gRel(i) + (gDone(i) ? ' dn' : '') })),
+      gdDots: G.steps.map((n, i) => ({ cls: gDone(i) ? 'on' : (i === s.gI ? 'cur' : '') })),
+      gdOkAria: '做完了：' + (G.steps[s.gI] || ''),
       bookCls: nc('book'), homeCls: nc('home'), focusCls: nc('focus'),
       cls,
       pgHome: pg('home'), pgBook: pg('book'), pgFocus: pg('focus'), pgChat: 'pg-chat' + (s.ckb ? ' kb' : ''),
