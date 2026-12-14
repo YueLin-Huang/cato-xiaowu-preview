@@ -1038,7 +1038,7 @@ class Component extends DCLogic {
     window.__cab = this._cab
     if (!el || el._ready) return
     el._ready = true
-    el.src = 'CabPlan5.dc.html'
+    el.src = 'CabPlan6.dc.html'
   }
   tellBook(kind) { try { if (this._book && this._book.contentWindow) this._book.contentWindow.postMessage({ cab: kind }, '*') } catch (e) {} }
 
@@ -1739,7 +1739,13 @@ html.nv-off .h2-nav{opacity:0 !important;transform:translateY(10px) scale(.96) !
 .pg-nb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 html.nb-on .pg-nb{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .28s ease}
 html.nb-on .h2-nav{left:20px !important;opacity:1 !important;transform:none !important;pointer-events:auto !important}
-html.nb-on .h2-send{opacity:0 !important;transform:scale(.7) !important;pointer-events:none !important}
+/* V14：笔记本页右下角圆钮回来 = 记一条（样子和日程页上的一样，里面换成一支笔）；打开某一篇时让开 */
+html.nb-on .h2-send{opacity:1 !important;transform:none !important;pointer-events:auto !important}
+html.nb-on .h2-core{background:transparent !important;border:1px solid rgba(176,104,138,.38) !important;box-shadow:none !important;animation:none !important}
+html.nb-on .h2-core .g-dots,html.nb-on .h2-core .g-up{opacity:0 !important}
+html.nb-on .h2-rip{animation:none !important;opacity:0 !important}
+html.nb-on .h2-core::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b0688a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19l1-4L16.5 4.5a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.6L9 18z'/%3E%3Cpath d='M14.5 6.5l3 3'/%3E%3C/svg%3E") center/22px 22px no-repeat}
+html.nb-on.nb-rd .h2-send{opacity:0 !important;transform:scale(.7) !important;pointer-events:none !important}
 html.nb-on .h2-ni.on:not(.nb-ni)::before{opacity:0;transform:scale(.86)}
 html.nb-on .h2-ni.on:not(.nb-ni) .i0{opacity:1}
 html.nb-on .h2-ni.on:not(.nb-ni) .i1{opacity:0}
@@ -1752,7 +1758,7 @@ html.nb-on .h2-ni:not(.nb-ni){opacity:.7}
   var H=document.documentElement
   function nb(on){
     var p=document.querySelector('.pg-nb'),b=document.querySelector('.nb-ni');if(!p||!b)return
-    if(on){var f=p.querySelector('iframe');if(!f.getAttribute('src'))f.setAttribute('src','CabNotes.dc.html');H.classList.remove('nv-off')}
+    if(on){var f=p.querySelector('iframe');if(!f.getAttribute('src'))f.setAttribute('src','CabNotes2.dc.html');H.classList.remove('nv-off')}
     H.classList.toggle('nb-on',on);b.classList.toggle('on',on);p.setAttribute('aria-hidden',on?'false':'true')
   }
   document.addEventListener('click',function(e){
@@ -1761,6 +1767,18 @@ html.nb-on .h2-ni:not(.nb-ni){opacity:.7}
     nb(false)
   },true)
   window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.cab==='focusGo')nb(false)})
+})()
+</script>
+<script>
+/* V14：在笔记本页，右下角圆钮 = 记一条（不打开和咪的对话）；笔记本里打开某一篇时会发 nbRd 过来，圆钮让开 */
+(function(){
+  var H=document.documentElement
+  function hit(e){return H.classList.contains('nb-on')&&e.target&&e.target.closest&&e.target.closest('.h2-send')}
+  ;['pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','contextmenu'].forEach(function(t){
+    document.addEventListener(t,function(e){if(hit(e))e.stopPropagation()},true)})
+  document.addEventListener('click',function(e){if(!hit(e))return;e.stopPropagation();e.preventDefault()
+    var f=document.querySelector('.pg-nb iframe');try{f&&f.contentWindow.postMessage({cab:'nbNew'},'*')}catch(er){}},true)
+  window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.cab==='nbRd')H.classList.toggle('nb-rd',!!d.on)})
 })()
 </script>
 </body>
