@@ -28,6 +28,10 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 #start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,7,12,.55);backdrop-filter:blur(2px);text-align:center;padding:24px;cursor:pointer}
 #start b{font-size:20px;font-weight:600}#start span{color:var(--mute);font-size:14px}
 #start.hide{display:none}
+#start.loading{cursor:default}
+.pbar{width:min(62%,240px);height:3px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--lamp);transition:width .25s}
+#start:not(.loading) .pbar{display:none}
 @media (prefers-reduced-motion:reduce){.layer{transition:none}}
 /* 场景图：右上角入口 → 网格 → 点开看大图（左右滑） */
 .top{justify-content:space-between}
@@ -61,7 +65,7 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
     <button id="play" aria-label="暂停"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     <button id="music" aria-label="轻音乐铺底"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
   </div>
-  <div id="start"><b>轻点开始</b><span>戴上耳机更好 · 上下滑动切换场景</span></div>
+  <div id="start" class="loading"><b id="startT">正在加载 0%</b><div class="pbar"><i id="pfill"></i></div><span id="startS">视频、白噪音和场景图都加载好再进，切换时不卡</span></div>
 </div></div>
 <script>
 {
@@ -76,7 +80,34 @@ const B = 'assets/focusloop/';
 if (/[?&]h3\b/.test(location.search)) { S[0].k = 'f_sea_h3'; S[0].tag += ' · H3 首尾帧对比版'; }  // ?h3：海边换成 H3-Highspeed 真首尾帧那一版，对比用
 const layers = document.getElementById('layers'), dots = document.getElementById('dots');
 let cur = -1, playing = true, musicOn = false, ctx = null, master = null, amb = null, padSrc = null, padGain = null, padBuf = null;
-const bufs = {};
+const bufs = {}, raw = {}, vids = {};
+let ready = false;
+async function grab(url, onp){  // 带进度下载一个文件
+  const r = await fetch(url); if (!r.ok) throw new Error(url);
+  const len = +r.headers.get('content-length') || 0;
+  if (!r.body || !len){ const b = await r.blob(); onp(1); return b; }
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for(;;){ const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; onp(Math.min(1, got / len)); }
+  return new Blob(parts, {type: r.headers.get('content-type') || ''});
+}
+async function preload(){
+  const jobs = [];
+  S.forEach(s => jobs.push({w: 4, url: B + s.k + '.mp4', done: b => { vids[s.k] = URL.createObjectURL(b) }}));
+  [...new Set(S.map(s => s.audio)), 'pad'].forEach(a => jobs.push({w: 2, url: B + a + '.m4a', done: async b => { raw[a] = await b.arrayBuffer() }}));
+  try{ GL = await (await fetch('assets/focusgallery/list.json?t=' + Date.now())).json() }catch(e){ GL = [] }
+  GL.forEach(g => jobs.push({w: 0.15, url: 'assets/focusgallery/' + g.thumb, done: () => {}}));
+  const tot = jobs.reduce((a, j) => a + j.w, 0), fr = jobs.map(() => 0);
+  const show = () => { const p = Math.round(100 * jobs.reduce((a, j, i) => a + j.w * fr[i], 0) / tot);
+    document.getElementById('pfill').style.width = p + '%'; document.getElementById('startT').textContent = '正在加载 ' + p + '%'; };
+  let k = 0;
+  async function worker(){ while (k < jobs.length){ const i = k++, j = jobs[i];
+    try{ const b = await grab(j.url, f => { fr[i] = f; show(); }); await j.done(b); }catch(e){} fr[i] = 1; show(); } }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  ready = true; const st = document.getElementById('start'); st.classList.remove('loading');
+  document.getElementById('startT').textContent = '轻点开始'; document.getElementById('startS').textContent = '戴上耳机更好 · 上下滑动切换场景';
+  setVideo(cur); preloadBig();
+}
+let GL = [];
 S.forEach((s, i) => {
   const d = document.createElement('div'); d.className = 'layer';
   d.innerHTML = `<img src="${B}${s.k}.jpg" alt=""><video muted playsinline loop preload="none" poster="${B}${s.k}.jpg"></video>`;
@@ -86,7 +117,7 @@ S.forEach((s, i) => {
 const L = [...layers.children];
 function loadAudio(name){
   if (bufs[name]) return bufs[name];
-  bufs[name] = fetch(B + name + '.m4a').then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a));
+  bufs[name] = (raw[name] ? Promise.resolve(raw[name]) : fetch(B + name + '.m4a').then(r => r.arrayBuffer())).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no)));
   return bufs[name];
 }
 function fadeTo(g, v, t){ const n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(v, n + t); }
@@ -109,21 +140,26 @@ async function setPad(on){
   }
   if (padGain) fadeTo(padGain, on && playing ? 0.9 : 0, 2.0);
 }
+function setVideo(i){
+  if (i < 0) return; const v = L[i].querySelector('video'), u = vids[S[i].k];
+  if (!u) return;  // 还没加载完：先显示封面图
+  if (v.src !== u) v.src = u;
+  if (playing && ready) v.play().catch(() => {});
+}
 function go(i){
   i = (i + S.length) % S.length; if (i === cur) return;
   const prev = cur; cur = i;
   L.forEach((l, j) => l.classList.toggle('on', j === i));
   [...dots.children].forEach((b, j) => b.classList.toggle('on', j === i));
   document.getElementById('name').textContent = S[i].name; document.getElementById('tag').textContent = S[i].tag;
-  const v = L[i].querySelector('video');
-  if (!v.src) v.src = B + S[i].k + '.mp4';
-  v.play().catch(() => {});
+  setVideo(i);
   if (prev >= 0) setTimeout(() => { if (cur !== prev) L[prev].querySelector('video').pause(); }, 1000);
   playAmbient(S[i].audio);
   setPad(userMusic ? musicOn : S[i].pad);  // 没手动开关过轻音乐时：黄昏默认带轻音乐，其余默认只有自然声
   try{ history.replaceState(null, '', '#' + S[i].k.replace('f_', '')) }catch(e){}
 }
 document.getElementById('start').onclick = async () => {
+  if (!ready) return;
   document.getElementById('start').classList.add('hide');
   ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
   playAmbient(S[cur].audio); setPad(S[cur].pad);
@@ -146,21 +182,33 @@ addEventListener('wheel', e => { if (galOpen) return; const n = Date.now(); if (
 addEventListener('keydown', e => { if (galOpen) return; if (e.key === 'ArrowDown') go(cur + 1); if (e.key === 'ArrowUp') go(cur - 1); });
 const h = location.hash.replace('#', ''); const start = Math.max(0, S.findIndex(s => s.k === 'f_' + h));
 go(start);
+preload();
 setTimeout(() => document.getElementById('hint').style.opacity = 0, 6000);
 // ── 场景图：读 assets/focusgallery/list.json（图陆续加进去，不用改页面） ──
-const G = 'assets/focusgallery/'; let gl = [], gi = 0;
+const G = 'assets/focusgallery/'; let gl = [], gi = 0; const bigOK = new Set();
+function galInfo(){ const n = gl.length || GL.length; if (!n) return;
+  document.getElementById('galN').textContent = bigOK.size >= n ? n + ' 张 · 原图已全部加载' : n + ' 张 · 原图加载中 ' + bigOK.size + '/' + n; }
+async function preloadBig(){  // 进来以后在后台把 30 张原图一张张载好；点开大图时已经在缓存里
+  let k = 0;
+  const one = () => new Promise(res => { if (k >= GL.length) return res(false); const g = GL[k++], im = new Image();
+    im.onload = im.onerror = () => { bigOK.add(g.img); galInfo(); res(true); }; im.src = G + g.img; });
+  async function w(){ while (await one()); }
+  await Promise.all([w(), w(), w()]);
+}
 const gal = document.getElementById('gal'), grid = document.getElementById('grid'), view = document.getElementById('view'), vimg = document.getElementById('viewImg');
 async function openGal(){
   galOpen = true; gal.classList.add('on'); try{ history.replaceState(null, '', '#gallery') }catch(e){}
   if (!gl.length){
-    try{ gl = await (await fetch(G + 'list.json?t=' + Date.now())).json() }catch(e){ gl = [] }
-    document.getElementById('galN').textContent = gl.length ? gl.length + ' 张 · 只出图' : '正在出图，稍后再来看';
-    grid.innerHTML = gl.map((g, i) => `<figure data-i="${i}"><img loading="lazy" src="${G}${g.thumb}" alt="${g.zh}"><figcaption>${g.zh}</figcaption></figure>`).join('');
+    gl = GL.length ? GL : await (async () => { try{ return await (await fetch(G + 'list.json?t=' + Date.now())).json() }catch(e){ return [] } })();
+    if (!gl.length) document.getElementById('galN').textContent = '正在出图，稍后再来看'; else galInfo();
+    grid.innerHTML = gl.map((g, i) => `<figure data-i="${i}"><img src="${G}${g.thumb}" alt="${g.zh}"><figcaption>${g.zh}</figcaption></figure>`).join('');
     grid.querySelectorAll('figure').forEach(f => f.onclick = () => openView(+f.dataset.i));
   }
 }
 function closeGal(){ galOpen = false; gal.classList.remove('on'); view.classList.remove('on'); try{ history.replaceState(null, '', '#' + S[cur].k.replace('f_', '')) }catch(e){} }
-function openView(i){ gi = (i + gl.length) % gl.length; vimg.src = G + gl[gi].img; document.getElementById('viewN').textContent = gl[gi].zh + ' · ' + (gi + 1) + '/' + gl.length; view.classList.add('on'); }
+function openView(i){ gi = (i + gl.length) % gl.length; const g = gl[gi], my = gi;
+  if (bigOK.has(g.img)) vimg.src = G + g.img;
+  else { vimg.src = G + g.thumb; const im = new Image(); im.onload = () => { bigOK.add(g.img); galInfo(); if (gi === my) vimg.src = G + g.img; }; im.src = G + g.img; } document.getElementById('viewN').textContent = gl[gi].zh + ' · ' + (gi + 1) + '/' + gl.length; view.classList.add('on'); }
 document.getElementById('galBtn').onclick = e => { e.stopPropagation(); openGal(); };
 document.getElementById('galClose').onclick = closeGal;
 document.getElementById('viewClose').onclick = () => view.classList.remove('on');
