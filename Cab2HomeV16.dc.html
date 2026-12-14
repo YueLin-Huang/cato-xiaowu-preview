@@ -477,7 +477,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 
 <div class="h2-qk" aria-label="快捷指令">
 <button type="button" class="h2-q" onClick="{{q0}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2h12a6 6 0 0 1-12 0z"></path><path d="M7 6.4c0-1.1.9-1.1.9-2.2M10.6 6.4c0-1.1.9-1.1.9-2.2"></path></svg>中午12点提醒我吃饭</button>
-<button type="button" class="h2-q" onClick="{{q1}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5.8" width="14" height="6.4" rx="3.2" transform="rotate(-40 9 9)"></rect><path d="M7 6.6l4 4.8"></path></svg>晚上20点提醒我买药</button>
+<button type="button" class="h2-q" onClick="{{q1}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.5h8M6.8 9h8M6.8 13.5h8"></path><path d="M3.2 4.5h.1M3.2 9h.1M3.2 13.5h.1"></path></svg>帮我把「去吃饭」拆解一下</button>
 <button type="button" class="h2-q" onClick="{{q2}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.6c2.6 3.1 4.3 5.3 4.3 7.6a4.3 4.3 0 0 1-8.6 0c0-2.3 1.7-4.5 4.3-7.6z"></path></svg>小咪我喝水了</button>
 <span class="h2-q-end" aria-hidden="true"></span>
 </div>
@@ -644,7 +644,7 @@ class Component extends DCLogic {
         { k: 'stk', s: 'work' },
         { k: 'day', t: '19:20' },
         { k: 'cat', x: '老大，还有 10 分钟要去拿快递啦' },
-        { k: 'ask', opts: ['中午12点提醒我吃饭', '晚上20点提醒我买药', '小咪我喝水了'] },
+        { k: 'ask', opts: ['中午12点提醒我吃饭', '帮我把「去吃饭」拆解一下', '小咪我喝水了'] },
       ],
       water: 3,
       seq: () => (seq += 1),
@@ -763,6 +763,19 @@ class Component extends DCLogic {
       const L = this.left(23)
       const say = '今天还剩 ' + L.length + ' 件，咪帮你排好了'
       return { say, out: [{ k: 'cat', x: say }, { k: 'list', rows: L.slice(0, 6) }] }
+    }
+    // V17 演示：任务拆解。拆出来的几步就是普通的事，直接放进日程，不分父子层级
+    const sp = /把[「“"']?(.+?)[」”"']?(?:这件事)?拆/.exec(text)
+    if (sp) {
+      const what = sp[1].replace(/^去/, '')
+      const steps = /吃饭|午饭|晚饭/.test(sp[1])
+        ? [{ d: 23, t: '', n: '选一家想吃的店' }, { d: 23, t: '11:00', n: '订位子' }, { d: 23, t: '12:00', n: '出门去餐厅' }, { d: 24, t: '', n: '把饭钱 A 给同事' }]
+        : [{ d: 23, t: '', n: '列一下「' + what + '」要准备什么' }, { d: 23, t: '', n: '先做「' + what + '」最小的一步' }, { d: 24, t: '', n: '看看「' + what + '」还差什么' }]
+      const items = steps.map((st) => { const dayTxt = st.d === 23 ? '今天' : '明天'; const when = dayTxt + (st.t ? ' ' + st.t : ''); return { kind: 'task', d: st.d, t: st.t, n: st.n, dayTxt, when, brief: when + ' ' + st.n } })
+      items.forEach((it) => this.addItem(it))
+      const say = '「' + sp[1] + '」拆成 ' + items.length + ' 步，都放进日程啦'
+      const cards = items.map((it) => ({ k: 'task', tt: it.t || '全天', tn: it.n, tday: '记到「咪的本子」 · ' + it.dayTxt, d: it.d }))
+      return { say, items, out: [{ k: 'cat', x: say }].concat(cards) }
     }
     const fin = this.finish(text)
     if (fin) return fin
@@ -1034,11 +1047,11 @@ class Component extends DCLogic {
   // 本子页是嵌进来的一页：两边用的是同一份数据（this.D()），这边记了新的事就告诉它重画
   setBook(el) {
     this._book = el
-    if (!this._cab) this._cab = { D: () => this.D(), bump: () => this.bump(), go: (t) => this.goTab(t), cover: (on) => { if (Boolean(this.st().bkCover) !== Boolean(on)) this.setState({ bkCover: Boolean(on) }) } }
+    if (!this._cab) this._cab = { D: () => this.D(), bump: () => this.bump(), go: (t) => this.goTab(t), tab: () => this.st().tab, cover: (on) => { if (Boolean(this.st().bkCover) !== Boolean(on)) this.setState({ bkCover: Boolean(on) }) } }
     window.__cab = this._cab
     if (!el || el._ready) return
     el._ready = true
-    el.src = 'CabPlan10.dc.html'
+    el.src = 'CabPlan11.dc.html'
   }
   tellBook(kind) { try { if (this._book && this._book.contentWindow) this._book.contentWindow.postMessage({ cab: kind }, '*') } catch (e) {} }
 
@@ -1279,6 +1292,7 @@ class Component extends DCLogic {
     ]
   }
   setWheel(el) {
+    return // V17：长按时的拖拽轮盘先关掉，长按就只是说话
     if (!el || el._wh) return
     el._wh = true
     const M = this.wheelModes(), C = 180, R1 = 70, R2 = 166, RL = 118
@@ -1535,7 +1549,7 @@ class Component extends DCLogic {
         this._ambGo = true
         this.amb(loud)
       }),
-      q0: quick('中午12点提醒我吃饭'), q1: quick('晚上20点提醒我买药'), q2: quick('小咪我喝水了'),
+      q0: quick('中午12点提醒我吃饭'), q1: quick('帮我把「去吃饭」拆解一下'), q2: quick('小咪我喝水了'),
       tabBook: live(() => { if (this._lpBook) { this._lpBook = false; return } this.goTab('book') }),
       refNav: (el) => this.setNav(el),
       tabHome: live(() => this.goTab('home')),
