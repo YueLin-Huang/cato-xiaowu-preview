@@ -36,6 +36,127 @@
   ]
  },
  {
+  "id": "R38",
+  "note": "12-14 · 按你的意见改：木桌 A–D=去线淡键盘小本子坐正；上班 A/B=蓝调傍晚、C/D=深夜一盏灯（本地提亮）；读书 A/B=书桌、C/D=图书馆、E/F=窗边；洗澡=R37 定稿",
+  "items": [
+   {
+    "name": "家·木桌 A",
+    "src": "assets/rounds/R38/c_wood_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "家·木桌 B",
+    "src": "assets/rounds/R38/c_wood_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "家·木桌 C",
+    "src": "assets/rounds/R38/c_wood_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "家·木桌 D",
+    "src": "assets/rounds/R38/c_wood_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "上班咪 A",
+    "src": "assets/rounds/R38/c_work_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "上班咪 B",
+    "src": "assets/rounds/R38/c_work_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "上班咪 C",
+    "src": "assets/rounds/R38/c_work_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "上班咪 D",
+    "src": "assets/rounds/R38/c_work_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "喝水咪 A",
+    "src": "assets/rounds/R38/c_water_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "喝水咪 B",
+    "src": "assets/rounds/R38/c_water_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "厨师咪 A",
+    "src": "assets/rounds/R38/c_chef_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "厨师咪 B",
+    "src": "assets/rounds/R38/c_chef_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "读书咪 A",
+    "src": "assets/rounds/R38/c_study_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "读书咪 B",
+    "src": "assets/rounds/R38/c_study_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "读书咪 C",
+    "src": "assets/rounds/R38/c_study_C.jpg",
+    "pick": false
+   },
+   {
+    "name": "读书咪 D",
+    "src": "assets/rounds/R38/c_study_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "读书咪 E",
+    "src": "assets/rounds/R38/c_study_E.jpg",
+    "pick": false
+   },
+   {
+    "name": "读书咪 F",
+    "src": "assets/rounds/R38/c_study_F.jpg",
+    "pick": false
+   },
+   {
+    "name": "睡觉咪 A",
+    "src": "assets/rounds/R38/c_sleep_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "睡觉咪 B",
+    "src": "assets/rounds/R38/c_sleep_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "婴儿咪 A",
+    "src": "assets/rounds/R38/c_baby_A.jpg",
+    "pick": true
+   },
+   {
+    "name": "婴儿咪 B",
+    "src": "assets/rounds/R38/c_baby_B.jpg",
+    "pick": false
+   },
+   {
+    "name": "洗澡咪 A",
+    "src": "assets/rounds/R38/c_bath_A.jpg",
+    "pick": true
+   }
+  ]
+ },
+ {
   "id": "R37",
   "note": "家 + 家门口一条街（产品统一标准，内核 v12）：城市里一间安静的小屋，一盏灯，一只咪；可爱只留给咪。家里：白桌首页、阁楼、婴儿房、浴室；街上：咖啡馆、柠檬水小摊、面包店、图书馆。统一在刚日落的蓝调黄昏；咪坐得板正，斜上方的镜头看到它大部分正脸。",
   "items": [

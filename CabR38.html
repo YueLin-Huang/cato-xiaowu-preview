@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>猫猫小屋 · 八个场景定稿挑选（R38）</title>
+<style>
+:root{--bg:#191720;--panel:#221f2b;--line:#34303f;--ink:#eeeaf2;--mute:#a49eb1;--lamp:#f0c27a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:0 0 60px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 6px}
+h1{font-size:23px;line-height:1.35;font-weight:600}
+.lead{color:var(--mute);max-width:78ch;margin-top:8px;font-size:14px}
+.lead a{color:var(--lamp)}
+section{margin-top:30px}
+h2{font-size:18px;font-weight:600}
+h2 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
+.what{color:var(--mute);font-size:13.5px;margin-top:4px;max-width:90ch}
+.row{display:grid;gap:10px;margin-top:12px;grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:1000px){.row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+figure.orig{border-style:dashed;opacity:.85}
+figure.keep{border-color:var(--lamp)}
+figure img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;cursor:zoom-in;background:#000}
+figcaption{padding:7px 9px 9px;font-size:12.5px;line-height:1.5}
+figcaption b{display:block;font-size:13.5px;font-weight:600}
+figcaption span{color:var(--mute)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;user-select:none;-webkit-user-select:none}
+#lb.on{display:flex}
+#lb img{max-width:96vw;max-height:83vh;object-fit:contain;-webkit-touch-callout:none}
+#bar{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0 8px}
+#bar button{background:#2c2836;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
+#bar button.hold{border-color:var(--lamp);color:var(--lamp)}
+#cap{color:var(--mute);font-size:13px;min-width:8em;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>八个场景 · 按你 12-14 的意见改完的这一轮</h1>
+<p class="lead">每一行最左边虚线框是「原来那张」，右边是新出的，都是 2K（木桌按你说的 1K）。点开大图后<b>按住「按住看原图」</b>可以切回原来那张对比。想看放进小屋界面里的效果：<a href="CabScene.html?r=R38">换场景试看 → R38</a>。</p>
+</header>
+<div id="list"></div>
+</div>
+<div id="lb"><img id="im" alt=""><div id="bar"><button id="prev">‹ 上一张</button><span id="cap"></span><button id="next">下一张 ›</button><button id="hold" class="hold">按住看原图</button><button id="close">关闭</button></div></div>
+<script>
+const R='assets/rounds/';
+const S=[
+ {t:'家 · 木桌（默认皮肤）',s:'用第④张改',w:'去掉线；薄膜键盘更淡；大本子换成合上的小本子放在键盘右边，笔放在本子上；椅子摆正，咪坐在椅子中间、身体坐正。手还是第④张那样短短地搭在键盘上。',
+  o:['desk_k1/k4.jpg','原来 · 第④张'],
+  n:[['R38/c_wood_A.jpg','A','脸微微朝左'],['R38/c_wood_B.jpg','B',''],['R38/c_wood_C.jpg','C','坐得最正、脸最正'],['R38/c_wood_D.jpg','D','']]},
+ {t:'睡觉咪',s:'R37 的基础上改',w:'镜头往后拉，左边前景露出阁楼楼梯顶，串灯缠在扶手上；床头灯关掉，咪那边只有天窗的月光。整体从 0.37 暗到 0.25，更沉。',
+  o:['R37/c_sleep_A.jpg','原来 · R37'],
+  n:[['R38/c_sleep_A.jpg','A',''],['R38/c_sleep_B.jpg','B','']]},
+ {t:'洗澡咪',s:'R37 定稿，不动',w:'你说 R37 的空间、窗户玻璃、光影和镜头都舒服，这张直接定。',
+  o:null, n:[['R37/c_bath_A.jpg','R37 定稿','']], keep:true},
+ {t:'上班咪',s:'R35 镜头和物件不动，只换光',w:'你没说换成什么光，我出了两种：A/B 蓝调傍晚（窗外天刚黑、台灯亮着）；C/D 深夜只开一盏台灯（原图太暗，我在本地把亮度提到和其他场景差不多）。另外：玩偶原本的蚊香眼，模型改了两次都改不掉，先保留，要换成正常眼睛的话我手工修。',
+  o:['R35/c_work_V1.jpg','原来 · R35'],
+  n:[['R38/c_work_A.jpg','A 蓝调傍晚',''],['R38/c_work_B.jpg','B 蓝调傍晚',''],['R38/c_work_C.jpg','C 深夜一盏灯','本地提亮过'],['R38/c_work_D.jpg','D 深夜一盏灯','本地提亮过']]},
+ {t:'厨师咪',s:'保留 R35 奶油白面包房，布局重新理',w:'中间一张操作台（面团、擀面杖、盖着格子布的面盆），咪站在后面的小板凳上揉面；右边圆烤炉，左墙一排面包。咪不再背对镜头。',
+  o:['R35/c_chef_V2.jpg','原来 · R35'],
+  n:[['R38/c_chef_A.jpg','A','眼睛看着面团'],['R38/c_chef_B.jpg','B','有点看镜头']]},
+ {t:'读书咪',s:'换了三个场景，都戴黑框眼镜、捧蓝色的书',w:'A/B：R33 那张书桌直接换成读书咪；C/D：街角小图书馆的长桌；E/F：家里窗边的读书角。D/E/F 是玩偶自带的「认真眉」，更严肃。',
+  o:['R33/desk_A.jpg','原来 · R33'],
+  n:[['R38/c_study_A.jpg','A 书桌',''],['R38/c_study_B.jpg','B 书桌',''],['R38/c_study_C.jpg','C 图书馆',''],['R38/c_study_D.jpg','D 图书馆','认真眉'],['R38/c_study_E.jpg','E 窗边','认真眉'],['R38/c_study_F.jpg','F 窗边','认真眉']]},
+ {t:'宝宝咪',s:'父母趴在婴儿床边往下看',w:'镜头更高更近，从床栏上方往下看；右上角床栏上夹着白色 BB 机，以后的消息弹窗可以从它这里弹出来。',
+  o:['R37/c_baby_A.jpg','原来 · R37'],
+  n:[['R38/c_baby_A.jpg','A',''],['R38/c_baby_B.jpg','B','']]},
+ {t:'喝水咪',s:'摊位 + R33 倒咖啡那张的构图',w:'机位和构图照 R33：一个方台子在中间，咪站在后面；场景换成干净的柠檬水小摊（玻璃饮水桶、蓝杯子、黄色冷藏箱、布篷）。',
+  o:['R33/kitchen_A.jpg','构图参考 · R33'],
+  n:[['R38/c_water_A.jpg','A','眼睛偏向水桶'],['R38/c_water_B.jpg','B','看镜头了']]}
+];
+const list=document.getElementById('list');let cur=null,idx=0;
+S.forEach((sc,si)=>{const sec=document.createElement('section');
+ sec.innerHTML=`<h2>${sc.t}<small>${sc.s}</small></h2><p class="what">${sc.w}</p><div class="row"></div>`;
+ const row=sec.querySelector('.row');
+ const items=(sc.o?[{src:sc.o[0],lab:sc.o[1],note:'',orig:1}]:[]).concat(sc.n.map(x=>({src:x[0],lab:x[1],note:x[2]})));
+ sc.items=items;
+ items.forEach((it,i)=>{const f=document.createElement('figure');if(it.orig)f.className='orig';else if(sc.keep)f.className='keep';
+  f.innerHTML=`<img loading="lazy" src="${R+it.src}" alt="${it.lab}"><figcaption><b>${it.lab}</b>${it.note?'<span>'+it.note+'</span>':''}</figcaption>`;
+  f.querySelector('img').onclick=()=>open(si,i);row.appendChild(f)});
+ list.appendChild(sec)});
+const lb=document.getElementById('lb'),im=document.getElementById('im'),cap=document.getElementById('cap');
+function show(){const it=S[cur].items[idx];im.src=R+it.src;cap.textContent=S[cur].t+' · '+it.lab}
+function open(si,i){cur=si;idx=i;show();lb.classList.add('on')}
+function step(d){const n=S[cur].items.length;idx=(idx+d+n)%n;show()}
+document.getElementById('prev').onclick=e=>{e.stopPropagation();step(-1)};
+document.getElementById('next').onclick=e=>{e.stopPropagation();step(1)};
+document.getElementById('close').onclick=()=>lb.classList.remove('on');
+const h=document.getElementById('hold');
+h.addEventListener('pointerdown',e=>{e.preventDefault();const o=S[cur].o;if(!o)return;im.src=R+o[0];cap.textContent='原来那张'});
+['pointerup','pointerleave','pointercancel'].forEach(t=>h.addEventListener(t,show));
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(e.key==='Escape')lb.classList.remove('on')});
+</script>
+</body>
+</html>
