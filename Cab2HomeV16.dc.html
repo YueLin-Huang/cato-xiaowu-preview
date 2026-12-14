@@ -444,49 +444,63 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 .c2-av{width:34px;height:34px;box-shadow:0 1px 8px rgba(60,40,60,.1)}
 .c2-who:active{opacity:.6}
 
-/* ---------- V20 拆解 · 只试弹出：便签一张一张贴到镜头玻璃上 ---------- */
-.gd{position:absolute;inset:0;z-index:7;overflow:hidden;visibility:hidden;pointer-events:none;color:#fff;transition:visibility 0s 560ms;touch-action:none}
+/* ---------- V21 拆解：便签贴到镜头玻璃上 → 一张一张划走 ---------- */
+.gd{position:absolute;inset:0;z-index:7;overflow:hidden;visibility:hidden;pointer-events:none;color:#fff;transition:visibility 0s 560ms;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gd.on{visibility:visible;pointer-events:auto;transition:none}
 .g-on .h2-nav,.g-on .h2-send{opacity:0 !important;pointer-events:none !important}
-/* 焦点拉到玻璃上：房间变虚、压暗 */
+/* 焦点拉到玻璃上：房间变虚、压暗。过场时先不虚（看得清咪），划完以后也清回来 */
 .gd-bg{position:absolute;inset:0;opacity:0;transition:opacity 560ms ease;background:radial-gradient(120% 72% at 50% 46%,rgba(24,17,36,.3) 0%,rgba(13,9,22,.7) 80%);-webkit-backdrop-filter:blur(9px) saturate(.92);backdrop-filter:blur(9px) saturate(.92)}
-.gd.on .gd-bg{opacity:1}
+.gd.on[data-ph="pop"] .gd-bg,.gd.on[data-ph="focus"] .gd-bg{opacity:1}
 .gd-glare{position:absolute;left:-30%;right:-30%;top:-10%;bottom:-10%;pointer-events:none;opacity:0;background:linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.13) 47%,rgba(255,255,255,.04) 52%,rgba(255,255,255,0) 58%)}
-.gd[data-ph="think"] .gd-glare{animation:gdGl 1200ms ease-out 140ms both}
+.gd[data-ph="pop"] .gd-glare{animation:gdGl 1100ms ease-out 60ms both}
 @keyframes gdGl{0%{opacity:0;transform:translateX(-60%)}30%{opacity:1}100%{opacity:0;transform:translateX(60%)}}
-.gd-q,.gd-cam,.gd-x,.gd-re{transition:opacity 320ms ease}
-.gd:not(.on) .gd-q,.gd:not(.on) .gd-cam,.gd:not(.on) .gd-x,.gd:not(.on) .gd-re{opacity:0 !important}
-/* 过场：刚说的那句话 + 三个小点；开始弹的时候它缩到顶上去 */
-.gd-q{position:absolute;left:34px;right:34px;top:344px;text-align:center;pointer-events:none;transition:transform 560ms cubic-bezier(.3,.9,.3,1),opacity 420ms ease;animation:gdUp 460ms ease-out 120ms both}
-@keyframes gdUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.gd-q span{display:block;font-size:19px;line-height:28px;font-weight:600;color:rgba(255,255,255,.95);text-shadow:0 1px 14px rgba(0,0,0,.5)}
-.gd-q b{display:flex;justify-content:center;gap:7px;margin-top:20px;transition:opacity 200ms ease}
-.gd-q b i{width:6px;height:6px;border-radius:50%;background:#fff;animation:gdDot 1000ms ease-in-out infinite}
-.gd-q b i:nth-child(2){animation-delay:150ms}.gd-q b i:nth-child(3){animation-delay:300ms}
-@keyframes gdDot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}
-.gd[data-ph="pop"] .gd-q,.gd[data-ph="done"] .gd-q{animation:none;transform:translateY(-262px) scale(.76);opacity:.62}
-.gd[data-ph="pop"] .gd-q b,.gd[data-ph="done"] .gd-q b{opacity:0}
+.gd-cam,.gd-x{transition:opacity 320ms ease}
+.gd:not(.on) .gd-q,.gd:not(.on) .gd-cam,.gd:not(.on) .gd-x,.gd:not(.on) .gd-say{opacity:0 !important}
+/* 过场：咪头上的气泡 */
+.gd-say{position:absolute;left:215px;top:262px;padding:11px 16px;border-radius:18px;background:rgba(255,253,248,.97);color:#3B2B3A;font-size:16px;line-height:22px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:9px;box-shadow:0 6px 20px rgba(20,10,30,.3);pointer-events:none;opacity:0;transform:translate(-50%,10px) scale(.86);transform-origin:50% 100%;transition:opacity 240ms ease,transform 400ms cubic-bezier(.3,1.5,.4,1)}
+.gd-say::after{content:"";position:absolute;left:50%;bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+.gd.on[data-ph="think"] .gd-say{opacity:1;transform:translate(-50%,0) scale(1)}
+.gd-say b{display:flex;gap:5px}
+.gd-say b i{width:5px;height:5px;border-radius:50%;background:#D2527F;animation:gdDot 900ms ease-in-out infinite}
+.gd-say b i:nth-child(2){animation-delay:140ms}.gd-say b i:nth-child(3){animation-delay:280ms}
+@keyframes gdDot{0%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+/* 对到一张以后，顶上咪说的一句 */
+.gd-q{position:absolute;left:24px;right:24px;top:96px;text-align:center;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 420ms ease,transform 520ms cubic-bezier(.3,.9,.3,1)}
+.gd.on[data-ph="focus"] .gd-q{opacity:1;transform:none;transition-delay:160ms}
+.gd-q svg{display:block;margin:0 auto 8px;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.gd-q span{display:block;font-size:18px;line-height:26px;font-weight:700;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.gd-q em{display:block;margin-top:5px;font-style:normal;font-size:14px;line-height:20px;font-weight:500;color:rgba(255,255,255,.74)}
 /* 镜头被拍了一下，晃一晃（两套一样的动画轮着用，好让它每次都重新放） */
 .gd-cam{position:absolute;inset:0;pointer-events:none}
 .gd-cam.k1{animation:gdK1 200ms ease-out}.gd-cam.k2{animation:gdK2 200ms ease-out}
 @keyframes gdK1{0%{transform:translate(0,0)}25%{transform:translate(2px,4px) scale(1.012)}60%{transform:translate(-1px,-2px)}100%{transform:none}}
 @keyframes gdK2{0%{transform:translate(0,0)}25%{transform:translate(-2px,4px) scale(1.012)}60%{transform:translate(1px,-2px)}100%{transform:none}}
-/* 一张便签：从咪那里朝镜头飞过来，拍在玻璃上 */
-.nt{position:absolute;width:270px;height:124px;opacity:0;transform:rotate(var(--r))}
-.nt.on{opacity:1;pointer-events:auto;animation:ntIn 430ms linear both}
+/* 一张便签。外面一层管「摆在哪、多大」（排队、到正中、跟着手指），里面一层管飞过来、歪的角度和抖 */
+.nt{position:absolute;width:286px;height:124px;transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--sc,1));transition:transform 560ms cubic-bezier(.3,1.25,.4,1),opacity 420ms ease,filter 420ms ease}
+.nt.on{pointer-events:auto}
+.nt.gone{visibility:hidden;pointer-events:none}
+.nt-in{position:absolute;inset:0;opacity:0;transform:rotate(var(--r))}
+.nt.on .nt-in{opacity:1;animation:ntIn 430ms linear both}
 @keyframes ntIn{0%{opacity:0;filter:blur(7px);transform:translate(var(--dx),var(--dy)) scale(.05) rotate(calc(var(--r) * -3));animation-timing-function:cubic-bezier(.55,0,.9,.45)}14%{opacity:1}76%{opacity:1;filter:blur(0);transform:translate(0,0) scale(1.14) rotate(var(--r));animation-timing-function:cubic-bezier(.2,.8,.3,1)}88%{transform:translate(0,0) scale(.965) rotate(var(--r))}100%{opacity:1;filter:none;transform:translate(0,0) scale(1) rotate(var(--r))}}
-.nt.on.j1{animation:ntJ1 420ms ease-out}.nt.on.j2{animation:ntJ2 420ms ease-out}
+.nt.on.j1 .nt-in{animation:ntJ1 420ms ease-out}.nt.on.j2 .nt-in{animation:ntJ2 420ms ease-out}
 @keyframes ntJ1{0%{transform:rotate(var(--r))}28%{transform:translateY(3px) rotate(calc(var(--r) + 1.3deg))}62%{transform:rotate(calc(var(--r) - .7deg))}100%{transform:rotate(var(--r))}}
 @keyframes ntJ2{0%{transform:rotate(var(--r))}28%{transform:translateY(3px) rotate(calc(var(--r) - 1.3deg))}62%{transform:rotate(calc(var(--r) + .7deg))}100%{transform:rotate(var(--r))}}
+/* 提示可以划：正中这张自己往旁边晃一下 */
+.nt.on.n1 .nt-in{animation:ntN1 900ms ease-in-out}.nt.on.n2 .nt-in{animation:ntN2 900ms ease-in-out}
+@keyframes ntN1{0%,100%{transform:rotate(var(--r))}30%{transform:translateX(22px) rotate(calc(var(--r) + 3deg))}62%{transform:translateX(-7px) rotate(calc(var(--r) - 1deg))}}
+@keyframes ntN2{0%,100%{transform:rotate(var(--r))}30%{transform:translateX(22px) rotate(calc(var(--r) + 3deg))}62%{transform:translateX(-7px) rotate(calc(var(--r) - 1deg))}}
 .nt-sh{position:absolute;left:12px;right:12px;top:30px;bottom:-18px;border-radius:14px;background:rgba(6,3,12,.55);filter:blur(14px);transform:translateY(8px)}
 /* 纸分三段折：上面一段被胶带贴在玻璃上，下面两段悬空，越往下越往房间里翘 */
 .nt-p{position:absolute;inset:0;perspective:560px;perspective-origin:50% 0}
 .nt-a{position:absolute;left:0;right:0;top:0;height:35px;border-radius:5px 5px 0 0;background:#FFFDF8;transform-style:preserve-3d}
-.nt-b{position:absolute;left:0;right:0;top:calc(100% - 1px);height:57px;background:linear-gradient(180deg,#FFFDF8,#F7F1EE);transform-origin:50% 0;transform:rotateX(-7deg);transform-style:preserve-3d;display:flex;align-items:center;justify-content:center;text-align:center}
-.nt-b span{padding:0 16px;font-size:23px;line-height:28px;font-weight:700;letter-spacing:.01em;color:#3B2B3A}
-.nt-b span.sm{font-size:19px;line-height:25px}
+.nt-b{position:absolute;left:0;right:0;top:calc(100% - 1px);height:57px;padding:0 14px;box-sizing:border-box;background:linear-gradient(180deg,#FFFDF8,#F7F1EE);transform-origin:50% 0;transform:rotateX(-7deg);transform-style:preserve-3d;display:flex;align-items:center;justify-content:flex-start;text-align:left}
+/* 序号：数字外面一个圆圈 */
+.nt-n{flex:none;width:32px;height:32px;margin-right:10px;box-sizing:border-box;border-radius:50%;border:2.5px solid #D2527F;color:#D2527F;font-size:19px;line-height:1;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
+.nt-b span{font-size:22px;line-height:28px;font-weight:700;letter-spacing:.01em;color:#3B2B3A}
+.nt-b span.sm{font-size:19px;line-height:24px}
 .nt-c{position:absolute;left:0;right:0;top:calc(100% - 1px);height:34px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#F5EEEB,#E6DBDA);transform-origin:50% 0;transform:rotateX(-12deg)}
-.nt-tp{position:absolute;left:50%;top:-9px;width:86px;height:22px;margin-left:-43px;transform:rotate(-2.5deg);background:repeating-linear-gradient(115deg,rgba(238,146,186,.9) 0,rgba(238,146,186,.9) 7px,rgba(246,178,206,.9) 7px,rgba(246,178,206,.9) 14px);box-shadow:0 1px 2px rgba(60,20,40,.2)}
+.nt-tp{position:absolute;left:50%;top:-9px;width:86px;height:22px;margin-left:-43px;transform:rotate(-2.5deg);background:repeating-linear-gradient(115deg,rgba(238,146,186,.92) 0,rgba(238,146,186,.92) 7px,rgba(246,178,206,.92) 7px,rgba(246,178,206,.92) 14px);box-shadow:0 1px 2px rgba(60,20,40,.2);display:flex;align-items:center;justify-content:center}
+.nt-tp svg{width:14px;height:14px;fill:rgba(255,255,255,.95)}
 /* 拍上去时下半截甩一下再回弹，之后一直轻轻飘 */
 .nt.on .nt-b{animation:ntFb 780ms cubic-bezier(.3,.6,.3,1) 300ms both,ntIb var(--f) ease-in-out 1080ms infinite alternate}
 .nt.on .nt-c{animation:ntFc 780ms cubic-bezier(.3,.6,.3,1) 300ms both,ntIc calc(var(--f) * .8) ease-in-out 1080ms infinite alternate}
@@ -494,14 +508,14 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 @keyframes ntFc{0%{transform:rotateX(0deg)}22%{transform:rotateX(-44deg)}48%{transform:rotateX(-1deg)}72%{transform:rotateX(-22deg)}100%{transform:rotateX(-12deg)}}
 @keyframes ntIb{from{transform:rotateX(-7deg)}to{transform:rotateX(-3deg)}}
 @keyframes ntIc{from{transform:rotateX(-12deg)}to{transform:rotateX(-22deg)}}
-/* 拍上去那一下，玻璃上荡开很淡的一圈 */
+/* 玻璃上荡开的圈：拍上去一圈；划走一圈；全划完三大圈 */
 .gd-wv{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .gd-rp{position:absolute;width:300px;height:170px;margin:-85px 0 0 -150px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42);animation:gdRp 440ms ease-out forwards}
+.gd-rp.big{width:260px;height:260px;margin:-130px 0 0 -130px;border-color:rgba(255,232,242,.6);animation:gdRpB 950ms cubic-bezier(.2,.6,.3,1) forwards}
 @keyframes gdRp{0%{opacity:.7;transform:scale(.62)}100%{opacity:0;transform:scale(1.3)}}
-.gd-x,.gd-re{position:absolute;margin:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;align-items:center;justify-content:center}
-.gd-x{right:16px;top:56px;width:44px;height:44px}
-.gd-re{left:50%;top:752px;width:52px;height:52px;margin-left:-26px;opacity:0;pointer-events:none;transform:scale(.8);transition:opacity 320ms ease,transform 420ms cubic-bezier(.3,1.5,.4,1)}
-.gd[data-ph="done"] .gd-re{opacity:1;pointer-events:auto;transform:none}
+@keyframes gdRpB{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(2.5)}}
+.gd-x{position:absolute;right:16px;top:56px;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;align-items:center;justify-content:center}
+.gd[data-ph="fin"] .gd-x{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nt.on .nt-b,.nt.on .nt-c{animation:none}}
 </style>
 </helmet>
@@ -847,7 +861,7 @@ class Component extends DCLogic {
     return { say, out: [{ k: 'cat', x: say }] }
   }
 
-  // ---------- V20：拆解，只试「弹出来」这几秒：便签一张一张贴到镜头玻璃上 ----------
+  // ---------- V21：拆解。便签一张一张贴到镜头玻璃上，再一张一张划走 ----------
   // 认出「现在的状态 + 想做的事」或「帮我把…拆一下」，给出这件事的名字和几件很小的事（演示用，写死了几组）
   guidePlan(text) {
     const t = String(text || '').trim()
@@ -867,7 +881,7 @@ class Component extends DCLogic {
   gSnd() {
     if (this._gs) return this._gs
     const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} }
-    const none = { AC: null, wake() {}, rest() {}, scribble() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, buzz }
+    const none = { AC: null, wake() {}, rest() {}, scribble() {}, whoosh() {}, slap() {}, tap() {}, chime() {}, rip() {}, land() {}, fin() {}, buzz }
     const C = window.AudioContext || window.webkitAudioContext
     if (!C) { this._gs = none; return none }
     try {
@@ -938,8 +952,21 @@ class Component extends DCLogic {
         try { if (sil) sil.pause() } catch (e) {}
         try { if (navigator.audioSession) navigator.audioSession.type = 'auto' } catch (e) {}
       }
+      // 划走一张：纸被揭起来甩出去的「唰」，跟着一声清亮的「叮」，一张比一张高
+      const F2 = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]
+      const rip = (i) => {
+        const t = AC.currentTime, f = F2[Math.min(i, F2.length - 1)]
+        noise(t, 0.2, 'bandpass', 900, 5200, 1.1, 0.42, 0.05, 0.15)
+        tone(t + 0.07, 'sine', f, f, 0.3, 0.004, 0.75, 0.5)
+        tone(t + 0.07, 'sine', f * 2, f * 2, 0.08, 0.004, 0.4, 0.5)
+        tone(t + 0.07, 'triangle', f / 2, f / 2, 0.1, 0.004, 0.3, 0.2)
+      }
+      // 下一张贴到正中：轻轻一声「嗒」
+      const land = () => { const t = AC.currentTime; noise(t, 0.05, 'bandpass', 1500, 900, 0.7, 0.34, 0.002, 0.15); tone(t, 'sine', 120, 70, 0.45, 0.005, 0.14, 0.1) }
+      // 全部划完：一串往上的音
+      const fin = () => { const t = AC.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((f, j) => { tone(t + j * 0.09, 'sine', f, f, 0.22, 0.005, 1.5, 0.7); tone(t + j * 0.09, 'triangle', f, f, 0.07, 0.005, 0.6, 0.4) }); tone(t, 'sine', 130.81, 130.81, 0.3, 0.01, 1.0, 0.3) }
       const safe = (fn) => (...a) => { try { fn(...a) } catch (e) {} }
-      this._gs = { AC, wake, rest, scribble: safe(scribble), whoosh: safe(whoosh), slap: safe(slap), tap: safe(tap), chime: safe(chime), buzz }
+      this._gs = { AC, wake, rest, scribble: safe(scribble), whoosh: safe(whoosh), slap: safe(slap), tap: safe(tap), chime: safe(chime), rip: safe(rip), land: safe(land), fin: safe(fin), buzz }
     } catch (e) { this._gs = none }
     return this._gs
   }
@@ -948,91 +975,171 @@ class Component extends DCLogic {
     if (g && g.tm) { g.tm.forEach((id) => clearTimeout(id)); g.tm = [] }
     this.stop('g1'); this.stop('g4'); this.stop('g5')
   }
-  // V20 只试「弹出来」这几秒：过场（焦点拉到玻璃上）→ 便签一张一张拍到玻璃上 → 出完停住（可以再看一遍，或 × 回小屋）
+  // V21：过场（咪说「咪帮你拆一下」）→ 便签一张一张拍到玻璃上 → 停半秒 → 第 1 张放大到正中 → 随手一划，这张就解决了，下一张上来 → 划完回小屋
   guideStart(gp) {
     const el = this._gd
     if (!el) return
     this.guideKill()
     const S = this.gSnd()
     S.wake()
-    const g = this._g = { text: gp.text, title: gp.title, steps: gp.steps.slice(0, 6), ph: 'think', popped: 0, runs: 0, tm: [] }
+    const g = this._g = { text: gp.text, title: gp.title, steps: gp.steps.slice(0, 6), ph: 'think', popped: 0, cur: -1, done: 0, lock: false, swiped: false, tm: [], say: '' }
     const n = g.steps.length
     const later = (fn, ms) => { const id = setTimeout(() => { if (this._g === g && g.ph !== 'closed') fn() }, ms); g.tm.push(id) }
     const esc = (x) => String(x).replace(/[&<>]/g, (c) => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'))
+    const W = 286, H = 124, CX = 195, CY = 410                                     // 便签的大小；正中的位置
     const ROT = [-4, 3, -2.5, 4.5, -3, 2.5], FL = [3.1, 2.5, 3.6, 2.8, 3.3, 2.6]   // 每张歪的角度、飘的快慢都不一样
     const pitch = Math.min(112, Math.round(470 / Math.max(1, n - 1)))              // 后一张压住前一张的底边
-    const top0 = Math.round(425 - ((n - 1) * pitch + 124) / 2)
+    const top0 = Math.round(425 - ((n - 1) * pitch + H) / 2)
     const CAT = { x: 255, y: 430 }                                                 // 咪在画面里的位置，便签从这里飞出来
-    const pos = g.steps.map((t, i) => ({ x: i % 2 ? 84 : 36, y: top0 + i * pitch }))
+    const pos = g.steps.map((t, i) => ({ x: i % 2 ? 76 : 28, y: top0 + i * pitch }))
+    const PAW = '<svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="12.8" rx="4.2" ry="3.3"></ellipse><circle cx="4.7" cy="8.6" r="1.7"></circle><circle cx="8" cy="5.7" r="1.8"></circle><circle cx="12" cy="5.7" r="1.8"></circle><circle cx="15.3" cy="8.6" r="1.7"></circle></svg>'
+    const FACE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.3 9.6l.7 -3.2 2.7 1.9M16.7 9.6l-.7 -3.2 -2.7 1.9M8.2 13q1.2 -1.7 2.4 0M13.4 13q1.2 -1.7 2.4 0M10.9 15.6q1.1 1 2.2 0"></path></svg>'
     el.innerHTML = '<div class="gd-bg"></div><div class="gd-glare"></div>'
-      + '<div class="gd-q"><span>' + esc(g.text) + '</span><b><i></i><i></i><i></i></b></div>'
+      + '<div class="gd-say"><span>咪帮你拆一下</span><b><i></i><i></i><i></i></b></div>'
+      + '<div class="gd-q">' + FACE + '<span>先不想「' + esc(g.title) + '」，只管这一件</span><em>做完就把它划走</em></div>'
       + '<div class="gd-cam">' + g.steps.map((t, i) => {
         const p = pos[i]
-        return '<div class="nt" data-i="' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px;--r:' + ROT[i] + 'deg;--dx:' + (CAT.x - p.x - 135) + 'px;--dy:' + (CAT.y - p.y - 62) + 'px;--f:' + FL[i] + 's">'
-          + '<div class="nt-sh"></div><div class="nt-p"><div class="nt-a"><u class="nt-tp"></u><div class="nt-b"><span' + (Array.from(t).length > 10 ? ' class="sm"' : '') + '>' + esc(t) + '</span><div class="nt-c"></div></div></div></div></div>'
+        return '<div class="nt" data-i="' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px;--r:' + ROT[i] + 'deg;--dx:' + (CAT.x - p.x - W / 2) + 'px;--dy:' + (CAT.y - p.y - H / 2) + 'px;--f:' + FL[i] + 's"><div class="nt-in">'
+          + '<div class="nt-sh"></div><div class="nt-p"><div class="nt-a"><u class="nt-tp">' + PAW + '</u><div class="nt-b"><b class="nt-n">' + (i + 1) + '</b><span' + (Array.from(t).length > 9 ? ' class="sm"' : '') + '>' + esc(t) + '</span><div class="nt-c"></div></div></div></div></div></div>'
       }).join('') + '</div>'
       + '<div class="gd-wv"></div>'
-      + '<button type="button" class="gd-re" aria-label="再看一遍"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"></path><path d="M4 4.5v4.2h4.2"></path></svg></button>'
-      + '<button type="button" class="gd-x" aria-label="回小屋"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path></svg></button>'
+      + '<button type="button" class="gd-x" aria-label="先不做了"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"></path></svg></button>'
     const q = (sel) => el.querySelector(sel)
     const cam = q('.gd-cam'), wv = q('.gd-wv'), nts = Array.from(el.querySelectorAll('.nt'))
     const setPh = (p) => { g.ph = p; el.dataset.ph = p }
-    const flip = (node, a, b) => { if (node.classList.contains(a)) { node.classList.remove(a); node.classList.add(b) } else { node.classList.remove(b); node.classList.add(a) } }
-    const ripple = (x, y) => { const u = document.createElement('u'); u.className = 'gd-rp'; u.style.left = x + 'px'; u.style.top = y + 'px'; wv.appendChild(u); setTimeout(() => { if (u.parentNode) u.parentNode.removeChild(u) }, 520) }
+    // 让一张便签抖一下（j）或者往旁边晃一下（n）。同样的动画备了两套名字轮着用，这样每次都会重新放
+    const kick = (nd, base) => { if (!nd) return; nd._k = (nd._k || 0) + 1; nd.classList.remove('j1', 'j2', 'n1', 'n2'); nd.classList.add(base + (nd._k % 2 ? '1' : '2')) }
+    const ripple = (x, y, big) => { const u = document.createElement('u'); u.className = 'gd-rp' + (big ? ' big' : ''); u.style.left = x + 'px'; u.style.top = y + 'px'; wv.appendChild(u); setTimeout(() => { if (u.parentNode) u.parentNode.removeChild(u) }, big ? 1000 : 520) }
     // 拍上玻璃的那一下：声音、震动、镜头晃、已经贴着的几张跟着抖、玻璃上荡开一圈
     const hit = (i) => {
       g.popped = i + 1
       S.slap(i); S.buzz(i === n - 1 ? [22, 30, 30] : 18)
-      flip(cam, 'k1', 'k2')
-      nts.forEach((nd, k) => { if (k < i) flip(nd, 'j1', 'j2') })
-      ripple(pos[i].x + 135, pos[i].y + 62)
+      cam.classList.toggle('k1'); cam.classList.toggle('k2', !cam.classList.contains('k1'))
+      nts.forEach((nd, k) => { if (k < i) kick(nd, 'j') })
+      ripple(pos[i].x + W / 2, pos[i].y + H / 2)
     }
     const pop = (i) => { nts[i].classList.add('on'); S.whoosh(0.2); later(() => hit(i), 320) }
-    const run = () => {
-      g.runs += 1; g.popped = 0
-      setPh('think')
-      S.whoosh(0.07)
-      later(() => S.scribble(), 300); later(() => S.scribble(), 720); later(() => S.scribble(), 1120)
+    // 摆位置：正在做的一张在正中、放大；还没做的在下面排着，越往后越小越虚
+    const home = (i) => ({ tx: CX - pos[i].x - W / 2, ty: CY - pos[i].y - H / 2 })
+    const lay = () => {
+      nts.forEach((nd, i) => {
+        const p = pos[i], st = nd.style
+        nd.classList.toggle('cur', i === g.cur)
+        if (i < g.cur) return
+        if (i === g.cur) {
+          const c = home(i)
+          st.setProperty('--tx', c.tx + 'px'); st.setProperty('--ty', c.ty + 'px'); st.setProperty('--sc', '1.16')
+          st.opacity = '1'; st.filter = 'none'; st.zIndex = '9'; st.transition = ''; st.transform = ''
+        } else {
+          const k = i - g.cur - 1
+          st.setProperty('--tx', (CX + (k % 2 ? 16 : -12) - p.x - W / 2) + 'px'); st.setProperty('--ty', (622 + k * 46 - p.y - H / 2) + 'px'); st.setProperty('--sc', String(0.56 - k * 0.07))
+          st.opacity = String(0.74 - k * 0.16); st.filter = 'blur(' + (1 + k * 0.8) + 'px)'; st.zIndex = String(8 - k)
+        }
+      })
+    }
+    // 第一次没划之前，正中这张每隔几秒自己往旁边晃一下
+    let drag = null
+    const nudge = () => { if (g.ph !== 'focus' || g.swiped) return; if (!drag && !g.lock) kick(nts[g.cur], 'n'); later(nudge, 3400) }
+    const focus = () => { setPh('focus'); g.cur = 0; lay(); S.land(); later(nudge, 1700) }
+    // 全部划完：一串音、三圈涟漪，焦点回到房间；今天记一条做完的事
+    const fin = () => {
+      setPh('fin'); g.lock = true
+      S.fin(); S.buzz([30, 40, 60])
+      ;[0, 130, 260].forEach((d) => later(() => ripple(CX, CY, true), d))
+      const D = this.D()
+      const day = D.days[23] || (D.days[23] = [])
+      // 记一条做完的事。演示里两页的「现在」对不上（小屋 19:20、日程页 09:30），所以先记在「随时」里；正式做时应该记在做完的那个时间
+      day.push({ id: 'i' + D.seq(), t: '全天', n: g.title, done: 1, fresh: 1 })
+      g.say = '「' + g.title + '」' + n + ' 件小事都划掉啦' + (/吃/.test(g.title) ? '，好好吃饭～' : '')
+      this.stamp().push({ k: 'cat', x: g.say }, { k: 'stk', s: 'happy' })
+      later(() => this.guideEnd(g.say), 950)
+    }
+    // 划走：便签顺着手的方向飞出去，下一张上来
+    const fling = (nd, dx, dy) => {
+      const i = g.cur, c = home(i), dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist
+      g.lock = true; g.swiped = true; g.done += 1
+      nd.style.transition = 'transform 300ms cubic-bezier(.4,0,.9,.5),opacity 300ms ease-in'
+      nd.style.transform = 'translate(' + Math.round(c.tx + dx + ux * 520) + 'px,' + Math.round(c.ty + dy + uy * 520) + 'px) scale(1.08) rotate(' + (dx * 0.045 + ux * 24).toFixed(1) + 'deg)'
+      nd.style.opacity = '0'
+      S.rip(i); S.buzz(i === n - 1 ? 26 : 16)
+      ripple(CX, CY)
       later(() => {
-        setPh('pop')
-        for (let i = 0; i < n; i += 1) later(() => pop(i), 260 + i * 460)
-        later(() => { setPh('done'); S.chime(n - 1) }, 260 + (n - 1) * 460 + 320 + 560)
-      }, 1500)
+        nd.classList.add('gone'); g.cur = i + 1
+        if (g.cur >= n) { fin(); return }
+        g.lock = false
+        lay()
+        const k = g.cur
+        later(() => { S.land(); if (g.cur === k && !drag) kick(nts[k], 'j') }, 300)
+      }, 200)
     }
-    const replay = () => {
-      if (g.ph !== 'done') return
-      this.guideKill()
-      nts.forEach((nd) => nd.classList.remove('on', 'j1', 'j2')); cam.classList.remove('k1', 'k2')
-      void el.offsetWidth
-      S.wake(); S.tap()
-      run()
-    }
-    // 出完以后，手指碰哪张，哪张就抖一下（只是手感，还没接「选一件开始」）
+    // 手指：在屏幕任何地方按下去拖，正中这张就跟着走；松手时划得够远或够快就算划走，不然弹回去
+    const pt = (e) => { const r = el.getBoundingClientRect(), k = r.width ? el.offsetWidth / r.width : 1; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, t: e.timeStamp || Date.now() } }
     el.onpointerdown = (e) => {
-      const nd = e.target && e.target.closest ? e.target.closest('.nt') : null
-      if (!nd || g.ph !== 'done') return
-      flip(nd, 'j1', 'j2'); S.tap(); S.buzz(10)
+      if (g.ph !== 'focus' || g.lock || drag) return
+      if (e.target && e.target.closest && e.target.closest('.gd-x')) return
+      const nd = nts[g.cur]
+      if (!nd) return
+      S.wake()
+      const p = pt(e)
+      drag = { id: e.pointerId, p0: p, last: p, prev: p, nd, moved: false }
+      try { el.setPointerCapture(e.pointerId) } catch (er) {}
+      nd.classList.remove('n1', 'n2')
+      nd.style.transition = 'none'
     }
+    el.onpointermove = (e) => {
+      if (!drag || e.pointerId !== drag.id) return
+      const p = pt(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y, c = home(g.cur)
+      drag.prev = drag.last; drag.last = p
+      if (Math.hypot(dx, dy) > 6) drag.moved = true
+      drag.nd.style.transform = 'translate(' + (c.tx + dx).toFixed(1) + 'px,' + (c.ty + dy).toFixed(1) + 'px) scale(1.16) rotate(' + (dx * 0.045).toFixed(2) + 'deg)'
+    }
+    const up = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return
+      const d = drag
+      drag = null
+      try { el.releasePointerCapture(d.id) } catch (er) {}
+      const dx = d.last.x - d.p0.x, dy = d.last.y - d.p0.y, dist = Math.hypot(dx, dy)
+      const v = Math.hypot(d.last.x - d.prev.x, d.last.y - d.prev.y) / Math.max(1, d.last.t - d.prev.t)
+      if (e && e.type === 'pointerup' && (dist > 64 || (dist > 18 && v > 0.5))) { fling(d.nd, dx, dy); return }
+      d.nd.style.transition = ''; d.nd.style.transform = ''
+      if (!d.moved) { kick(d.nd, 'j'); S.tap(); S.buzz(10) }
+    }
+    el.onpointerup = up
+    el.onpointercancel = up
     el.oncontextmenu = (e) => e.preventDefault()
     q('.gd-x').onclick = () => this.guideQuit()
-    q('.gd-re').onclick = replay
+    setPh('think')
     this.setState({ gPh: 'on', bubs: this.clearBubs(), fresh: '' })
-    run()
+    // ① 过场：咪说「咪帮你拆一下」，写字的沙沙声
+    later(() => S.scribble(), 220); later(() => S.scribble(), 600); later(() => S.scribble(), 960)
+    // ② 焦点拉到玻璃上，便签一张一张拍上来；③ 贴完停半秒，对到第 1 张
+    later(() => {
+      setPh('pop'); S.whoosh(0.07)
+      for (let i = 0; i < n; i += 1) later(() => pop(i), 240 + i * 460)
+      later(focus, 240 + (n - 1) * 460 + 320 + 620)
+    }, 1300)
   }
-  // 右上角 ×：回小屋。这一版只试弹出，不往日程里记东西，也不加红点
+  // 右上角 ×：先不做了，这件事放进今天的「随时」
   guideQuit() {
     const g = this._g
     if (!g || g.ph === 'closed' || !this.st().gPh) return
-    this.guideEnd()
+    if (g.ph === 'fin') { this.guideEnd(g.say); return }
+    this.addItem({ kind: 'task', d: 23, t: '', n: g.title })
+    const say = '「' + g.title + '」先放在今天，想做了再叫咪'
+    this.stamp().push({ k: 'cat', x: say })
+    this.guideEnd(say)
   }
-  guideEnd() {
+  guideEnd(say) {
     const g = this._g
     if (!g || g.ph === 'closed') return
     g.ph = 'closed'
     this.guideKill()
     this.gSnd().rest()
-    this.setState({ gPh: '' })
-    this.timers().g5 = setTimeout(() => { const el = this._gd; if (el && !this.st().gPh) { el.innerHTML = ''; el.removeAttribute('data-ph') } }, 700)
+    const s = this.st()
+    this._needScroll = true
+    this.setState({ gPh: '', badge: s.badge + 1, badgeK: s.badgeK + 1, hitN: s.hitN + 1, glowN: s.glowN + 1 })
+    if (say) this.timers().g4 = setTimeout(() => this.sayBub(say), 700)
+    this.timers().g5 = setTimeout(() => { const el = this._gd; if (el && !this.st().gPh) { el.innerHTML = ''; el.removeAttribute('data-ph') } }, 1200)
   }
   // 咪在小屋里说一句（6 秒后淡掉）
   sayBub(x) {
