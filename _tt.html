@@ -1,0 +1,187 @@
+<!doctype html><meta charset="utf-8"><title>t</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:390px;height:848px;display:block;transform-origin:0 0}#out{position:fixed;left:0;top:0;z-index:9;background:rgba(0,0,0,.8);color:#0f0;font:11px monospace;margin:0;white-space:pre-wrap;display:none}</style>
+<iframe id="f"></iframe><pre id="out"></pre>
+<script>
+// 临时测试用（用完删掉，别发布）：#页面地址|步骤|…   w~毫秒  c~选择器~第几个  s~选择器~滚到多少  t~测试名  show（把结果盖在画面上）  nt（关掉过渡动画，截最终状态）
+const h=decodeURIComponent(location.hash.slice(1));const [src,...steps]=h.split('|');
+const f=document.getElementById('f'),out=document.getElementById('out');f.src=src;f.style.transform='scale('+(innerWidth/390)+')';
+function wins(w,o=[]){try{w.document;o.push(w);for(const fr of w.document.querySelectorAll('iframe'))try{wins(fr.contentWindow,o)}catch(e){}}catch(e){}return o}
+function q(sel,n=0){for(const w of wins(f.contentWindow)){const els=w.document.querySelectorAll(sel);if(els.length>n)return els[n]}return null}
+function W(sel){for(const w of wins(f.contentWindow))if(w.document.querySelector(sel))return w;return null}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const log=(k,v)=>{out.textContent+='RESULT '+k+' '+JSON.stringify(v)+'\n'};
+function touch(w,el,type,pts){const ts=pts.map((p,i)=>new w.Touch({identifier:i,target:el,clientX:p[0],clientY:p[1]}));
+  el.dispatchEvent(new w.TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'?[]:ts,targetTouches:type==='touchend'?[]:ts,changedTouches:ts}))}
+async function swipe(w,el,a,b,ms=120){touch(w,el,'touchstart',[a]);for(let i=1;i<=6;i++){await sleep(ms/6);touch(w,el,'touchmove',[[a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6]])}touch(w,el,'touchend',[b])}
+const T={
+ // 日程页：日历里能不能被左右拖走
+ planx:async()=>{const w=W('#main'),m=w.document.querySelector('#main');
+  const one=()=>{m.scrollLeft=500;const r={sw:m.scrollWidth,cw:m.clientWidth,left:m.scrollLeft,ox:w.getComputedStyle(m).overflowX,ta:w.getComputedStyle(m).touchAction};m.scrollLeft=0;return r};
+  log('todo',one());w.document.querySelector('#seg button[data-v=cal]').click();await sleep(500);log('cal1',one());
+  const g=w.document.querySelector('.gr')||m;
+  await swipe(w,g,[80,500],[300,510]);await sleep(400);log('after swipe right in cal: view',w.document.querySelector('#seg button.on').dataset.v);
+  w.document.querySelector('#seg button[data-v=todo]').click();await sleep(400);
+  await swipe(w,m,[300,700],[80,705]);await sleep(400);log('after swipe left on blank in todo: view',w.document.querySelector('#seg button.on').dataset.v);
+  w.document.querySelector('#seg button[data-v=todo]').click();await sleep(300);
+  const row=w.document.querySelector('.row');const r=row.getBoundingClientRect();await swipe(w,row,[r.left+200,r.top+20],[r.left+100,r.top+22]);await sleep(300);log('row left-swipe selects',!!w.document.querySelector('.row.sel'));
+  w.document.body.click();await sleep(200);
+  const wk=w.document.querySelector('#wk'),d0=w.document.querySelector('.wd b').textContent;await swipe(w,wk,[300,150],[80,152]);await sleep(400);log('week strip swipe changes week',[d0,w.document.querySelector('.wd b').textContent]);
+  w.document.querySelector('#seg button[data-v=cal]').click();await sleep(400);
+  // 双指缩放还在不在
+  const m2=w.document.querySelector('#main');touch(w,m2,'touchstart',[[150,400],[250,400]]);touch(w,m2,'touchmove',[[180,400],[220,400]]);touch(w,m2,'touchend',[[180,400],[220,400]]);await sleep(500);
+  log('after pinch-in in cal: columns',w.document.querySelectorAll('.col').length);
+  m2.scrollTop=300;await sleep(100);log('vertical scroll ok',m2.scrollTop);
+ },
+ // 笔记本：在小屋里走一遍 看 / 改 / 记
+ nb:async()=>{const top=W('.h2-send'),H=top.document.documentElement,snd=top.document.querySelector('.h2-send');
+  const vis=()=>top.getComputedStyle(snd).opacity+'/'+top.getComputedStyle(snd).pointerEvents;
+  top.document.querySelector('.nb-ni').click();await sleep(2500);
+  const w=W('#cats'),d=w.document;try{w.localStorage.removeItem('mi-notes2')}catch(e){}
+  log('rows/groups',[d.querySelectorAll('.nt').length,[...d.querySelectorAll('.gh')].map(x=>x.textContent)]);
+  log('send on list',vis());
+  const m=d.querySelector('#list');log('list overflow x',[m.scrollWidth,m.clientWidth,w.getComputedStyle(m).maskImage||'none']);
+  d.querySelectorAll('#cats button')[1].click();await sleep(500);log('日记 rows',[...d.querySelectorAll('.nt b')].map(x=>x.textContent));
+  d.querySelectorAll('#cats button')[0].click();await sleep(500);
+  d.querySelectorAll('.nt')[3].click();await sleep(900);
+  log('open: title/meta/paras',[d.querySelector('#ti').textContent,d.querySelector('#me').innerText.replace(/\s+/g,' '),d.querySelectorAll('#bd p').length]);
+  log('open: title rect',(r=>[Math.round(r.left),Math.round(r.top),Math.round(r.height)])(d.querySelector('#ti').getBoundingClientRect()));
+  log('open: parent nb-rd / send',[H.classList.contains('nb-rd'),vis()]);
+  d.querySelector('#bd').appendChild(Object.assign(d.createElement('p'),{textContent:'补一句：先出静态稿。'}));
+  d.querySelector('#back').click();await sleep(900);
+  log('closed: rd on / nb-rd / send',[d.querySelector('#rd').classList.contains('on'),H.classList.contains('nb-rd'),vis()]);
+  log('edit kept',JSON.parse(w.localStorage.getItem('mi-notes2')||'{}'));
+  snd.click();await sleep(900);
+  log('new: html class / send',[H.className,vis(),top.getComputedStyle(snd).transform]);
+  log('new: rd on / pick mode / title empty',[d.querySelector('#rd').classList.contains('on'),d.querySelector('#me').classList.contains('pick'),d.querySelector('#ti').textContent==='']);
+  d.querySelectorAll('#me .ck')[2].click();await sleep(100);
+  d.querySelector('#ti').textContent='给咪买新的逗猫棒';d.querySelector('#bd').innerHTML='<p>羽毛的那种，周三前下单。</p>';
+  if(location.hash.includes('stay'))return;
+  d.querySelector('#back').click();await sleep(900);
+  log('saved: first row',[d.querySelector('.gh').textContent,d.querySelector('.nt b').textContent,d.querySelector('.nt small').textContent,d.querySelectorAll('.nt').length]);
+  snd.click();await sleep(700);d.querySelector('#back').click();await sleep(800);log('empty new discarded: rows',d.querySelectorAll('.nt').length);
+  log('chat not opened (h2 classes)',top.document.querySelector('.h2').className);
+ },
+ // 日程第 7 版：盖章 + 做完的列到最下面
+ plan7:async()=>{const w=W('#main'),d=w.document,secs=()=>[...d.querySelectorAll('.sec')].map(x=>x.querySelector('.sh b').textContent+':'+x.querySelectorAll('.row').length+(x.querySelectorAll('.row:not(.done)').length&&x.querySelectorAll('.row.done').length?'(混)':''));
+  log('sections',secs());
+  const r=d.querySelector('.sec:not(.dz) .row'),id=r.dataset.id,name=r.querySelector('.tt').textContent;
+  r.querySelector('.cb').click();log('just stamped: classes',[r.className,r.querySelector('.cb').className,!!r.querySelector('.cb svg circle')]);
+  await sleep(1700);log('after: sections',secs());
+  const z=d.querySelector('.dz .row[data-id="'+id+'"]');log('moved to 做完了',[name,!!z,z&&z.querySelector('.tm')&&z.querySelector('.tm').textContent]);
+  if(location.hash.includes('keep'))return;
+  z.querySelector('.cb').click();await sleep(300);log('undo: back in list',[!!d.querySelector('.sec:not(.dz) .row[data-id="'+id+'"]'),secs()]);
+  d.querySelector('#seg button[data-v=cal]').click();await sleep(400);log('cal ok: cols',d.querySelectorAll('.col').length);
+ },
+ // 笔记本第 3 版
+ nb3:async()=>{const top=W('.h2-send'),H=top.document.documentElement,snd=top.document.querySelector('.h2-send');
+  log('nav order',[...top.document.querySelectorAll('.h2-ni')].map(x=>x.getAttribute('aria-label')));
+  top.document.querySelector('.nb-ni').click();await sleep(2500);
+  const w=W('#seg button[data-v=d]'),d=w.document;try{w.localStorage.removeItem('mi-notes3')}catch(e){}
+  log('笔记',[[...d.querySelectorAll('.gh')].map(x=>x.textContent),d.querySelectorAll('.nt').length,d.querySelector('.nt small').textContent.slice(0,12)]);
+  d.querySelector('#seg button[data-v=d]').click();await sleep(500);
+  log('日记',[...d.querySelectorAll('.dl')].map(x=>x.textContent));
+  d.querySelectorAll('.de')[1].click();await sleep(900);
+  log('diary open',[d.querySelector('#pg').className,d.querySelector('#ti').textContent,d.querySelector('#ti').contentEditable,d.querySelectorAll('#bd p').length,w.getComputedStyle(d.querySelector('#me')).display,H.classList.contains('nb-rd')]);
+  d.querySelector('#back').click();await sleep(900);log('diary closed',[d.querySelector('#rd').classList.contains('on'),H.classList.contains('nb-rd')]);
+  snd.click();await sleep(900);log('pen in 日记 = 今天这篇',[d.querySelector('#ti').textContent,d.querySelectorAll('#bd p').length]);
+  d.querySelector('#bd').appendChild(Object.assign(d.createElement('p'),{textContent:'晚上给咪梳了毛。'}));
+  d.querySelector('#back').click();await sleep(900);log('diary appended',[d.querySelectorAll('.de')[0].querySelectorAll('.dt p').length,d.querySelectorAll('.de').length]);
+  d.querySelector('#seg button[data-v=n]').click();await sleep(500);
+  snd.click();await sleep(900);d.querySelector('#ti').textContent='御守可以做成盲盒';d.querySelector('#bd').innerHTML='<p>每个颜色一种签。</p>';
+  d.querySelector('#back').click();await sleep(900);log('new note',[d.querySelector('.gh').textContent,d.querySelector('.nt b').textContent,d.querySelector('.nt small').textContent,d.querySelectorAll('.nt').length]);
+  d.querySelectorAll('.nt')[1].click();await sleep(900);log('note open',[d.querySelector('#pg').className,d.querySelector('#ti').textContent,d.querySelector('#me').textContent]);
+  d.querySelector('#back').click();await sleep(900);
+  snd.click();await sleep(700);d.querySelector('#back').click();await sleep(800);log('empty discarded',d.querySelectorAll('.nt').length);
+ },
+ // 日程第 8 版：四个胶囊、随时、盖章、选中
+ plan8:async()=>{const w=W('#pills'),d=w.document,m=d.querySelector('#main');
+  const st=()=>({on:[...d.querySelectorAll('#pills button')].findIndex(b=>b.classList.contains('on')),p0:d.querySelector('#p0').textContent,wkHide:d.querySelector('#wk').classList.contains('hide'),cols:d.querySelectorAll('.col').length,ch:!!d.querySelector('.ch'),mc:d.querySelectorAll('.mc').length,chips:d.querySelectorAll('.ad p[data-id]').length,ev:d.querySelectorAll('.ev[data-id]').length,done:d.querySelectorAll('.ev.dn').length});
+  log('day',st());
+  const P=d.querySelectorAll('#pills button');
+  P[1].click();await sleep(500);log('two',st());P[2].click();await sleep(500);log('week',st());P[3].click();await sleep(500);log('month',st());
+  d.querySelector('.mc[data-md="25"]').click();await sleep(500);log('month→25',st());
+  P[0].click();await sleep(500);log('今天 pill',st());
+  const c=d.querySelectorAll('.ad p[data-id]')[1],id=c.dataset.id,nm=c.querySelector('span').textContent;c.querySelector('.cb').click();
+  log('chip stamped',[nm,c.className,c.querySelector('.cb').className]);await sleep(1100);
+  const e=d.querySelector('.ev[data-id="'+id+'"]');log('moved to grid',[!!e,e&&e.className,e&&e.style.top,!!d.querySelector('.ad p[data-id="'+id+'"]'),e&&e.querySelector('i')&&e.querySelector('i').textContent]);
+  e.querySelector('.cb').click();await sleep(300);log('undo → back in 随时',[!!d.querySelector('.ad p[data-id="'+id+'"]'),!d.querySelector('.ev[data-id="'+id+'"]')]);
+  const c0=d.querySelector('.ad p[data-id]'),id0=c0.dataset.id;log('carry chip',[c0.textContent]);c0.querySelector('.cb').click();await sleep(1100);
+  log('carry stamped → today grid',[!!d.querySelector('.ev.dn[data-id="'+id0+'"]')]);
+  const t=[...d.querySelectorAll('.ev[data-id]:not(.dn)')].pop(),id2=t.dataset.id,top=t.style.top;t.querySelector('.cb').click();await sleep(800);
+  const t2=d.querySelector('.ev[data-id="'+id2+'"]');log('timed stamped stays',[t2.querySelector('b').textContent,t2.className,t2.style.top===top,t2.querySelector('i')&&t2.querySelector('i').textContent]);
+  const mm=[...d.querySelectorAll('.ad p[data-id]')].find(p=>p.querySelector(':scope>svg'));mm.querySelector('span').click();await sleep(300);
+  log('select memo',[d.querySelector('#act').classList.contains('on'),d.querySelector('#memo').classList.contains('on'),d.querySelector('#mt').textContent,[...d.querySelectorAll('#act button span')].map(x=>x.textContent)]);
+  d.querySelector('#act [data-a=time]').click();await sleep(300);log('sheet',d.querySelector('#sheet').classList.contains('on'));
+  d.querySelector('[data-st="15:00"]').click();d.querySelector('#ok').click();await sleep(400);
+  log('after retime',st());
+  d.querySelectorAll('.wd')[2].click();await sleep(400);log('tap 周三',st());
+  d.querySelector('#more').click();await sleep(200);d.querySelector('[data-m=done]').click();await sleep(300);log('hide done on 周三',st());
+  P[0].click();await sleep(400);log('back today, hide done',st());
+  m.scrollLeft=300;log('x',{sw:m.scrollWidth,cw:m.clientWidth,left:m.scrollLeft});m.scrollLeft=0;
+  const gr=d.querySelector('.gr');await swipe(w,gr,[80,500],[300,510]);await sleep(400);log('after h-swipe on grid',st());
+  touch(w,gr,'touchstart',[[100,400],[300,400]]);touch(w,gr,'touchmove',[[150,400],[250,400]]);touch(w,gr,'touchend',[[150,400],[250,400]]);await sleep(500);log('pinch in',st());
+  await swipe(w,d.querySelector('#wk'),[300,120],[80,124]);await sleep(400);log('swipe week strip',[st(),d.querySelector('.wd b').textContent]);
+ },
+ // 日程第 9 版：大字标题 + 一整排胶囊，没有日期条和设置
+ plan9:async()=>{const w=W('#pills'),d=w.document,m=d.querySelector('#main');
+  const st=()=>({on:[...d.querySelectorAll('#pills button')].findIndex(b=>b.classList.contains('on')),p0:d.querySelector('#p0').textContent,ttl:d.querySelector('#ttl b').textContent,sub:d.querySelector('#sub').textContent,cols:d.querySelectorAll('.col').length,ch:!!d.querySelector('.ch'),mc:d.querySelectorAll('.mc').length,chips:d.querySelectorAll('.ad p[data-id]').length,more:[...d.querySelectorAll('.ad p.mr')].map(x=>x.textContent),ev:d.querySelectorAll('.ev[data-id]').length,done:d.querySelectorAll('.ev.dn').length});
+  log('gone',{wk:!!d.querySelector('#wk'),more:!!d.querySelector('#more'),menu:!!d.querySelector('#menu'),mt:!!d.querySelector('.mt')});
+  log('day',st());log('times',[...d.querySelectorAll('.ev i')].map(x=>x.textContent));
+  const P=d.querySelectorAll('#pills button');
+  P[1].click();await sleep(500);log('two',st());
+  d.querySelector('[data-more]').click();await sleep(300);log('two open',st());
+  [...d.querySelectorAll('[data-more]')].pop().click();await sleep(300);log('two closed again',st());
+  await swipe(w,d.querySelector('.ch'),[300,200],[80,204]);await sleep(400);log('swipe header in two → next day',st());
+  P[2].click();await sleep(500);log('week',st());
+  await swipe(w,d.querySelector('.ch'),[300,200],[80,204]);await sleep(400);log('swipe header in week → next week',st());
+  d.querySelector('.ch b[data-d]').click();await sleep(500);log('tap a day in week',st());
+  P[3].click();await sleep(500);log('month',st());
+  d.querySelector('.mc[data-md="25"]').click();await sleep(500);log('month→25',st());
+  P[0].click();await sleep(500);log('今天 pill',st());
+  const c=d.querySelectorAll('.ad p[data-id]')[1],id=c.dataset.id;c.querySelector('.cb').click();await sleep(1100);
+  const e=d.querySelector('.ev[data-id="'+id+'"]');log('chip stamped → grid',[!!e,e&&e.className,!d.querySelector('.ad p[data-id="'+id+'"]')]);
+  e.querySelector('.cb').click();await sleep(300);log('undo',[!!d.querySelector('.ad p[data-id="'+id+'"]')]);
+  const mm=[...d.querySelectorAll('.ad p[data-id]')].find(p=>p.querySelector(':scope>svg'));mm.querySelector('span').click();await sleep(300);
+  log('select memo',[d.querySelector('#act').classList.contains('on'),d.querySelector('#memo').classList.contains('on'),d.querySelector('#mt').textContent]);
+  d.querySelector('#main .gr').click();await sleep(200);log('tap blank deselects',!d.querySelector('#act').classList.contains('on'));
+  m.scrollLeft=300;log('x',{sw:m.scrollWidth,cw:m.clientWidth,left:m.scrollLeft});m.scrollLeft=0;
+  const gr=d.querySelector('.gr');await swipe(w,gr,[80,500],[300,510]);await sleep(400);log('h-swipe on grid does nothing',st().sub);
+  touch(w,gr,'touchstart',[[100,400],[300,400]]);touch(w,gr,'touchmove',[[150,400],[250,400]]);touch(w,gr,'touchend',[[150,400],[250,400]]);await sleep(500);log('pinch in',st());
+ },
+ // 小屋 V17 + 日程第 11 版：点「拆解」→ 进日程 → 新事冒出来；左右滑换日期；没有缩放；三种事
+ plan11:async()=>{const top=W('.h2-send'),td=top.document;
+  log('wheel / chips',[td.querySelectorAll('.wh').length,[...td.querySelectorAll('.h2-q')].map(x=>x.textContent)]);
+  td.querySelectorAll('.h2-q')[1].click();await sleep(1500);
+  log('bubble / badge',[(td.querySelector('.h2-bub')||{}).textContent,(td.querySelector('.h2-bdg')||{}).textContent]);
+  td.querySelectorAll('.h2-ni')[1].click();await sleep(2200);
+  const w=W('#pills'),d=w.document,m=d.querySelector('#main');
+  const st=()=>({sub:d.querySelector('#sub').textContent,on:[...d.querySelectorAll('#pills button')].findIndex(b=>b.classList.contains('on')),fr:[...d.querySelectorAll('.fr')].map(x=>(x.querySelector('span')||x.querySelector('b')).textContent+(x.classList.contains('arr')?'*':'')),news:d.querySelector('#news').classList.contains('on')?d.querySelector('#news').textContent:'',todo:d.querySelectorAll('.ev.k-todo').length,event:d.querySelectorAll('.ev.k-event').length,habit:d.querySelectorAll('.ev.k-habit').length,pt:d.querySelectorAll('.ev.pt').length});
+  log('enter',st());
+  log('heights',[...d.querySelectorAll('.ev[data-id]')].map(x=>x.querySelector('b').textContent.slice(0,5)+':'+x.style.height.replace('.0px','')+(x.style.width.indexOf('100')<0?'/half':'')));
+  d.querySelector('#news').click();await sleep(600);log('news → jump',st());
+  await swipe(w,m,[80,500],[300,506]);await sleep(500);log('swipe right on grid → prev day',st());
+  await swipe(w,m,[300,500],[80,506]);await sleep(500);await swipe(w,m,[300,500],[80,506]);await sleep(500);log('swipe left ×2',st().sub);
+  d.querySelectorAll('#pills button')[0].click();await sleep(500);
+  touch(w,m,'touchstart',[[100,400],[300,400]]);touch(w,m,'touchmove',[[150,400],[250,400]]);touch(w,m,'touchend',[[150,400],[250,400]]);await sleep(500);log('pinch does nothing: on',st().on);
+  d.querySelectorAll('#pills button')[2].click();await sleep(500);await swipe(w,m,[300,500],[80,506]);await sleep(500);log('week swipe',st().sub);
+  d.querySelectorAll('#pills button')[0].click();await sleep(500);
+  const dn=d.querySelector('.ev.dn');dn.querySelector('b').click();await sleep(300);log('done selected: focus btn',w.getComputedStyle(d.querySelector('#act [data-a=focus]')).display);
+  const un=d.querySelector('.ev.pt:not(.dn)');un.querySelector('b').click();await sleep(300);log('todo selected: focus btn',w.getComputedStyle(d.querySelector('#act [data-a=focus]')).display);
+  d.querySelector('#act [data-a=time]').click();await sleep(400);log('time sheet first',d.querySelector('#st button').textContent);
+ },
+ sendvis:async()=>{const top=W('.h2-send'),snd=top.document.querySelector('.h2-send'),cs=top.getComputedStyle(snd);log('html/send',[top.document.documentElement.className,cs.opacity,cs.transform,cs.pointerEvents,cs.transitionProperty])},
+};
+(async()=>{await new Promise(r=>f.onload=r);const miss=[];
+for(const s of steps){const [k,a,b]=s.split('~');
+ try{
+ if(k==='w')await sleep(+a);
+ if(k==='c'){const el=q(a,+(b||0));if(el)el.click();else miss.push(a)}
+ if(k==='s'){const el=q(a);if(el)el.scrollTop=+b;else miss.push(a)}
+ if(k==='t')await T[a]();
+ if(k==='show')out.style.display='block';
+ if(k==='nt')for(const w of wins(f.contentWindow)){const st=w.document.createElement('style');st.textContent='*,*::before,*::after{transition:none!important;animation:none!important}';w.document.head.appendChild(st)}
+ }catch(e){log('ERR '+s,String(e&&e.stack||e).slice(0,300))}
+}
+if(miss.length)log('MISS',miss);document.title='DONE';
+})();
+</script>
