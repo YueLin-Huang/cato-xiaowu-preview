@@ -6,7 +6,7 @@
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
-<script>try{window.__desk=localStorage.getItem('h2desk')==='white'?'white':'wood'}catch(e){window.__desk='wood'}if(window.__desk==='white')document.documentElement.classList.add('dk-white')</script>
+<script>try{window.__desk=localStorage.getItem('h2desk')||'wood'}catch(e){window.__desk='wood'}if(['wood','white','night'].indexOf(window.__desk)<0)window.__desk='wood';if(window.__desk!=='wood')document.documentElement.classList.add('dk-'+window.__desk)</script>
 </head>
 <body>
 <x-dc>
@@ -410,7 +410,40 @@ body{margin:0}
 .h2.p-book.bk-cover .h2-nav,.h2.p-book.bk-cover .h2-send{opacity:0;transform:translateY(10px);pointer-events:none}
 html.dk-white .h2-poster,html.dk-white .fit-full .h2-poster::before,html.dk-white .fit-full .h2-poster::after{background-image:url('./assets/house2-poster.jpg')}
 html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-ratio:9/16;left:60%;transform:translateX(-60%);pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(6% 12% at 24.3% 61.5%,rgba(214,228,255,.5) 0%,rgba(200,218,255,.18) 55%,rgba(200,218,255,0) 100%),radial-gradient(40% 15% at 24.3% 61.5%,rgba(190,214,255,.78) 0%,rgba(176,204,255,.3) 42%,rgba(170,200,255,0) 100%),radial-gradient(46% 15% at 34% 62%,rgba(180,206,255,.14) 0%,rgba(180,206,255,0) 100%);-webkit-clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%);clip-path:polygon(4% 0,100% 0,100% 100%,36.9% 100%)}
-.h2-vol.h2-desk{top:108px}
+html.dk-night .h2-poster,html.dk-night .fit-full .h2-poster::before,html.dk-night .fit-full .h2-poster::after{background-image:url('./assets/home/night.jpg')}
+html.dk-night .h2-vids video{visibility:hidden}
+/* V30 换场景：新画面先盖上来淡入，底下换好视频再撤掉 */
+.h2-poster.xs{z-index:99999;opacity:0;transition:opacity .6s ease}
+.h2-poster.xs.on{opacity:1}
+.h2-poster.xs,.fit-full .h2-poster.xs::before,.fit-full .h2-poster.xs::after{background-image:var(--ps) !important}
+.h2-ov{position:absolute;inset:0;z-index:20;pointer-events:none}
+.ov-bg{position:absolute;inset:0;background:rgba(24,18,34,.34);opacity:0;transition:opacity .24s ease}
+.h2-ov.on{pointer-events:auto}
+.h2-ov.on .ov-bg{opacity:1}
+.sp,.qe{position:absolute;box-sizing:border-box;background:rgba(250,247,252,.95);border:1px solid rgba(255,255,255,.8);box-shadow:0 14px 36px rgba(24,18,40,.28);opacity:0;transition:opacity .2s ease,transform .34s cubic-bezier(.3,1.25,.4,1)}
+.h2-ov.on .sp,.h2-ov.on .qe{opacity:1;transform:none}
+.sp{left:20px;bottom:108px;max-width:350px;display:flex;gap:10px;padding:10px 10px 9px;border-radius:24px;overflow-x:auto;scrollbar-width:none;transform-origin:32px 100%;transform:translateY(10px) scale(.86)}
+.sp::-webkit-scrollbar{display:none}
+.sp button{flex:none;width:88px;margin:0;padding:0;border:0;background:none;color:#6B6472;text-align:center}
+.sp i{position:relative;display:block;width:88px;height:132px;border-radius:15px;background:#2B2540 center 46%/cover no-repeat;transition:transform .16s ease}
+.sp button:active i{transform:scale(.96)}
+.sp button.cur i::after{content:"";position:absolute;inset:0;border-radius:15px;box-shadow:inset 0 0 0 3px #A98ABA,inset 0 0 0 4.5px #fff}
+.sp b{display:block;margin-top:6px;font-size:13px;line-height:18px;font-weight:500}
+.sp button.cur b{color:#3D3545;font-weight:600}
+.qe{left:20px;right:20px;top:96px;padding:8px 14px 12px;border-radius:24px;color:#332D3A;transform-origin:50% 0;transform:translateY(-8px) scale(.96)}
+.qe-h{display:flex;align-items:center;justify-content:space-between;padding-left:4px;font-size:16px;font-weight:600}
+.qe-h button{height:44px;margin:0;padding:0 4px 0 14px;border:0;background:none;color:#8F6AA3;font-size:15px;font-weight:600}
+.qe-l{max-height:318px;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qe-l::-webkit-scrollbar{display:none}
+.qe-r{display:flex;align-items:center;height:46px;margin-bottom:7px;border-radius:15px;background:#fff;box-shadow:inset 0 0 0 1px rgba(90,74,104,.09)}
+.qe-r:focus-within,.qe-l:not(:focus-within) .qe-r.at{box-shadow:inset 0 0 0 1.5px #B79AC6}
+.qe-r input{flex:1;min-width:0;height:46px;margin:0;padding:0 0 0 14px;border:0;outline:0;background:none;color:#332D3A;font:400 16px/22px 'PingFang SC',sans-serif;-webkit-user-select:text;user-select:text}
+.qe-r input::placeholder{color:#ADA5B3}
+.qe-r button{flex:none;width:44px;height:46px;margin:0;padding:0;border:0;background:none;color:#A39BA9;display:flex;align-items:center;justify-content:center}
+.qe-a{width:100%;height:46px;margin:0;border:1.5px dashed rgba(143,106,163,.4);border-radius:15px;background:none;color:#8F6AA3;font-size:15px;font-weight:500}
+.h2-q.add{width:34px;padding:0;justify-content:center}
+.h2-q{-webkit-touch-callout:none}
+@media (prefers-reduced-motion:reduce){.sp,.qe{transition:opacity .2s ease;transform:none}}
 .wh{position:absolute;left:40px;top:40px;width:0;height:0;pointer-events:none;z-index:3}
 .wh svg{position:absolute;left:-180px;top:-180px;width:360px;height:360px;overflow:visible;opacity:0;transform:scale(.62) rotate(-20deg);transform-origin:180px 180px;transition:opacity 200ms ease,transform 320ms cubic-bezier(.3,1.25,.4,1)}
 .wh.on svg{opacity:1;transform:none}
@@ -543,16 +576,10 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 <div class="h2-dusk-b"></div>
 <div class="h2-glow"></div>
 
-<div class="h2-rem" aria-label="接下来的安排">
-<span class="h2-live"><i></i>接下来</span>
-<sc-if value="{{hasFresh}}" hint-placeholder-val="{{ false }}"><div class="h2-say h2-fresh"><div class="h2-say-t">刚记下</div><div class="h2-say-x">{{freshTxt}}</div></div></sc-if>
-<sc-for list="{{later}}" as="it" hint-placeholder-count="3"><div class="h2-say"><div class="h2-say-t">{{it.t}}</div><div class="h2-say-x">{{it.n}}</div></div></sc-for>
-</div>
 <button type="button" class="h2-vol" onClick="{{toggleLoud}}" aria-label="{{volLabel}}">
 <svg class="voff" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"></path><path d="M14.5 8.8l4 4.4M18.5 8.8l-4 4.4"></path></svg>
 <svg class="von" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L11 5v12l-4.4-3.5H4z"></path><path d="M14.2 8.4a3.6 3.6 0 0 1 0 5.2M16.6 6a7 7 0 0 1 0 10"></path></svg>
 </button>
-<button type="button" class="h2-vol h2-desk" onClick="{{swapDesk}}" aria-label="换一张桌子"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h15M5.500 8v9M16.500 8v9M5.500 12.500h11"></path><path d="M14.500 4.500h3.500l-1.300 1.500M7.500 4.500h-3.500l1.300 -1.500" stroke-width="1.300"></path></svg></button>
 
 
 <div class="h2-cmp">
@@ -564,12 +591,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 <div class="h2-bubs {{bubsCls}}" aria-live="polite"><sc-for list="{{bubs}}" as="b" hint-placeholder-count="1"><div class="{{b.cls}}"><div class="h2-bub">{{b.x}}</div></div></sc-for></div>
 <div class="h2-fly">{{sent}}</div>
 
-<div class="h2-qk" aria-label="快捷指令">
-<button type="button" class="h2-q" onClick="{{q0}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.2h12a6 6 0 0 1-12 0z"></path><path d="M7 6.4c0-1.1.9-1.1.9-2.2M10.6 6.4c0-1.1.9-1.1.9-2.2"></path></svg>中午12点提醒我吃饭</button>
-<button type="button" class="h2-q" onClick="{{q1}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4.5h8M6.8 9h8M6.8 13.5h8"></path><path d="M3.2 4.5h.1M3.2 9h.1M3.2 13.5h.1"></path></svg>我瘫着不想动，该去吃饭了</button>
-<button type="button" class="h2-q" onClick="{{q2}}"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.6c2.6 3.1 4.3 5.3 4.3 7.6a4.3 4.3 0 0 1-8.6 0c0-2.3 1.7-4.5 4.3-7.6z"></path></svg>小咪我喝水了</button>
-<span class="h2-q-end" aria-hidden="true"></span>
-</div>
+<div class="h2-qk" aria-label="快捷指令" ref="{{refQk}}"></div>
 </div>
 
 <div class="{{pgBook}}">
@@ -602,13 +624,13 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 
 <div class="pg-nb" aria-hidden="true"><iframe title="笔记本"></iframe></div>
 <div class="h2-nav" ref="{{refNav}}">
-<button type="button" class="h2-ni {{homeCls}}" onClick="{{tabHome}}" aria-label="猫猫小屋"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb0" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#F5F2F4"></stop><stop offset="1" stop-color="#B0AAB2"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".7"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".7"></ellipse></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb1" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".95"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".95"></ellipse></g></g></svg></button>
+<button type="button" class="h2-ni {{homeCls}}" onClick="{{tabHome}}" aria-label="猫猫小屋，长按换场景"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb0" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#F5F2F4"></stop><stop offset="1" stop-color="#B0AAB2"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".7"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb0)" stroke="#A6A0A8" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".7"></ellipse></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2gb1" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-b"><g class="lp-b1"><circle cx="15.5" cy="22.5" r="10.5" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".9"></circle><ellipse cx="11.7" cy="18" rx="3.3" ry="2.1" transform="rotate(-35 11.7 18)" fill="#fff" opacity=".95"></ellipse></g><g class="lp-b2"><circle cx="29.5" cy="11" r="5.6" fill="url(#h2gb1)" stroke="#BFD3DA" stroke-width=".85"></circle><ellipse cx="27.6" cy="8.8" rx="1.7" ry="1.1" transform="rotate(-35 27.6 8.8)" fill="#fff" opacity=".95"></ellipse></g></g></svg></button>
 <button type="button" class="h2-ni {{bookCls}}" onClick="{{tabBook}}" aria-label="{{bookAria}}"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="pk"><g class="pg-b"><g class="lp-pb"><rect x="6.5" y="8" width="17" height="22" rx="3.5" fill="#B0A9AF" stroke="#A6A0A8" stroke-width=".7"></rect></g></g><g class="pg-m"><g class="lp-pm"><rect x="15.5" y="6.5" width="17" height="22" rx="3.5" fill="#C6C0C6" stroke="#A6A0A8" stroke-width=".7"></rect></g></g><g class="lp-pf"><rect x="11.5" y="10" width="17" height="22" rx="3.5" fill="url(#h2g0)" stroke="#A6A0A8" stroke-width=".9"></rect><path d="M15.5 17h9M15.5 21.5h9M15.5 26h5" stroke="#9B959E" stroke-width="1.7" stroke-linecap="round" fill="none"></path></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1p" cx=".36" cy=".3" r=".95"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="pk"><g class="pg-b"><g class="lp-pb"><rect x="6.5" y="8" width="17" height="22" rx="3.5" fill="#CFE0E4" stroke="#BFD3DA" stroke-width=".7"></rect></g></g><g class="pg-m"><g class="lp-pm"><rect x="15.5" y="6.5" width="17" height="22" rx="3.5" fill="#EBDCE3" stroke="#BFD3DA" stroke-width=".7"></rect></g></g><g class="lp-pf"><rect x="11.5" y="10" width="17" height="22" rx="3.5" fill="url(#h2g1p)" stroke="#BFD3DA" stroke-width=".9"></rect><path d="M15.5 17h9M15.5 21.5h9M15.5 26h5" stroke="#A9C2CB" stroke-width="1.7" stroke-linecap="round" fill="none"></path></g></g></svg><sc-if value="{{hasBadge}}" hint-placeholder-val="{{ false }}"><b class="{{bdgCls}}">{{badge}}</b></sc-if></button>
 <button type="button" class="h2-ni nb-ni" aria-label="笔记本"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2gnb0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="nb-g"><rect x="10" y="7" width="21" height="26.5" rx="4.2" fill="url(#h2gnb0)" stroke="#A6A0A8" stroke-width=".9"></rect><path d="M15 7.5v25.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"></path><path d="M18.5 14h8M18.5 18.5h6" stroke="#fff" stroke-opacity=".85" stroke-width="1.7" stroke-linecap="round"></path></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2gnb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".6" stop-color="#F6F1F3"></stop><stop offset="1" stop-color="#EBC9D6"></stop></linearGradient></defs><g class="nb-g"><rect x="10" y="7" width="21" height="26.5" rx="4.2" fill="url(#h2gnb1)" stroke="#D9AFC0" stroke-width=".9"></rect><path d="M15 7.5v25.5" stroke="#D9819F" stroke-opacity=".55" stroke-width="1.3"></path><path d="M18.5 14h8M18.5 18.5h6" stroke="#D9819F" stroke-opacity=".7" stroke-width="1.7" stroke-linecap="round"></path><path d="M25.5 7v8.5l2.2-1.6 2.2 1.6V7" fill="#D9819F" opacity=".85"></path></g></svg></button>
 <button type="button" class="h2-ni {{focusCls}}" onClick="{{tabFocus}}" aria-label="小咪专注"><svg class="i0" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="h2g0c" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="34"><stop offset="0" stop-color="#F1EEF0"></stop><stop offset="1" stop-color="#B2ACB3"></stop></linearGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g0c)" stroke="#A6A0A8" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".55"></ellipse></g></g></g></svg><svg class="i1" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="h2g1c" cx=".36" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"></stop><stop offset=".5" stop-color="#F6F8F8"></stop><stop offset=".82" stop-color="#D6E9EA"></stop><stop offset="1" stop-color="#E9CBD6"></stop></radialGradient></defs><g class="kk-c"><g class="lp-cl"><g transform="translate(1.2 1.6) scale(.92)"><path d="M11.5 29.5A6.5 6.5 0 0 1 9.8 16.7A8.62 8.62 0 0 1 27 15.6A7 7 0 0 1 28 29.5Z" fill="url(#h2g1c)" stroke="#BFD3DA" stroke-width=".98" stroke-linejoin="round"></path><ellipse cx="15.6" cy="12.6" rx="3.6" ry="2.1" transform="rotate(-25 15.6 12.6)" fill="#fff" opacity=".95"></ellipse></g></g></g></svg></button>
 </div>
 
-<button type="button" class="h2-send" ref="{{refSend}}" onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{leave}}" onPointerCancel="{{leave}}" onContextMenu="{{noMenu}}" onClick="{{keyTap}}" aria-label="跟咪说话：点一下打开对话，按住不放直接说">
+<button type="button" class="h2-send" ref="{{refSend}}" onPointerDown="{{down}}" onPointerUp="{{up}}" onPointerLeave="{{leave}}" onPointerCancel="{{leave}}" onContextMenu="{{noMenu}}" onClick="{{keyTap}}" aria-label="按住不放，跟咪说话">
 <span class="h2-rip"></span>
 <span class="h2-rip r2"></span>
 <span class="h2-core">
@@ -618,6 +640,7 @@ html.dk-white .h2-glow{position:absolute;top:0;height:100%;width:auto;aspect-rat
 </button>
 
 <div class="{{gdCls}}" ref="{{refGd}}"></div>
+<div class="h2-ov" ref="{{refOv}}"></div>
 
 <div class="h2-toast" aria-live="polite"><b>{{toast}}</b></div>
 </div>
@@ -1308,7 +1331,152 @@ class Component extends DCLogic {
   //   任何两段之间：下一段提前 0.15 秒开始放，两段叠着淡入淡出 0.15 秒（网址后面加 ?fade=0.3 可换）。
   // 打开页面先把几段视频整段下载进手机内存（中间有进度），下完才开始放，之后切换、循环都不再等网络。
   xf() { const v = parseFloat(this.query('fade')); return isFinite(v) && v >= 0 && v <= 3 ? v : 0.15 }
-  clipSrc() { return window.__desk === 'white' ? { write: './assets/house2-write-hq.mp4', daze: './assets/house2-daze-al.mp4', type: './assets/house2-type2-al.mp4', back: '' } : { write: './assets/house10.mp4', daze: './assets/house10.mp4', type: '', back: '' } }
+  // V30 场景：n 名字，p 整张画面，s 小图，v 几段视频（没有视频的就放静态图）。以后加场景只在这里加一行，再补一条 html.dk-xxx 的底图样式
+  scenes() {
+    return {
+      wood: { n: '木桌', p: './assets/house10-poster.jpg', s: './assets/home/wood-s.jpg', v: { write: './assets/house10.mp4', daze: './assets/house10.mp4', type: '', back: '' } },
+      white: { n: '白桌', p: './assets/house2-poster.jpg', s: './assets/home/white-s.jpg', v: { write: './assets/house2-write-hq.mp4', daze: './assets/house2-daze-al.mp4', type: './assets/house2-type2-al.mp4', back: '' } },
+      night: { n: '夜里', p: './assets/home/night.jpg', s: './assets/home/night-s.jpg', v: { write: '', daze: '', type: '', back: '' } },
+    }
+  }
+  clipSrc() { return (this.scenes()[window.__desk] || this.scenes().wood).v }
+  // 换场景：不刷新页面。新画面淡入盖住 → 底下把视频换掉 → 新视频动起来以后撤掉盖着的画面
+  setScene(k) {
+    const S = this.scenes()[k]
+    this.ovClose()
+    if (!S || k === window.__desk) return
+    try { localStorage.setItem('h2desk', k) } catch (e) {}
+    const n = this._sw = (this._sw || 0) + 1
+    const box = document.querySelector('.h2-vids')
+    if (!box) return
+    const c = document.createElement('div')
+    c.className = 'h2-poster xs'
+    c.style.setProperty('--ps', "url('" + new URL(S.p, location.href).href + "')")
+    box.appendChild(c)
+    void c.offsetWidth
+    c.classList.add('on')
+    setTimeout(() => {
+      if (n !== this._sw) return
+      window.__desk = k
+      Object.keys(this.scenes()).forEach((x) => document.documentElement.classList.toggle('dk-' + x, x === k && x !== 'wood'))
+      this.stop('xf')
+      const old = this._urls || {}
+      this.clipAll().forEach((v) => { try { v.pause() } catch (e) {} v._src = ''; v.removeAttribute('src'); try { v.load() } catch (e) {} v.style.transitionDuration = '0s'; v.style.opacity = '0' })
+      Object.keys(old).forEach((x) => { if (/^blob:/.test(old[x])) URL.revokeObjectURL(old[x]) })
+      const w = this.clipEl('write')
+      this._z = (this._z || 1) + 1
+      if (w) { w.poster = S.p; w.style.opacity = '1'; w.style.zIndex = String(this._z) }
+      this._cur = 'write'; this._want = false; this._vready = false; this._unl = false; this._loading = false; this._lp = 0
+      ;(this._postReady = this._postReady || []).push(() => {
+        if (n !== this._sw) return
+        let gone = false
+        const off = () => { if (gone) return; gone = true; document.querySelectorAll('.h2-poster.xs').forEach((x) => { x.classList.remove('on'); setTimeout(() => x.remove(), 650) }) }
+        if (!S.v.write || !w) { off(); return }
+        w.muted = !this.st().loud
+        w.addEventListener('timeupdate', off, { once: true })
+        setTimeout(off, 2500)
+        try { const r = w.play(); if (r && r.catch) r.catch(() => { w.muted = true; const q = w.play(); if (q && q.catch) q.catch(() => {}) }) } catch (e) {}
+      })
+      this.setState({ fit: '' })
+      this.loadClips()
+    }, 640)
+  }
+  // ---------- V30：盖在小屋上的两个小面板（换场景、改快捷指令） ----------
+  ovOpen(html) {
+    const o = this._ov
+    if (!o) return null
+    clearTimeout(this._ovT)
+    o.innerHTML = '<div class="ov-bg"></div>' + html
+    void o.offsetWidth
+    o.classList.add('on')
+    // 长按松手的那一下会落在蒙层上：要在蒙层上重新按下过，才算点它
+    const bg = o.querySelector('.ov-bg')
+    let armed = false
+    bg.addEventListener('pointerdown', () => { armed = true })
+    bg.addEventListener('click', () => { if (!armed) return; if (this._qe) this.quickSave(); else this.ovClose() })
+    return o
+  }
+  ovClose() {
+    const o = this._ov
+    this._qe = false
+    if (!o) return
+    o.classList.remove('on')
+    clearTimeout(this._ovT)
+    this._ovT = setTimeout(() => { o.innerHTML = '' }, 300)
+  }
+  sceneOpen() {
+    const S = this.scenes()
+    const o = this.ovOpen('<div class="sp" role="dialog" aria-label="换场景">' + Object.keys(S).map((k) => '<button type="button" data-k="' + k + '"' + (k === window.__desk ? ' class="cur" aria-current="true"' : '') + '><i style="background-image:url(' + S[k].s + ')"></i><b>' + S[k].n + '</b></button>').join('') + '</div>')
+    if (o) o.querySelectorAll('.sp button').forEach((b) => b.addEventListener('click', () => this.setScene(b.dataset.k)))
+  }
+  // 快捷指令：存在这台手机上；点一下 = 给咪发这句话，长按一条或点最右边的加号 = 改
+  quickList() {
+    if (this._ql) return this._ql
+    let L = null
+    try { L = JSON.parse(localStorage.getItem('h2quick') || 'null') } catch (e) {}
+    this._ql = Array.isArray(L) ? L.map((x) => String(x)).filter(Boolean) : ['中午12点提醒我吃饭', '我瘫着不想动，该去吃饭了', '小咪我喝水了']
+    return this._ql
+  }
+  quickIcon(t) {
+    const p = /瘫|拆|不想动|拖着|懒得/.test(t) ? '<path d="M6.8 4.5h8M6.8 9h8M6.8 13.5h8"></path><path d="M3.2 4.5h.1M3.2 9h.1M3.2 13.5h.1"></path>'
+      : /水/.test(t) ? '<path d="M9 2.6c2.6 3.1 4.3 5.3 4.3 7.6a4.3 4.3 0 0 1-8.6 0c0-2.3 1.7-4.5 4.3-7.6z"></path>'
+        : /吃|饭/.test(t) ? '<path d="M3 9.2h12a6 6 0 0 1-12 0z"></path><path d="M7 6.4c0-1.1.9-1.1.9-2.2M10.6 6.4c0-1.1.9-1.1.9-2.2"></path>'
+          : '<path d="M4.600 3.800h8.800a1.800 1.800 0 0 1 1.800 1.800v5.200a1.800 1.800 0 0 1-1.800 1.800H8.800L5.600 15v-2.400h-1a1.800 1.800 0 0 1-1.800-1.800V5.600a1.800 1.800 0 0 1 1.800-1.800z"></path>'
+    return '<svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'
+  }
+  esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
+  quickDraw() {
+    const el = this._qk
+    if (!el) return
+    el.innerHTML = this.quickList().map((t, i) => '<button type="button" class="h2-q" data-i="' + i + '">' + this.quickIcon(t) + this.esc(t) + '</button>').join('')
+      + '<button type="button" class="h2-q add" aria-label="改快捷指令、新建一条"><svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 3.500v11M3.500 9h11"></path></svg></button><span class="h2-q-end" aria-hidden="true"></span>'
+  }
+  setQk(el) {
+    this._qk = el
+    if (!el || el._ready) return
+    el._ready = true
+    this.quickDraw()
+    if (this.isStill()) return
+    let t = 0, held = false, x0 = 0
+    const off = () => clearTimeout(t)
+    el.addEventListener('pointerdown', (e) => {
+      off(); held = false; x0 = e.clientX
+      const b = e.target.closest('.h2-q')
+      if (b && b.dataset.i) t = setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(12) } catch (er) {} this.quickEdit(Number(b.dataset.i)) }, 480)
+    })
+    el.addEventListener('pointermove', (e) => { if (Math.abs(e.clientX - x0) > 8) off() })
+    ;['pointerup', 'pointerleave', 'pointercancel', 'scroll'].forEach((k) => el.addEventListener(k, off))
+    el.addEventListener('contextmenu', (e) => e.preventDefault())
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('.h2-q')
+      if (!b || held) { held = false; return }
+      if (b.classList.contains('add')) { this.quickEdit(-1); return }
+      if (this.st().mode === 'home') this.send(this.quickList()[Number(b.dataset.i)])
+    })
+  }
+  quickRow(t) {
+    return '<div class="qe-r"><input type="text" maxlength="24" enterkeyhint="done" placeholder="想对咪说的一句话" aria-label="快捷指令" value="' + this.esc(t) + '"><button type="button" aria-label="删掉这条"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4.500 4.500l7 7M11.500 4.500l-7 7"></path></svg></button></div>'
+  }
+  quickEdit(i) {
+    const o = this.ovOpen('<div class="qe" role="dialog" aria-label="快捷指令"><div class="qe-h"><span>快捷指令</span><button type="button">完成</button></div><div class="qe-l">' + this.quickList().map((t) => this.quickRow(t)).join('') + '</div><button type="button" class="qe-a">新建一条</button></div>')
+    if (!o) return
+    this._qe = true
+    const L = o.querySelector('.qe-l')
+    const add = () => { L.insertAdjacentHTML('beforeend', this.quickRow('')); L.scrollTop = L.scrollHeight; L.lastElementChild.querySelector('input').focus() }
+    o.querySelector('.qe-h button').addEventListener('click', () => this.quickSave())
+    o.querySelector('.qe-a').addEventListener('click', add)
+    L.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.parentNode.remove() })
+    L.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) this.quickSave() })
+    if (i >= 0) { const r = L.children[i]; if (r) { r.classList.add('at'); r.scrollIntoView({ block: 'nearest' }); r.querySelector('input').focus() } }
+  }
+  quickSave() {
+    const L = Array.from(this._ov.querySelectorAll('.qe-r input')).map((x) => x.value.trim()).filter(Boolean)
+    this._ql = L
+    try { localStorage.setItem('h2quick', JSON.stringify(L)) } catch (e) {}
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur()
+    this.quickDraw()
+    this.ovClose()
+  }
   clips() { if (!this._cl) this._cl = {}; return this._cl }
   clipEl(k) { return this.clips()[k] || null }
   clipAll() { const c = this.clips(); return Object.keys(c).map((k) => c[k]).filter(Boolean) }
@@ -1322,7 +1490,7 @@ class Component extends DCLogic {
     el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
     el.preload = 'auto'
     el.style.transitionDuration = this.xf() + 's'
-    if (k === 'write') { el.poster = window.__desk === 'white' ? './assets/house2-poster.jpg' : './assets/house10-poster.jpg'; el.style.opacity = '1'; el.style.zIndex = '1' }
+    if (k === 'write') { el.poster = (this.scenes()[window.__desk] || this.scenes().wood).p; el.style.opacity = '1'; el.style.zIndex = '1' }
     el.addEventListener('ended', () => this.clipEnd(k))
     el.addEventListener('playing', () => this.watchEnd(el, k))
     this.attachClip(k)
@@ -1359,7 +1527,7 @@ class Component extends DCLogic {
   loadClips() {
     if (this._loading || this.isStill()) return
     this._loading = true
-    this._urls = {}
+    const U = this._urls = {}
     const src = this.clipSrc()
     const keys = Object.keys(src).filter((k) => src[k])
     const got = {}, tot = {}
@@ -1374,10 +1542,10 @@ class Component extends DCLogic {
         parts.push(x.value); got[k] = (got[k] || 0) + x.value.length; tick(); return pump()
       })
       return pump()
-    }).then((bl) => { this._urls[k] = URL.createObjectURL(bl) }).catch(() => { this._urls[k] = src[k] })
-      .then(() => this.attachClip(k))
-    const ex = ['./assets/133eb04268f4d12a3a0cd9e8227b2187.webp', './assets/1d033f4db9fdf51e53879a8af3be8906.webp', './assets/2a0df10fae188806b577d42a4ede9e8f.webp', './assets/60e9538778b16a3172a81a13eade8265.webp', './assets/83d76ee5716f0bb723913c0928ea304f.webp', './assets/85b014902ea5aa460655538844b087be.webp', './assets/87a3d420ea8b5ffc507e5b75639f3b04.webp', './assets/95f19981923d73235b2a2b06155f99ed.webp', './assets/b63894afb56911d24e67b932411e225b.webp', './assets/c6611994fe815a6a3d60a70aea2d289c.webp', './assets/f7352b9bd95324c9773d7a578e733e5c.webp', './assets/focus-poster.jpg', './assets/house10-poster.jpg', './assets/house2-poster.jpg', 'CabCraft.dc.html', 'CabMe.dc.html'].map((u) => fetch(u).then((r) => r.blob()).catch(() => 0))
-    Promise.all(keys.map(one).concat(ex)).then(() => this.clipsReady())
+    }).then((bl) => { U[k] = URL.createObjectURL(bl) }).catch(() => { U[k] = src[k] })
+      .then(() => { if (U === this._urls) this.attachClip(k) })
+    const ex = ['./assets/home/night.jpg', './assets/home/night-s.jpg', './assets/home/wood-s.jpg', './assets/home/white-s.jpg', './assets/133eb04268f4d12a3a0cd9e8227b2187.webp', './assets/1d033f4db9fdf51e53879a8af3be8906.webp', './assets/2a0df10fae188806b577d42a4ede9e8f.webp', './assets/60e9538778b16a3172a81a13eade8265.webp', './assets/83d76ee5716f0bb723913c0928ea304f.webp', './assets/85b014902ea5aa460655538844b087be.webp', './assets/87a3d420ea8b5ffc507e5b75639f3b04.webp', './assets/95f19981923d73235b2a2b06155f99ed.webp', './assets/b63894afb56911d24e67b932411e225b.webp', './assets/c6611994fe815a6a3d60a70aea2d289c.webp', './assets/f7352b9bd95324c9773d7a578e733e5c.webp', './assets/focus-poster.jpg', './assets/house10-poster.jpg', './assets/house2-poster.jpg', 'CabCraft.dc.html', 'CabMe.dc.html'].map((u) => fetch(u).then((r) => r.blob()).catch(() => 0))
+    Promise.all(keys.map(one).concat(ex)).then(() => { if (U === this._urls) this.clipsReady() })
   }
   attachClip(k) {
     const el = this.clipEl(k), u = this._urls && this._urls[k]
@@ -1390,7 +1558,7 @@ class Component extends DCLogic {
     const w = this.clipEl('write')
     if (!w) { this.stop('cr'); this.timers().cr = setTimeout(() => this.clipsReady(), 200); return }
     const go = () => { if (this._vready) return; this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.after(); (this._postReady || []).splice(0).forEach((f) => f()) }
-    if (w.readyState >= 3) go()
+    if (!this.clipSrc().write || w.readyState >= 3) go()
     else { w.addEventListener('canplaythrough', go, { once: true }); w.addEventListener('loadeddata', () => setTimeout(go, 300), { once: true }); setTimeout(go, 4000) }
   }
   // 手指点下去的那一下，把后面要放的视频都“点一下播放再停住”：iPhone 只让手指点过的视频之后自己带声音播
@@ -1519,6 +1687,24 @@ class Component extends DCLogic {
   setNav(el) {
     if (!el || el._lp) return
     el._lp = true
+    const h = el.querySelectorAll('.h2-ni')[0]
+    if (h) {
+      let ht = 0
+      const hc = () => clearTimeout(ht)
+      h.addEventListener('pointerdown', () => {
+        this._lpHome = false
+        hc()
+        ht = setTimeout(() => {
+          this._lpHome = true
+          try { navigator.vibrate && navigator.vibrate(12) } catch (e) {}
+          if (window.__nb) window.__nb(false)
+          if (this.st().tab !== 'home') this.goTab('home')
+          this.sceneOpen()
+        }, 450)
+      })
+      ;['pointerup', 'pointerleave', 'pointercancel'].forEach((k) => h.addEventListener(k, hc))
+      h.addEventListener('contextmenu', (e) => e.preventDefault())
+    }
     const b = el.querySelectorAll('.h2-ni')[1]
     if (!b) return
     let t = 0
@@ -2024,7 +2210,6 @@ class Component extends DCLogic {
   H() {
     if (this._H) return this._H
     const live = (fn) => (e) => { if (!this.isStill()) fn(e) }
-    const quick = (line) => live(() => { if (this.st().mode === 'home') this.send(line) })
     this._H = {
       refFold: (el) => this.setFold(el),
       refBook: (el) => this.setBook(el),
@@ -2036,7 +2221,8 @@ class Component extends DCLogic {
       refFVid: (el) => this.setFVid(el),
       refMsgs: (el) => { this._msgs = el },
       refTl: (el) => { this._tl = el },
-      swapDesk: () => { try { localStorage.setItem('h2desk', window.__desk === 'white' ? 'wood' : 'white') } catch (e) {} document.documentElement.style.transition = 'opacity .35s ease'; document.documentElement.style.opacity = '0'; setTimeout(() => location.reload(), 380) },
+      refQk: (el) => this.setQk(el),
+      refOv: (el) => { this._ov = el },
       toggleLoud: live(() => {
         const loud = !this.st().loud
         this.clipAll().forEach((v) => { v.muted = !loud })
@@ -2047,29 +2233,28 @@ class Component extends DCLogic {
         this._ambGo = true
         this.amb(loud)
       }),
-      q0: quick('中午12点提醒我吃饭'), q1: quick('我瘫着不想动，该去吃饭了'), q2: quick('小咪我喝水了'),
       tabBook: live(() => { if (this._lpBook) { this._lpBook = false; return } this.goTab('book') }),
       refNav: (el) => this.setNav(el),
-      tabHome: live(() => this.goTab('home')),
+      tabHome: live(() => { if (this._lpHome) { this._lpHome = false; return } this.goTab('home') }),
       tabFocus: live(() => this.goTab('focus')),
       refSend: (el) => { this.setWheel(el); this.ambArm() },
       noMenu: (e) => e.preventDefault(),
       refGd: (el) => { this._gd = el },
-      // 右下的圆钮：点一下，对话页从底下升上来；按住不放是说话
+      // 右下的圆钮：只有按住说话；点一下提示「按住不放」。对话页这一版没有入口（代码留着）
       down: live(() => {
         const m = this.st().mode
-        if (m === 'home') this.timers().hold = setTimeout(() => { if (this.st().tab === 'home') this.startVoice() }, 350)
+        if (m === 'home') this.timers().hold = setTimeout(() => { if (this.st().tab !== 'home') this.goTab('home'); this.startVoice() }, 350)
       }),
       up: live(() => {
         const m = this.st().mode
-        if (this.timers().hold) { this.stop('hold'); if (m === 'home') this.openChat(); return }
+        if (this.timers().hold) { this.stop('hold'); if (m === 'home') this.toast('按住不放，跟咪说话'); return }
         if (m === 'voice') this.endVoice()
       }),
       leave: live(() => {
         if (this.timers().hold) { this.stop('hold'); return }
         if (this.st().mode === 'voice') this.endVoice()
       }),
-      keyTap: live((e) => { if (e.detail === 0 && this.st().mode === 'home') this.openChat() }),
+      keyTap: live((e) => { if (e.detail === 0 && this.st().mode === 'home') this.toast('按住不放，跟咪说话') }),
       // 对话：往下拖收起来（手指用触摸事件，鼠标用指针事件）
       refChat: (el) => { this._chat = el },
       refCin: (el) => { this._cin = el },
@@ -2275,6 +2460,7 @@ html.nb-on .h2-ni:not(.nb-ni){opacity:.7}
     if(on){var f=p.querySelector('iframe');if(!f.getAttribute('src'))f.setAttribute('src','CabNotes3.dc.html');H.classList.remove('nv-off')}
     H.classList.toggle('nb-on',on);b.classList.toggle('on',on);p.setAttribute('aria-hidden',on?'false':'true')
   }
+  window.__nb=nb
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.h2-ni');if(!b)return
     if(b.classList.contains('nb-ni')){e.stopPropagation();e.preventDefault();nb(true);return}
