@@ -37,7 +37,7 @@
  },
  {
   "id": "R38",
-  "note": "12-14 · 木桌 A–D=在 B 上改椅子和桌子透视、本子挪远、咪大小不变；上班 A/B=蓝调傍晚、C/D=深夜一盏灯（本地提亮）；读书 A/B=书桌、C/D=图书馆、E/F=窗边；洗澡=R37 定稿",
+  "note": "12-14 · 木桌 A–D=在 B 上改椅子和桌子透视、本子挪远；E/F=B 换奶油矮柜+蘑菇灯，G/H=B 换木书架+百褶灯；上班 A/B=蓝调傍晚、C/D=深夜一盏灯（本地提亮）；读书 A/B=书桌、C/D=图书馆、E/F=窗边；洗澡=R37 定稿",
   "items": [
    {
     "name": "家·木桌 A",
@@ -57,6 +57,26 @@
    {
     "name": "家·木桌 D",
     "src": "assets/rounds/R38/c_wood_D.jpg",
+    "pick": false
+   },
+   {
+    "name": "家·木桌 E",
+    "src": "assets/rounds/R38/c_wood_E.jpg",
+    "pick": false
+   },
+   {
+    "name": "家·木桌 F",
+    "src": "assets/rounds/R38/c_wood_F.jpg",
+    "pick": false
+   },
+   {
+    "name": "家·木桌 G",
+    "src": "assets/rounds/R38/c_wood_G.jpg",
+    "pick": false
+   },
+   {
+    "name": "家·木桌 H",
+    "src": "assets/rounds/R38/c_wood_H.jpg",
     "pick": false
    },
    {
