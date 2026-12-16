@@ -11,8 +11,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang
 .wrap{max-width:1280px;margin:0 auto;padding:0 16px}
 header{padding:28px 0 6px}
 h1{font-size:23px;line-height:1.35;font-weight:600}
-.lead{color:var(--mute);max-width:78ch;margin-top:8px;font-size:14px}
-.lead a{color:var(--lamp)}
+.lead{color:var(--mute);max-width:80ch;margin-top:8px;font-size:14px}
+.lead a,.lead b{color:var(--lamp)}
+.lead b{font-weight:600}
 section{margin-top:30px}
 h2{font-size:18px;font-weight:600}
 h2 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
@@ -24,15 +25,16 @@ figure{background:var(--panel);border:1px solid var(--line);border-radius:10px;o
 figure.orig{border-style:dashed;opacity:.85}
 figure.keep{border-color:var(--lamp)}
 figure img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;cursor:zoom-in;background:#000}
-figcaption{padding:7px 9px 9px;font-size:12.5px;line-height:1.5}
-figcaption b{display:block;font-size:13.5px;font-weight:600}
+figcaption{padding:7px 9px 9px;font-size:12.5px;line-height:1.5;display:flex;flex-direction:column;gap:2px;flex:1}
+figcaption b{font-size:13.5px;font-weight:600}
 figcaption span{color:var(--mute)}
+figcaption a{margin-top:auto;padding-top:4px;color:var(--lamp);font-size:12.5px;text-decoration:none}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;user-select:none;-webkit-user-select:none}
 #lb.on{display:flex}
-#lb img{max-width:96vw;max-height:83vh;object-fit:contain;-webkit-touch-callout:none}
+#lb img{max-width:96vw;max-height:82vh;object-fit:contain;-webkit-touch-callout:none}
 #bar{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0 8px}
-#bar button{background:#2c2836;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer}
-#bar button.hold{border-color:var(--lamp);color:var(--lamp)}
+#bar button,#bar a{background:#2c2836;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+#bar .hold{border-color:var(--lamp);color:var(--lamp)}
 #cap{color:var(--mute);font-size:13px;min-width:8em;text-align:center}
 </style>
 </head>
@@ -40,50 +42,52 @@ figcaption span{color:var(--mute)}
 <div class="wrap">
 <header>
 <h1>八个场景 · 按你 12-14 的意见改完的这一轮</h1>
-<p class="lead">每一行最左边虚线框是「原来那张」，右边是新出的，都是 2K（木桌按你说的 1K）。木桌这一行是在 B 上直接改的第三版。点开大图后<b>按住「按住看原图」</b>可以切回原来那张对比。想看放进小屋界面里的效果：<a href="CabScene.html?r=R38">换场景试看 → R38</a>。</p>
+<p class="lead">每一行最左边虚线框是「原来那张」，右边是新出的。页面上显示的是压缩过的预览图，<b>点每张下面的「原图」</b>（或大图里的「打开原图」）会在新页面打开生成出来的原始文件（2K 为 1152×2048，木桌为 1K），电脑上右键另存、手机上长按就能保存。点开大图后按住「按住看原图」可以切回原来那张对比。放进小屋界面里看：<a href="CabScene.html?r=R38">换场景试看 → R38</a>。</p>
 </header>
 <div id="list"></div>
 </div>
-<div id="lb"><img id="im" alt=""><div id="bar"><button id="prev">‹ 上一张</button><span id="cap"></span><button id="next">下一张 ›</button><button id="hold" class="hold">按住看原图</button><button id="close">关闭</button></div></div>
+<div id="lb"><img id="im" alt=""><div id="bar"><button id="prev">‹ 上一张</button><span id="cap"></span><button id="next">下一张 ›</button><button id="hold" class="hold">按住看原图</button><a id="full" target="_blank" rel="noopener">打开原图</a><button id="close">关闭</button></div></div>
 <script>
 const R='assets/rounds/';
+const P='https://libtv-res.liblib.art/sd-gen-save-img/genius_playground/image/2125700dcf5b4d2ea935df663943fdc3/';
+const U='https://libtv-res.liblib.art/upload-images/2125700dcf5b4d2ea935df663943fdc3/';
 const S=[
- {t:'家 · 木桌（默认皮肤）',s:'在 B 上直接改（第三版）',w:'按你 05:14 的要求：只动椅背和椅子位置，咪的大小不变（量过发条宽度，和 B 一样大、位置也一样），桌子按正确透视重画——四个角各一条腿，近大远小；本子往右挪开，和键盘之间留出半个键盘宽的空。',
-  o:['R38/k2_B.jpg','原来 · B'],
-  n:[['R38/c_wood_A.jpg','A','两根椅背立柱都看得到'],['R38/c_wood_B.jpg','B','两根立柱都看得到'],['R38/c_wood_C.jpg','C',''],['R38/c_wood_D.jpg','D','']]},
+ {t:'家 · 木桌（默认皮肤）',s:'在 B 上直接改（第三版）',w:'只动椅背和椅子位置，咪的大小不变（量过发条宽度，和 B 一样大、位置也一样），桌子按正确透视重画——四个角各一条腿，近大远小；本子往右挪开，和键盘之间留出半个键盘宽的空。木桌是 1K。',
+  o:['R38/k2_B.jpg','原来 · B',P+'1083982426_e025c41af1544d1ebd4dccb820926aff.png'],
+  n:[['R38/c_wood_A.jpg','A','两根椅背立柱都看得到',P+'1084474624_f5ea3fdd4e0c4950af6b512dbd5253e3.png'],['R38/c_wood_B.jpg','B','两根立柱都看得到',P+'1084474624_cdcf32976b4340b8bd94e27e513a4d78.png'],['R38/c_wood_C.jpg','C','',P+'1084474624_1a934134adcb4016a6b98f105fbdd62f.png'],['R38/c_wood_D.jpg','D','',P+'1084474624_f9af420205e84d1c9093856ecbfbe8b6.png']]},
  {t:'睡觉咪',s:'R37 的基础上改',w:'镜头往后拉，左边前景露出阁楼楼梯顶，串灯缠在扶手上；床头灯关掉，咪那边只有天窗的月光。整体从 0.37 暗到 0.25，更沉。',
-  o:['R37/c_sleep_A.jpg','原来 · R37'],
-  n:[['R38/c_sleep_A.jpg','A',''],['R38/c_sleep_B.jpg','B','']]},
+  o:['R37/c_sleep_A.jpg','原来 · R37',P+'1078651536_3d35ba98435a46d4ab8cd573ed3cec63.png'],
+  n:[['R38/c_sleep_A.jpg','A','',P+'1083982904_3d4c5dae45b048868d4ed78349be3248.png'],['R38/c_sleep_B.jpg','B','',P+'1083982904_a2c15c63220045fd85c2772848339fb5.png']]},
  {t:'洗澡咪',s:'R37 定稿，不动',w:'你说 R37 的空间、窗户玻璃、光影和镜头都舒服，这张直接定。',
-  o:null, n:[['R37/c_bath_A.jpg','R37 定稿','']], keep:true},
- {t:'上班咪',s:'R35 镜头和物件不动，只换光',w:'你没说换成什么光，我出了两种：A/B 蓝调傍晚（窗外天刚黑、台灯亮着）；C/D 深夜只开一盏台灯（原图太暗，我在本地把亮度提到和其他场景差不多）。另外：玩偶原本的蚊香眼，模型改了两次都改不掉，先保留，要换成正常眼睛的话我手工修。',
-  o:['R35/c_work_V1.jpg','原来 · R35'],
-  n:[['R38/c_work_A.jpg','A 蓝调傍晚',''],['R38/c_work_B.jpg','B 蓝调傍晚',''],['R38/c_work_C.jpg','C 深夜一盏灯','本地提亮过'],['R38/c_work_D.jpg','D 深夜一盏灯','本地提亮过']]},
+  o:null, n:[['R37/c_bath_A.jpg','R37 定稿','',P+'1078583293_9dd5ef7fc3744b2fa6d613e81e4b5e3f.png']], keep:true},
+ {t:'上班咪',s:'R35 镜头和物件不动，只换光',w:'A/B 蓝调傍晚（窗外天刚黑、台灯亮着）；C/D 深夜只开一盏台灯（原图太暗，我在本地把亮度提到和其他场景差不多，所以 C/D 的原图是提亮后的版本）。玩偶原本的蚊香眼，模型改了两次都改不掉，先保留。',
+  o:['R35/c_work_V1.jpg','原来 · R35',U+'7cef30e0351b86e281e67be11f32357693cbb1f2.png'],
+  n:[['R38/c_work_A.jpg','A 蓝调傍晚','',P+'1084026082_5d19176ff76f4b3b89080d14b75adf54.png'],['R38/c_work_B.jpg','B 蓝调傍晚','',P+'1083984440_cba15917b21747aea3f26a7acbcaa583.png'],['R38/c_work_C.jpg','C 深夜一盏灯','本地提亮过',R+'R38/full/work_C.jpg'],['R38/c_work_D.jpg','D 深夜一盏灯','本地提亮过',R+'R38/full/work_D.jpg']]},
  {t:'厨师咪',s:'保留 R35 奶油白面包房，布局重新理',w:'中间一张操作台（面团、擀面杖、盖着格子布的面盆），咪站在后面的小板凳上揉面；右边圆烤炉，左墙一排面包。咪不再背对镜头。',
-  o:['R35/c_chef_V2.jpg','原来 · R35'],
-  n:[['R38/c_chef_A.jpg','A','眼睛看着面团'],['R38/c_chef_B.jpg','B','有点看镜头']]},
+  o:['R35/c_chef_V2.jpg','原来 · R35',U+'8a0489ef98b169174319fd015d56bcceb8eac34b.png'],
+  n:[['R38/c_chef_A.jpg','A','眼睛看着面团',P+'1084022476_29b372a15db94286a2ace6f805d90c4e.png'],['R38/c_chef_B.jpg','B','有点看镜头',P+'1084022476_3491c080e85b4dd2914590ce4fe1daaa.png']]},
  {t:'读书咪',s:'换了三个场景，都戴黑框眼镜、捧蓝色的书',w:'A/B：R33 那张书桌直接换成读书咪；C/D：街角小图书馆的长桌；E/F：家里窗边的读书角。D/E/F 是玩偶自带的「认真眉」，更严肃。',
-  o:['R33/desk_A.jpg','原来 · R33'],
-  n:[['R38/c_study_A.jpg','A 书桌',''],['R38/c_study_B.jpg','B 书桌',''],['R38/c_study_C.jpg','C 图书馆',''],['R38/c_study_D.jpg','D 图书馆','认真眉'],['R38/c_study_E.jpg','E 窗边','认真眉'],['R38/c_study_F.jpg','F 窗边','认真眉']]},
+  o:['R33/desk_A.jpg','原来 · R33',P+'1074256729_5b857567ce0e4cf4a91e4bbd623790d3.png'],
+  n:[['R38/c_study_A.jpg','A 书桌','',P+'1083984926_b8a9ae90ca0f459e99e1ac8ef483e0fe.png'],['R38/c_study_B.jpg','B 书桌','',P+'1083984926_6ba3a6d28fe7468bbc84db04085f7563.png'],['R38/c_study_C.jpg','C 图书馆','',P+'1084024268_c65940bb70b7472b89edb088c8084d43.png'],['R38/c_study_D.jpg','D 图书馆','认真眉',P+'1084024268_9e12ecd1026943cbb037e36183923de3.png'],['R38/c_study_E.jpg','E 窗边','认真眉',P+'1084024877_ab3a53f21ab84318ab2ce497281f8bed.png'],['R38/c_study_F.jpg','F 窗边','认真眉',P+'1084024877_90ebd9fc81f142d5a7783522c4f12489.png']]},
  {t:'宝宝咪',s:'父母趴在婴儿床边往下看',w:'镜头更高更近，从床栏上方往下看；右上角床栏上夹着白色 BB 机，以后的消息弹窗可以从它这里弹出来。',
-  o:['R37/c_baby_A.jpg','原来 · R37'],
-  n:[['R38/c_baby_A.jpg','A',''],['R38/c_baby_B.jpg','B','']]},
+  o:['R37/c_baby_A.jpg','原来 · R37',P+'1078669719_7feafe7cf4cf4253b928533962724745.png'],
+  n:[['R38/c_baby_A.jpg','A','',P+'1084023094_e5af0e4f036d424a820427d50f533a09.png'],['R38/c_baby_B.jpg','B','',P+'1084023094_39a1343cb6cf412b944c79b96def5a6f.png']]},
  {t:'喝水咪',s:'摊位 + R33 倒咖啡那张的构图',w:'机位和构图照 R33：一个方台子在中间，咪站在后面；场景换成干净的柠檬水小摊（玻璃饮水桶、蓝杯子、黄色冷藏箱、布篷）。',
-  o:['R33/kitchen_A.jpg','构图参考 · R33'],
-  n:[['R38/c_water_A.jpg','A','眼睛偏向水桶'],['R38/c_water_B.jpg','B','看镜头了']]}
+  o:['R33/kitchen_A.jpg','构图参考 · R33',P+'1074261287_dbf00685ac5b42c1b12a7c12231236e6.png'],
+  n:[['R38/c_water_A.jpg','A','眼睛偏向水桶',P+'1084023652_3d9d902d436743f28cecb78c1e0ea416.png'],['R38/c_water_B.jpg','B','看镜头了',P+'1084023652_6c495dfcff404096b9fb49c2761c9184.png']]}
 ];
 const list=document.getElementById('list');let cur=null,idx=0;
 S.forEach((sc,si)=>{const sec=document.createElement('section');
  sec.innerHTML=`<h2>${sc.t}<small>${sc.s}</small></h2><p class="what">${sc.w}</p><div class="row"></div>`;
  const row=sec.querySelector('.row');
- const items=(sc.o?[{src:sc.o[0],lab:sc.o[1],note:'',orig:1}]:[]).concat(sc.n.map(x=>({src:x[0],lab:x[1],note:x[2]})));
+ const items=(sc.o?[{src:sc.o[0],lab:sc.o[1],note:'',full:sc.o[2],orig:1}]:[]).concat(sc.n.map(x=>({src:x[0],lab:x[1],note:x[2],full:x[3]})));
  sc.items=items;
  items.forEach((it,i)=>{const f=document.createElement('figure');if(it.orig)f.className='orig';else if(sc.keep)f.className='keep';
-  f.innerHTML=`<img loading="lazy" src="${R+it.src}" alt="${it.lab}"><figcaption><b>${it.lab}</b>${it.note?'<span>'+it.note+'</span>':''}</figcaption>`;
+  f.innerHTML=`<img loading="lazy" src="${R+it.src}" alt="${it.lab}"><figcaption><b>${it.lab}</b>${it.note?'<span>'+it.note+'</span>':''}<a href="${it.full}" target="_blank" rel="noopener">原图 ↗</a></figcaption>`;
   f.querySelector('img').onclick=()=>open(si,i);row.appendChild(f)});
  list.appendChild(sec)});
-const lb=document.getElementById('lb'),im=document.getElementById('im'),cap=document.getElementById('cap');
-function show(){const it=S[cur].items[idx];im.src=R+it.src;cap.textContent=S[cur].t+' · '+it.lab}
+const lb=document.getElementById('lb'),im=document.getElementById('im'),cap=document.getElementById('cap'),full=document.getElementById('full');
+function show(){const it=S[cur].items[idx];im.src=R+it.src;cap.textContent=S[cur].t+' · '+it.lab;full.href=it.full}
 function open(si,i){cur=si;idx=i;show();lb.classList.add('on')}
 function step(d){const n=S[cur].items.length;idx=(idx+d+n)%n;show()}
 document.getElementById('prev').onclick=e=>{e.stopPropagation();step(-1)};
