@@ -79,18 +79,19 @@ function fit() {
   frame.style.setProperty('--scale', Math.min((w - gap()) / 390, (h - gap()) / H))
   try { frame.contentDocument.documentElement.toggleAttribute('data-fill', fill); cat().planFit() } catch (e) {}
 }
-// 默认只有画面。连点画面顶部三下，或按 M，打开 / 收起菜单；按 F 全屏
+// 电脑默认开着菜单，手机默认只有画面。连点画面顶部三下，或按 M，打开 / 收起菜单；按 F 全屏，退出全屏时菜单回到原样
 let tipT = 0
 function tip(x, ms) { const t = $('#tip'); t.textContent = x; t.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => t.classList.remove('on'), ms) }
 function menu(on) { root.classList.toggle('menu', on); $('#tip').classList.remove('on'); fit() }
 const flip = () => menu(!root.classList.contains('menu'))
 async function full() {
   if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return }
-  menu(false)
+  back = root.classList.contains('menu'); menu(false)
   const go = root.requestFullscreen || root.webkitRequestFullscreen
   try { if (!go) throw 0; await go.call(root) } catch (e) { tip('这个浏览器不能直接全屏。iPhone 可以点分享，选「添加到主屏幕」，从桌面打开就是全屏', 7000) }
 }
-let taps = []
+let taps = [], back = false
+;['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, () => { if (back && !document.fullscreenElement && !document.webkitFullscreenElement) { back = false; menu(true) } }))
 function tap(top) { const n = performance.now(); taps = top ? taps.filter(t => n - t < 900).concat(n) : []; if (taps.length > 2) { taps = []; flip() } }
 function key(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return
@@ -113,7 +114,7 @@ frame.addEventListener('load', () => {
   d.addEventListener('keydown', key)
   d.addEventListener('pointerdown', e => tap(e.clientY < 120 && !e.target.closest('button')), true)
 })
-fit(); addEventListener('resize', fit)
+menu(!touch); addEventListener('resize', fit)
 document.querySelectorAll('[data-list]').forEach(g => g.dataset.list.split(',').forEach(k => {
   const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAME[k]; g.appendChild(b)
 }))
