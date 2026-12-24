@@ -1698,7 +1698,8 @@ class Component extends DCLogic {
   // 谁先播：到点提醒 > 任务催促 > 通用回应 > 收到消息、思考中 > 点咪 > 其他（小动作、离开回来、手动点播）
   planRank(k) { return { '@due': 6, '@nag': 5, '@reply': 4, '@msg': 3, '@wait': 3, '@tap': 2 }[k] || 1 }
   planAdd(k) {
-    const Q = this.planQ(), n = this.planRank(k)
+    const Q = this.planQ(), n = this.planRank(k), p = this.plan()
+    if (!k || (k[0] === '@' && !{ '@due': p.due, '@nag': p.nag, '@reply': p.reply, '@tap': p.reply, '@msg': p.type, '@wait': p.think }[k])) return   // 这个场景还没有这条视频
     if (n > 1 && Q.includes(k)) return
     let i = Q.length
     while (i && this.planRank(Q[i - 1]) < n) i -= 1
@@ -1851,7 +1852,7 @@ class Component extends DCLogic {
   }
   planLog(k) { (this._plog = this._plog || []).push(this.base(k)); if (this._plog.length > 60) this._plog.shift() }
   planIdle() {
-    if (this.timers().idle || this.base(this.cur()) !== 'write' || this.planQ().length || !this.planOpt().idle) return
+    if (this.timers().idle || this.base(this.cur()) !== 'write' || this.planQ().length || !this.planOpt().idle || !this.plan().idle.length) return
     this.timers().idle = setTimeout(() => {
       this.timers().idle = null
       if (this.page() !== 'home' || this.st().chat || document.hidden) { this.planIdle(); return }

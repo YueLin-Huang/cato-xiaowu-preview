@@ -15,6 +15,11 @@
     v['n07~'] = f('07'); v['n16~'] = f('16')
     return v
   }
+  // 目前只有默认待机的场景：循环待机，界面点了没反应。补了别的视频后，照书桌那样写 plan 并去掉 quiet
+  const idle = (id, n, x, y) => {
+    const u = '../assets/hyl-idle/', w = u + codec + '/' + id + '.mp4'
+    return { n, x, y, p: u + id + '.webp', s: u + id + '-s.webp', v: { write: w, 'write~': w }, plan: { idle: [] }, quiet: true }
+  }
   const scenes = {
     desk: {
       ...scene('desk', '书桌', .55, .455),
@@ -39,10 +44,12 @@
       // 这几条成片的画面比 01 小一圈，显示时放大对齐：[倍数, 右移, 下移]，单位是 1080×1920 的像素
       fix: { n04: [1.0272,2,-14.2], n05: [1.0277,1.3,-13.8], n11: [1.0289,1.3,-14.6], n15: [1.0233,1.9,-11.4], n18: [1.0292,.6,-15.8] }
     },
-    loft: scene('loft', '阁楼', .53, .40),
-    chef: { ...scene('chef', '烘焙', .515, .36), done: root + 'done.webp' },
+    loft: idle('loft', '阁楼', .53, .40),
+    kitchen: idle('kitchen', '厨房', .52, .42),
+    bath: idle('bath', '浴室', .535, .41),
+    chef: idle('chef', '面包房', .515, .36),
     read: scene('read', '窗边', .505, .456),
-    crib: scene('crib', '婴儿床', .514, .545),
+    crib: idle('crib', '婴儿床', .514, .545),
     white: { n: '原版演示', x: .55, y: .45, p: '../assets/house2-poster.jpg', s: '../assets/home/white-s.jpg',
       v: {write:'../assets/house2-write-hq.mp4', daze:'../assets/house2-daze-al.mp4', type:'../assets/house2-type2-al.mp4'} }
   }
@@ -61,6 +68,7 @@
       h.style.setProperty('--cx', (100*s.x)+'%')
       h.style.setProperty('--cy', (100*s.y)+'%')
       h.dataset.room = key
+      h.toggleAttribute('data-quiet', Boolean(s.quiet))
       h.classList.toggle('dk-white',key==='white')
       if (s.done) {
         const image = new Image()

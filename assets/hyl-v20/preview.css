@@ -33,3 +33,5 @@ html[data-fill] .fit-full .h2-poster:not(.xs)::after,html[data-fill] .fit-full .
 html[data-fill] .h2-bubs{bottom:calc(50vh + 116px)}
 html[data-fill] .h2-cmp{top:calc(50vh + 60px)}
 html[data-fill] .h2-fly{top:calc(50vh + 85px)}
+/* 只有待机的场景：从书桌带过来的气泡、通知条不显示 */
+html[data-quiet] .h2-bubs,html[data-quiet] .desk-note{visibility:hidden}
