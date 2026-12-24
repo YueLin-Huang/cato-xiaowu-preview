@@ -1710,7 +1710,7 @@ class Component extends DCLogic {
   planSoon(wait) {
     const c = this.base(this.cur()), L = (this.scenes()[window.__desk].soft || {})[c], v = this.clipEl(this.cur())
     if (!L || !v || this.timers().cut || !this.planQ().length) return
-    const t0 = v.currentTime + (wait || .05), t1 = t0 + (c === 'write' ? 1 : 2)
+    const t0 = v.currentTime + Math.max(wait || 0, this.pre() + .05), t1 = t0 + (c === 'write' ? 1 : 2)
     let at = -1
     L.forEach((x, i) => { if (i * .2 >= t0 && i * .2 <= t1 && (at < 0 || x < L[at])) at = i })
     if (at < 0) return
@@ -1720,7 +1720,7 @@ class Component extends DCLogic {
       if (v.paused) { this.timers().cut = setTimeout(fire, 300); return }
       this._cut = .3; this.planNext(); this._cut = 0
     }
-    this.timers().cut = setTimeout(fire, Math.max(0, at * .2 - v.currentTime) * 1000 / (v.playbackRate || 1))
+    this.timers().cut = setTimeout(fire, Math.max(0, at * .2 - this.pre() - v.currentTime) * 1000 / (v.playbackRate || 1))
   }
   planClear() { this.planFlush(); this._pq = []; this._pending = false; this.stop('cut'); this.planIdle() }
   // 收到消息 → 等回复时循环思考 → 回复一到，正在思考就马上停，回到待机，弹回复，再随机做一个通用回应
@@ -1837,7 +1837,7 @@ class Component extends DCLogic {
     this._answered = false
     this.planIdle()
     this.stop('ps')
-    this.timers().ps = setTimeout(() => this.planShow(), 450)
+    this.timers().ps = setTimeout(() => this.planShow(), 450 + this.pre() * 1000)
   }
   planLog(k) { (this._plog = this._plog || []).push(this.base(k)); if (this._plog.length > 60) this._plog.shift() }
   planIdle() {
@@ -1903,7 +1903,9 @@ class Component extends DCLogic {
     else this.goClip('write')
   }
   // 每放出一帧看一眼：离结尾还剩「淡入淡出的时长」时就开始换下一段，两段叠着放
-  lead(el) { return Math.max(0.06, Math.min(this.xf(), (el.duration || 0) / 3)) }
+  lead(el) { return Math.max(0.06, Math.min(this.xf() + this.pre(), (el.duration || 0) / 3)) }
+  // AI 视频开头几帧常常不动：下一段先在看不见时播 0.2 秒，再开始淡入，画面一露出来就是动的
+  pre() { return this.plan() ? .2 : 0 }
   watchEnd(el, k) {
     const near = (t) => { const d = el.duration; return isFinite(d) && d > 0 && t >= d - this.lead(el) }
     if (!el._tu) { el._tu = true; el.addEventListener('timeupdate', () => { if (this.cur() === k && !el.paused && near(el.currentTime)) this.clipEnd(k) }) }
@@ -1919,8 +1921,10 @@ class Component extends DCLogic {
   // 换到下一段：放在最上面，从头开始放，动起来以后用 0.5 秒淡入；
   // 当前这段在底下继续放到结尾，淡完以后停下、倒回开头，下次用时第一帧是现成的。
   goClip(k) {
-    const el = this.clipEl(k), old = this.clipEl(this.cur())
+    const el = this.clipEl(k), wait = this._wait   // wait：上一次换段还没露出来，屏幕上仍是再前面那段
+    const old = wait && wait.el === this.clipEl(this.cur()) ? wait.on : this.clipEl(this.cur())
     if (!el) return
+    this._wait = null
     if (this.plan()) { /* 待机计时由 planGo 管 */ }
     else if (k !== 'write') this.stop('idle')
     else if (this.cur() !== 'write') this.armIdle()
@@ -1930,6 +1934,7 @@ class Component extends DCLogic {
       return
     }
     el.muted = !this.st().loud
+    if (wait && el === wait.on) { if (wait.el !== el) { wait.el.pause(); wait.el.style.opacity = '0' } this.playIf(el, true); this.watchEnd(el, k); return }
     if (el === old) { try { el.currentTime = 0 } catch (e) {} this.playIf(el, true); this.watchEnd(el, k); return }
     if (el.currentTime > 0.05) { try { el.currentTime = 0 } catch (e) {} }
     const source = this._urls
@@ -1940,9 +1945,13 @@ class Component extends DCLogic {
     el.style.opacity = '0'
     el.style.zIndex = String(this._z)
     let shown = false
+    const mine = this._wait = { el, on: old }, pre = this.pre(), t0 = performance.now()
     const show = () => {
-      if (shown || this.cur() !== k || source !== this._urls) return
+      if (shown || this._wait !== mine || this.cur() !== k || source !== this._urls) return
+      const left = pre - el.currentTime
+      if (left > .01 && performance.now() - t0 < 900) { setTimeout(show, Math.max(8, left * 1000)); return }
       shown = true
+      this._wait = null
       el.style.opacity = '1'
       this.stop('xf')
       this.timers().xf = setTimeout(() => {
