@@ -124,7 +124,7 @@ document.querySelectorAll('[data-list]').forEach(g => g.dataset.list.split(',').
   const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAME[k]; g.appendChild(b)
 }))
 // 换场景。书桌以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
-const SCENE = { desk: '书桌', kitchen: '厨房', loft: '阁楼', bath: '浴室', chef: '面包房', crib: '婴儿床', read: '窗边看书' }
+const SCENE = { desk: '书桌', kitchen: '厨房', loft: '阁楼', bath: '浴室', chef: '面包房', crib: '婴儿床', read: '窗边看书', office: '工位' }
 Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
 let want = 'desk'
 function go(k) {
