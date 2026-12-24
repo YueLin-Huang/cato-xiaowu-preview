@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>猫猫小屋 · 场景预览</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#201d26}
+main{position:fixed;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+iframe{width:390px;height:848px;border:0;flex:none;transform:scale(var(--scale,1));transform-origin:center}
+</style>
+</head>
+<body>
+<main><iframe title="猫猫小屋" allow="autoplay; fullscreen"></iframe></main>
+<script>
+const frame = document.querySelector('iframe')
+function fit() { frame.style.setProperty('--scale',Math.min(document.documentElement.clientWidth/390,document.documentElement.clientHeight/848)) }
+fit()
+addEventListener('resize',fit)
+frame.src = 'Cab2HomeV20.dc.html' + location.search
+</script>
+</body>
+</html>

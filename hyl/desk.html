@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>CATO 小屋 · 书桌联动</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#201d26;color:#f3eef2;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+body{display:flex;overflow:hidden}
+main{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+iframe{width:390px;height:848px;border:0;flex:none;transform:scale(var(--scale,1));border-radius:28px;background:#2b2731}
+aside{width:372px;flex:none;height:100%;overflow:auto;background:#2a2631;padding:20px 20px 28px}
+.now{position:sticky;top:-20px;margin:-20px -20px 0;padding:20px 20px 14px;background:#2a2631;z-index:1}
+.now b{display:block;font-size:20px;line-height:1.35}
+.now p{margin:4px 0 0;color:#bdb4c0;min-height:21px;font-variant-numeric:tabular-nums}
+.bar{height:3px;border-radius:2px;background:#443e4d;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#f0a3b5}
+h2{font-size:13px;font-weight:600;color:#bdb4c0;margin:18px 0 8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:10px;min-height:40px;padding:8px 12px;text-align:left;cursor:pointer}
+button:hover{background:#474152}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f0a3b5;outline-offset:2px}
+button.on{background:#f0a3b5;color:#2a2028}
+button.q{box-shadow:inset 0 0 0 1.5px #f0a3b5}
+button.w{grid-column:1/-1}
+button:disabled{opacity:.45;cursor:default}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#f0a3b5}
+select{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;padding:6px 8px}
+@media(max-width:760px){body{flex-direction:column}main{flex:none;height:62vh}aside{width:100%;flex:1;min-height:0}}
+</style>
+</head>
+<body>
+<main><iframe title="猫猫小屋书桌" allow="autoplay; fullscreen"></iframe></main>
+<aside>
+  <div class="now" aria-live="off"><b id="cur">读取视频中</b><p id="nxt"></p><div class="bar"><i id="bar"></i></div></div>
+  <h2>完整流程</h2>
+  <div class="g">
+    <button data-flow="msg">发一条消息</button>
+    <button data-flow="trip">离开再回来</button>
+    <button data-flow="all">16 条连着放</button>
+    <button data-flow="clear">清空排队</button>
+  </div>
+  <h2>没人找它</h2><div class="g" data-list="n02,n03,n04,n05"></div>
+  <h2>消息和思考</h2><div class="g" data-list="n06,n07"></div>
+  <h2>通用回应</h2><div class="g" data-list="n08,n09,n10,n11,n12"></div>
+  <h2>提醒</h2><div class="g" data-list="n14,n15"></div>
+  <h2>离开和回来</h2><div class="g" data-list="n17,n16,n18"></div>
+  <h2>设置</h2>
+  <label>弹回复后随机做一个回应<input type="checkbox" id="reply" checked></label>
+  <label>对齐画面大小<input type="checkbox" id="fix" checked></label>
+  <label>回复要等多久<select id="delay"><option value="3000">3 秒</option><option value="8000">8 秒</option><option value="16000" selected>16 秒</option><option value="30000">30 秒</option></select></label>
+  <label>待机多久做小动作<select id="idle"><option value="8">8 秒</option><option value="30" selected>30 秒</option><option value="60">60 秒</option><option value="0">不做</option></select></label>
+</aside>
+<script>
+const NAME = { write:'01 默认待机', n02:'02 望一旁', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 喝水', n06:'06 收到消息', n07:'07 思考中', n08:'08 敲键盘', n09:'09 拖鼠标', n10:'10 拿本子写', n11:'11 彩色卡纸', n12:'12 星星眼', n14:'14 任务催促', n15:'15 提醒到点', n16:'16 空镜', n17:'17 离开', n18:'18 回来', '@wait':'等回复', '@msg':'06 收到消息', '@due':'15 提醒到点', '@nag':'14 任务催促', '@reply':'随机一个通用回应', '@tap':'点咪的回应' }
+const $ = s => document.querySelector(s), frame = $('iframe'), main = $('main')
+const cat = () => { try { return frame.contentWindow.__cat || null } catch (e) { return null } }
+const fit = () => frame.style.setProperty('--scale', Math.min((main.clientWidth - 24) / 390, (main.clientHeight - 24) / 848))
+fit(); addEventListener('resize', fit)
+document.querySelectorAll('[data-list]').forEach(g => g.dataset.list.split(',').forEach(k => {
+  const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAME[k]; g.appendChild(b)
+}))
+function opts() {
+  const c = cat(); if (!c) return
+  const o = c.planOpt()
+  o.reply = $('#reply').checked; o.fix = $('#fix').checked; o.idle = Number($('#idle').value)
+  frame.contentWindow.hylPreview.delay = Number($('#delay').value)
+  c.planFit(); c.stop('idle'); c.planIdle()
+}
+document.querySelectorAll('input,select').forEach(e => e.addEventListener('change', opts))
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'), c = cat()
+  if (!b || !c) return
+  const f = b.dataset.flow
+  if (b.dataset.k) c.planPush(b.dataset.k)
+  else if (f === 'msg') c.send(c.randLine())
+  else if (f === 'trip') c.planPush('n17', 'n16', 'n18')
+  else if (f === 'all') { c.planClear(); c.planPush('n02','n03','n04','n05','n06','n07','n08','n09','n10','n11','n12','n14','n15','n17','n16','n18') }
+  else if (f === 'clear') c.planClear()
+})
+let seen = null
+setInterval(() => {
+  const c = cat(), s = c && c._vready && c.plan() ? c.planState() : null
+  document.querySelectorAll('aside button').forEach(b => { b.disabled = !s })
+  if (!s) { $('#cur').textContent = c && !c.plan() ? '当前不是书桌场景' : '读取视频中 ' + Math.round((c && c._lp || 0) * 100) + '%'; $('#nxt').textContent = ''; return }
+  if (seen !== c) { seen = c; opts() }
+  $('#cur').textContent = NAME[s.cur]
+  const v = c.clipEl(c.cur()), n = s.queue[0]
+  $('#bar').style.width = v && v.duration ? 100 * v.currentTime / v.duration + '%' : 0
+  $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => NAME[k]).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
+  document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
+}, 150)
+frame.src = 'Cab2HomeV20.dc.html?scene=desk'
+</script>
+</body>
+</html>
