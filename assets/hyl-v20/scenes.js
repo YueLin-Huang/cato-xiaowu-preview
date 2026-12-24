@@ -4,9 +4,12 @@
   const scene = (id, n, x, y, v = {}) => ({
     n, x, y, p: root + id + '.webp', s: root + id + '-s.webp', v
   })
+  // 每条成片压了三份：av1 最小，旧 iPhone 和 Safari 用 hevc，都放不了才用 h264。原片不在网站里
+  const can = c => document.createElement('video').canPlayType('video/mp4; codecs="' + c + '"') === 'probably'
+  const codec = new URLSearchParams(location.search).get('codec') || (can('av01.0.08M.10') ? 'av1' : can('hvc1.1.6.L120.90') ? 'hevc' : 'h264')
   // 带 ~ 的是同一条的第二份，自己接自己时也能叠着淡入淡出
   function deskClips() {
-    const v = {}, f = n => '../assets/hyl-desk-r02/' + n + '.mp4'
+    const v = {}, f = n => '../assets/hyl-desk-r02/' + codec + '/' + n + '.mp4'
     v.write = v['write~'] = f('01')
     ;['02','03','04','05','06','07','08','09','10','11','12','14','15','16','17','18'].forEach(n => { v['n' + n] = f(n) })
     v['n07~'] = f('07'); v['n16~'] = f('16')
@@ -50,6 +53,7 @@
   window.hylPreview = {
     scenes,
     test: query.get('test') === '1',
+    alt: u => /\/(av1|hevc)\//.test(u || '') ? u.replace(/\/(av1|hevc)\//, '/h264/') : '',   // 放不了时换成哪份
     delay: Math.max(0,Math.min(60000,Number(query.get('delay') ?? 500) || 0)),
     apply(key) {
       const s = scenes[key], h = document.documentElement

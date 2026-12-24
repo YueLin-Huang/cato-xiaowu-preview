@@ -1518,8 +1518,18 @@ class Component extends DCLogic {
     el.preload = 'auto'
     el.style.transitionDuration = this.xf() + 's'
     if (k === 'write') { el.poster = (this.scenes()[window.__desk] || this.scenes().wood).p; el.style.opacity = this.clipSrc().write ? '1' : '0'; el.style.zIndex = '1' }
+    // 这种格式放不了，换成 h264 那份再试一次。有的浏览器不报错，只有声音没有画面，也算放不了
+    const swap = () => {
+      const U = this._urls, alt = this.plan() && el._alt !== U && window.hylPreview.alt(this.clipSrc()[k])
+      if (!alt) return false
+      el._alt = U; el._src = ''
+      fetch(alt).then((r) => { if (!r.ok) throw 0; return r.blob() }).then((b) => { if (U === this._urls) { U[k] = URL.createObjectURL(b); this.attachClip(k); if (k === this.cur() && this._vready) this.playIf(el, true) } }).catch(() => this.toast('有一段视频没读到：' + k))
+      return true
+    }
+    el.addEventListener('loadeddata', () => { if (el._src && !el.videoWidth) swap() })
     el.addEventListener('error', () => {
       if (!el._src || !el.error) return
+      if (swap()) return
       this._urls[k] = ''
       el._src = ''
       el.style.opacity = '0'
