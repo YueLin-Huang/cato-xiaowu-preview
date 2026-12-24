@@ -48,7 +48,7 @@
     kitchen: idle('kitchen', '厨房', .52, .42),
     bath: idle('bath', '浴室', .535, .41),
     chef: idle('chef', '面包房', .515, .36),
-    read: scene('read', '窗边', .505, .456),
+    read: idle('read', '窗边', .505, .456),
     crib: idle('crib', '婴儿床', .514, .545),
     white: { n: '原版演示', x: .55, y: .45, p: '../assets/house2-poster.jpg', s: '../assets/home/white-s.jpg',
       v: {write:'../assets/house2-write-hq.mp4', daze:'../assets/house2-daze-al.mp4', type:'../assets/house2-type2-al.mp4'} }
