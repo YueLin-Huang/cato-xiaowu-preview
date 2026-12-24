@@ -6,6 +6,10 @@ html[data-room=chef][data-ready] {--room:var(--done) !important}
 html[data-room]:not([data-room=white]) .h2-glow{display:none}
 /* 收到消息：键盘左下方弹出的通知条，样式和咪的气泡（.h2-bub）一致，小尖角换到左下 */
 .desk-note{position:absolute;box-sizing:border-box;width:max-content;max-width:204px;padding:9px 13px;border-radius:16px 16px 16px 4px;background:rgba(228,225,234,.86);border:1px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);box-shadow:0 6px 16px rgba(30,26,48,.14);color:#45404E;font-size:13.5px;line-height:20px;letter-spacing:.02em;pointer-events:none;opacity:0;transform:translateY(8px) scale(.88);transform-origin:0 100%;transition:opacity 360ms ease,transform 360ms ease}
+/* 收到消息时猫耳旁的两道提示线，左下角对着耳朵 */
+.desk-mark{position:absolute;width:15px;height:15px;margin-top:-15px;pointer-events:none;opacity:0;transform:scale(.5);transform-origin:0 100%;transition:opacity 160ms ease,transform 260ms cubic-bezier(.3,1.5,.4,1)}
+.desk-mark svg{display:block;width:100%;height:100%;fill:none;stroke:#F3EEF2;stroke-width:6;stroke-linecap:round}
+.desk-mark.on{opacity:1;transform:none}
 .desk-note b{display:block;font-weight:600}
 .desk-note span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .desk-note.on{opacity:1;transform:none;transition:opacity 200ms ease,transform 380ms cubic-bezier(.3,1.3,.4,1)}
@@ -34,4 +38,7 @@ html[data-fill] .h2-bubs{bottom:calc(50vh + 116px)}
 html[data-fill] .h2-cmp{top:calc(50vh + 60px)}
 html[data-fill] .h2-fly{top:calc(50vh + 85px)}
 /* 只有待机的场景：从书桌带过来的气泡、通知条不显示 */
-html[data-quiet] .h2-bubs,html[data-quiet] .desk-note{visibility:hidden}
+html[data-quiet] .h2-bubs,html[data-quiet] .desk-note,html[data-quiet] .desk-mark{visibility:hidden}
+
+/* 阁楼的猫小一点、低一点，气泡往下挪，离猫近些 */
+html[data-room=loft] .h2-bubs{margin-bottom:-24px}

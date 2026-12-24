@@ -56,14 +56,10 @@ select{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;
   <div class="g">
     <button data-flow="msg">发一条消息</button>
     <button data-flow="trip">离开再回来</button>
-    <button data-flow="all">16 条连着放</button>
+    <button data-flow="all">全部连着放</button>
     <button data-flow="clear">清空排队</button>
   </div>
-  <h2>没人找它</h2><div class="g" data-list="n02,n03,n04,n05"></div>
-  <h2>消息和思考</h2><div class="g" data-list="n06,n07"></div>
-  <h2>通用回应</h2><div class="g" data-list="n08,n09,n10,n11,n12"></div>
-  <h2>提醒</h2><div class="g" data-list="n14,n15"></div>
-  <h2>离开和回来</h2><div class="g" data-list="n17,n16,n18"></div>
+  <div id="lists"></div>
   <h2>设置</h2>
   <label>弹回复后随机做一个回应<input type="checkbox" id="reply" checked></label>
   <label>对齐画面大小<input type="checkbox" id="fix" checked></label>
@@ -72,7 +68,22 @@ select{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;
   </div>
 </aside>
 <script>
-const NAME = { write:'01 默认待机', n02:'02 望一旁', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 喝水', n06:'06 收到消息', n07:'07 思考中', n08:'08 敲键盘', n09:'09 拖鼠标', n10:'10 拿本子写', n11:'11 彩色卡纸', n12:'12 星星眼', n14:'14 任务催促', n15:'15 提醒到点', n16:'16 空镜', n17:'17 离开', n18:'18 回来', '@wait':'等回复', '@msg':'06 收到消息', '@due':'15 提醒到点', '@nag':'14 任务催促', '@reply':'随机一个通用回应', '@tap':'点咪的回应' }
+// 每个场景的片段名字和分组，编号就是《动画交互》里那张分表的行号
+const SHARED = { write: '01 默认待机', '@wait': '等回复', '@reply': '随机一个通用回应', '@tap': '点咪的回应' }
+const SET = {
+  desk: {
+    name: { n02:'02 望一旁', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 喝水', n06:'06 收到消息', n07:'07 思考中', n08:'08 敲键盘', n09:'09 拖鼠标', n10:'10 拿本子写', n11:'11 彩色卡纸', n12:'12 星星眼', n14:'14 任务催促', n15:'15 提醒到点', n16:'16 空镜', n17:'17 离开', n18:'18 回来' },
+    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11','n12'], 提醒: ['n14','n15'], 离开和回来: ['n17','n16','n18'] }
+  },
+  loft: {
+    name: { n02:'02 望天窗', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 蹭抱枕', n06:'06 收到消息', n07:'07 思考中', n08:'08 拍闹钟', n09:'09 打招呼', n10:'10 打气', n11:'11 睡大觉', n12:'12 任务催促', n13:'13 提醒到点', n14:'14 空镜', n15:'15 离开', n16:'16 回来' },
+    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
+  }
+}
+const nameOf = k => {
+  const p = cat()?.plan() || {}, t = { '@msg': p.type, '@due': p.due, '@nag': p.nag }[k] || k
+  return SHARED[t] || (SET[now] || SET.desk).name[t] || t
+}
 const $ = s => document.querySelector(s), frame = $('iframe'), main = $('main')
 const cat = () => { try { return frame.contentWindow.__cat || null } catch (e) { return null } }
 const touch = matchMedia('(pointer:coarse)').matches
@@ -120,10 +131,18 @@ frame.addEventListener('load', () => {
   d.addEventListener('pointerdown', e => tap(e.clientY < 120 && !e.target.closest('button')), true)
 })
 menu(!touch); addEventListener('resize', fit)
-document.querySelectorAll('[data-list]').forEach(g => g.dataset.list.split(',').forEach(k => {
-  const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAME[k]; g.appendChild(b)
-}))
-// 换场景。书桌以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
+function lists(k) {
+  const S = SET[k], box = $('#lists')
+  if (!S || box.dataset.of === k) return
+  box.dataset.of = k; box.textContent = ''
+  Object.entries(S.list).forEach(([t, L]) => {
+    const h = document.createElement('h2'), g = document.createElement('div')
+    h.textContent = t; g.className = 'g'
+    L.forEach(c => { const b = document.createElement('button'); b.dataset.k = c; b.textContent = S.name[c]; b.disabled = true; g.appendChild(b) })
+    box.append(h, g)
+  })
+}
+// 换场景。书桌、阁楼以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
 const SCENE = { desk: '书桌', kitchen: '厨房', loft: '阁楼', bath: '浴室', chef: '面包房', crib: '婴儿床', read: '窗边看书', office: '工位' }
 Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
 let want = 'desk'
@@ -134,7 +153,8 @@ function go(k) {
   if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?scene=' + k
 }
 function quiet() {
-  const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : want !== 'desk'
+  const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
+  lists(want)
   frame.inert = q; root.classList.toggle('quiet', q)
   document.querySelectorAll('[data-scene]').forEach(b => { b.classList.toggle('on', b.dataset.scene === want); b.setAttribute('aria-pressed', b.dataset.scene === want) })
 }
@@ -154,8 +174,8 @@ document.addEventListener('click', e => {
   if (b.dataset.scene) go(b.dataset.scene)
   else if (b.dataset.k) c.planPush(b.dataset.k)
   else if (f === 'msg') c.send(c.randLine())
-  else if (f === 'trip') c.planPush('n17', 'n16', 'n18')
-  else if (f === 'all') { c.planClear(); c.planPush('n02','n03','n04','n05','n06','n07','n08','n09','n10','n11','n12','n14','n15','n17','n16','n18') }
+  else if (f === 'trip') { const p = c.plan(); c.planPush(p.leave, p.empty, p.back) }
+  else if (f === 'all') { c.planClear(); c.planPush(...Object.values(SET[now].list).flat()) }
   else if (f === 'clear') c.planClear()
 })
 let seen = null, now = 'desk'
@@ -166,10 +186,10 @@ setInterval(() => {
   if (at !== now) { now = at; if (want !== at) { want = at; quiet() } }
   if (!s) { $('#cur').textContent = c && !c.plan() ? '这个场景还没有视频' : '读取视频中 ' + Math.round((c && c._lp || 0) * 100) + '%'; $('#nxt').textContent = ''; return }
   if (seen !== c) { if (!seen && !root.classList.contains('menu')) tip(touch ? (canFull || app ? '连点画面顶部三下，打开菜单' : '点分享，选「添加到主屏幕」，打开就是全屏。连点画面顶部三下是菜单') : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000); seen = c; opts() }
-  $('#cur').textContent = (SCENE[want] || '') + ' · ' + NAME[s.cur]
+  $('#cur').textContent = (SCENE[want] || '') + ' · ' + nameOf(s.cur)
   const v = c.clipEl(c.cur()), n = s.queue[0]
   $('#bar').style.width = v && v.duration ? 100 * v.currentTime / v.duration + '%' : 0
-  $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => NAME[k]).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
+  $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
   document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
 }, 150)
 frame.src = 'Cab2HomeV20.dc.html?scene=desk'

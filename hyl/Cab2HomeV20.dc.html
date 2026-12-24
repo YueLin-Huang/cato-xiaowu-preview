@@ -1518,7 +1518,7 @@ class Component extends DCLogic {
     el.preload = 'auto'
     el.style.transitionDuration = this.xf() + 's'
     if (k === 'write') { el.poster = (this.scenes()[window.__desk] || this.scenes().wood).p; el.style.opacity = this.clipSrc().write ? '1' : '0'; el.style.zIndex = '1' }
-    // 这种格式放不了，换成 h264 那份再试一次。有的浏览器不报错，只有声音没有画面，也算放不了
+    // 这种格式放不了，换成 hevc 那份再试一次。有的浏览器不报错，只有声音没有画面，也算放不了
     const swap = () => {
       const U = this._urls, alt = this.plan() && el._alt !== U && window.hylPreview.alt(this.clipSrc()[k])
       if (!alt) return false
@@ -1649,6 +1649,10 @@ class Component extends DCLogic {
     n.className = 'desk-note'
     n.innerHTML = '<b>老大</b><span></span>'
     box.appendChild(n)
+    const m = this._mk = document.createElement('div')   // 猫耳旁的两道提示线
+    m.className = 'desk-mark'
+    m.innerHTML = '<svg viewBox="0 0 40 40"><path d="M9 25 16 9M21 32 35 21"/></svg>'
+    box.appendChild(m)
     return n
   }
   randLine() { return this._lastLine = this.pickAny(this.scenes()[window.__desk].lines || ['小咪在吗'], this._lastLine) }
@@ -1662,10 +1666,12 @@ class Component extends DCLogic {
   planNote(k) {
     this.stop('nt')
     this.noteShow(false)
+    this._mk?.classList.remove('on')
     if (k !== this.plan().type) return
-    const v = this.clipEl(this.cur())
+    const v = this.clipEl(this.cur()), mk = this.scenes()[window.__desk].mark
     this.timers().nt = setInterval(() => {
-      if (v !== this.clipEl(this.cur())) { this.stop('nt'); this.noteShow(false); return }
+      if (v !== this.clipEl(this.cur())) { this.stop('nt'); this.noteShow(false); this._mk?.classList.remove('on'); return }
+      this._mk?.classList.toggle('on', Boolean(mk) && v.currentTime >= mk[2] && v.currentTime < mk[3])
       const on = v.currentTime >= .3 && v.currentTime < 4.6
       if (on !== this._nt?.classList.contains('on')) this.noteShow(on)
     }, 80)
@@ -1677,11 +1683,17 @@ class Component extends DCLogic {
       const w = w0.offsetWidth, h = w0.offsetHeight, c = Math.max(w / 1080, h / 1920), full = this.fitFull()
       const A = w0.getBoundingClientRect(), B = this._nt.parentNode.getBoundingClientRect()
       this._nt.style.left = Math.max(20, A.left - B.left + (full ? 0 : (w - 1080 * c) * .6) + at[0] * c) + 'px'   // 至少离屏幕边 20
-      this._nt.style.top = A.top - B.top + (full ? 0 : (h - 1920 * c) * .5) + at[1] * c + 'px'
+      this._nt.style.top = A.top - B.top + (full ? 0 : (h - 1920 * c) * .5) + at[1] * c - (at[2] === 'up' ? this._nt.offsetHeight : 0) + 'px'
+      const mk = this.scenes()[window.__desk].mark
+      if (mk) { this._mk.style.left = A.left - B.left + (full ? 0 : (w - 1080 * c) * .6) + mk[0] * c + 'px'; this._mk.style.top = A.top - B.top + (full ? 0 : (h - 1920 * c) * .5) + mk[1] * c + 'px' }
     }
     Object.keys(this.clips()).forEach((k) => {
       const v = this.clipEl(k), m = this.plan() && this.planOpt().fix && fix[this.base(k)]
       if (!v) return
+      // 缩小的会在右边、下边露出一条底图，边缘渐隐就看不出接缝
+      const g = m && m[0] < 1 ? 'linear-gradient(to left,transparent,#000 36px),' + (this.fitFull() ? 'linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)' : 'linear-gradient(to top,transparent,#000 36px)') : ''
+      v.style.webkitMaskImage = v.style.maskImage = g
+      v.style.webkitMaskComposite = g && 'source-in'; v.style.maskComposite = g && 'intersect'
       if (!m) { v.style.transform = ''; return }
       const w = v.offsetWidth, h = v.offsetHeight, c = Math.max(w / 1080, h / 1920)
       const ox = this.fitFull() ? 0 : (w - 1080 * c) * .6, oy = this.fitFull() ? 0 : (h - 1920 * c) * .5
@@ -1791,12 +1803,12 @@ class Component extends DCLogic {
     const n = ('「' + x[1] + '」').split('').join('\u2060')   // 事情的名字不从中间折行
     return kind === 'due' ? '老大，' + x[0] + ' 了，' + n + '\u2060到\u2060点啦' : '老大，还有 ' + left + '就到' + n + '啦'
   }
-  // 通用回应的话写在 scenes.js 的 say 里。提醒的气泡等咪抬头看你时再弹：任务催促 0.8 秒，提醒到点 4.2 秒（举起闹钟那一下）
+  // 通用回应的话写在 scenes.js 的 say 里。提醒的气泡等咪抬头看你时再弹：书桌是任务催促 0.8 秒、提醒到点 4.2 秒（举起闹钟那一下），其他场景写在 at 里
   planSpeak(k) {
     this.stop('rs')
     const p = this.plan(), kind = k === p.due ? 'due' : k === p.nag ? 'nag' : '', line = (this.scenes()[window.__desk].say || {})[k]
     if (!kind && !line) return
-    const v = this.clipEl(this.cur()), at = line ? line[0] : kind === 'due' ? 4.2 : .8
+    const v = this.clipEl(this.cur()), at = line ? line[0] : (this.scenes()[window.__desk].at || {})[kind] ?? (kind === 'due' ? 4.2 : .8)
     this.timers().rs = setInterval(() => {
       if (v !== this.clipEl(this.cur())) { this.stop('rs'); return }
       if (v.currentTime < at || this.page() !== 'home' || this.st().chat) return
