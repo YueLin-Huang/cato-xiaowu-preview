@@ -27,3 +27,9 @@ html[data-room]:not([data-room=white]) .h2-glow{display:none}
 .fit-full .cat-plane{top:77.33px;height:693.33px}
 .h2 .cat-tap{position:absolute;left:var(--cx);top:var(--cy);transform:translate(-50%,-50%);width:27%;height:18%;border:0;background:transparent;pointer-events:auto;border-radius:50%;touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){.h2 .sp,.h2 .h2-poster.xs,.h2 .h2-clip{transition:none!important}}
+/* 手机铺满：画框高度跟着屏幕变，画面放正中，气泡和输入字跟着画面走 */
+html[data-fill] .h2{height:100vh}
+html[data-fill] .fit-full .h2-poster:not(.xs)::after,html[data-fill] .fit-full .h2-poster.xs::after,html[data-fill] .fit-full .h2-vid,html[data-fill] .fit-full .h2-glow,html[data-fill] .fit-full .cat-plane{top:calc(50vh - 346.67px)}
+html[data-fill] .h2-bubs{bottom:calc(50vh + 116px)}
+html[data-fill] .h2-cmp{top:calc(50vh + 60px)}
+html[data-fill] .h2-fly{top:calc(50vh + 85px)}

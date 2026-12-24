@@ -7,6 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CATO 小屋">
+<meta name="theme-color" content="#3b3650">
 <link rel="icon" href="data:,">
 <title>CATO 小屋 · 书桌联动</title>
 <style>
@@ -15,7 +16,7 @@ html,body{margin:0;height:100%;background:#201d26;color:#f3eef2;font:14px/1.5 -a
 html,body{height:100dvh;touch-action:manipulation}
 body{display:flex;overflow:hidden}
 main{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-iframe{width:390px;height:848px;border:0;flex:none;transform:scale(var(--scale,1));background:#2b2731}
+iframe{width:390px;height:var(--h,848px);border:0;flex:none;transform:scale(var(--scale,1));background:#2b2731}
 .menu iframe{border-radius:28px}
 aside{display:none;width:372px;flex:none;height:100%;overflow:auto;background:#2a2631;padding:20px 20px 28px}
 .menu aside{display:block}
@@ -69,10 +70,16 @@ select{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;
 const NAME = { write:'01 默认待机', n02:'02 望一旁', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 喝水', n06:'06 收到消息', n07:'07 思考中', n08:'08 敲键盘', n09:'09 拖鼠标', n10:'10 拿本子写', n11:'11 彩色卡纸', n12:'12 星星眼', n14:'14 任务催促', n15:'15 提醒到点', n16:'16 空镜', n17:'17 离开', n18:'18 回来', '@wait':'等回复', '@msg':'06 收到消息', '@due':'15 提醒到点', '@nag':'14 任务催促', '@reply':'随机一个通用回应', '@tap':'点咪的回应' }
 const $ = s => document.querySelector(s), frame = $('iframe'), main = $('main')
 const cat = () => { try { return frame.contentWindow.__cat || null } catch (e) { return null } }
-const root = document.documentElement, gap = () => root.classList.contains('menu') ? 24 : 0
-const fit = () => frame.style.setProperty('--scale', Math.min((main.clientWidth - gap()) / 390, (main.clientHeight - gap()) / 848))
-// 默认只有画面。连点画面顶部三下，或按 M，打开 / 收起菜单；按 F 全屏
 const touch = matchMedia('(pointer:coarse)').matches
+const root = document.documentElement, gap = () => root.classList.contains('menu') ? 24 : 0
+// 手机竖着打开时画面铺满屏幕：宽度撑满，高度跟着浏览器露出来的地方走；电脑、横屏、开着菜单时整块画面按比例放进去
+function fit() {
+  const w = main.clientWidth, h = main.clientHeight, fill = touch && !gap() && w < h, H = fill ? Math.max(560, h / w * 390) : 848
+  frame.style.setProperty('--h', H + 'px')
+  frame.style.setProperty('--scale', Math.min((w - gap()) / 390, (h - gap()) / H))
+  try { frame.contentDocument.documentElement.toggleAttribute('data-fill', fill); cat().planFit() } catch (e) {}
+}
+// 默认只有画面。连点画面顶部三下，或按 M，打开 / 收起菜单；按 F 全屏
 let tipT = 0
 function tip(x, ms) { const t = $('#tip'); t.textContent = x; t.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => t.classList.remove('on'), ms) }
 function menu(on) { root.classList.toggle('menu', on); $('#tip').classList.remove('on'); fit() }
@@ -93,8 +100,15 @@ function key(e) {
 $('#full').onclick = full; $('#hide').onclick = () => menu(false)
 addEventListener('keydown', key)
 main.addEventListener('pointerdown', e => tap(e.clientY < innerHeight * .15))
+// 安卓手机：第一次点画面就进全屏。iPhone 的浏览器不让网页收起上下栏，要「添加到主屏幕」
+const app = matchMedia('(display-mode:standalone)').matches || navigator.standalone, canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen)
+let first = touch && canFull && !app
+function firstTap(e) { if (!first || root.classList.contains('menu') || e.clientY < 120) return;   // 顶部留给「连点三下」
+  first = false; if (!document.fullscreenElement) (root.requestFullscreen || root.webkitRequestFullscreen).call(root)?.catch?.(() => {}) }
+main.addEventListener('click', firstTap)
 frame.addEventListener('load', () => {
   const d = frame.contentDocument
+  fit(); d.addEventListener('click', firstTap, true)
   d.documentElement.style.touchAction = 'manipulation'
   d.addEventListener('keydown', key)
   d.addEventListener('pointerdown', e => tap(e.clientY < 120 && !e.target.closest('button')), true)
@@ -126,7 +140,7 @@ setInterval(() => {
   const c = cat(), s = c && c._vready && c.plan() ? c.planState() : null
   document.querySelectorAll('[data-k],[data-flow]').forEach(b => { b.disabled = !s })
   if (!s) { $('#cur').textContent = c && !c.plan() ? '当前不是书桌场景' : '读取视频中 ' + Math.round((c && c._lp || 0) * 100) + '%'; $('#nxt').textContent = ''; return }
-  if (seen !== c) { if (!seen && !root.classList.contains('menu')) tip(touch ? '连点画面顶部三下，打开菜单' : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000); seen = c; opts() }
+  if (seen !== c) { if (!seen && !root.classList.contains('menu')) tip(touch ? (canFull || app ? '连点画面顶部三下，打开菜单' : '点分享，选「添加到主屏幕」，打开就是全屏。连点画面顶部三下是菜单') : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000); seen = c; opts() }
   $('#cur').textContent = NAME[s.cur]
   const v = c.clipEl(c.cur()), n = s.queue[0]
   $('#bar').style.width = v && v.duration ? 100 * v.currentTime / v.duration + '%' : 0
