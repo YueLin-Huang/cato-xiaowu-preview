@@ -62,9 +62,12 @@
     },
     loft: {
       ...idle('loft', '阁楼', .53, .40, '?v=2'),
+      // 每次进阁楼时它正睡着：从 11 睡大觉的 4.6 秒放起，醒来坐回床边接待机。封面就是这一帧，改秒数要连封面一起换
+      first: ['n11', 4.6],
+      p: '../assets/hyl-idle/loft.webp?v=3', s: '../assets/hyl-idle/loft-s.webp?v=3',
       quiet: false,
       v: loftClips(),
-      // n11 睡大觉是特殊行为，还没定什么时候触发，只能在菜单里点
+      // n11 睡大觉是特殊行为，进场时放后半段（first），整条只能在菜单里点
       plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n08','n09','n10'], nag: 'n12', due: 'n13', empty: 'n14', leave: 'n15', back: 'n16' },
       // 通知条左下角的尖角对着床头的闹钟；'up' 表示给的是左下角，往上长
       note: [330, 742, 'up'],

@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1225h"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225h">
+<script src="../assets/hyl-v20/scenes.js?v=1225i"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225i">
 </head>
 <body>
 <x-dc>
@@ -1369,10 +1369,11 @@ class Component extends DCLogic {
         let gone = false
         const off = () => { if (gone) return; gone = true; document.querySelectorAll('.h2-poster.xs').forEach((x) => { x.classList.remove('on'); setTimeout(() => x.remove(), 650) }) }
         if (!S.v.write || !w) { off(); return }
-        w.muted = !this.st().loud
-        w.addEventListener('timeupdate', off, { once: true })
+        const v = this.clipEl(this.cur()) || w
+        v.muted = !this.st().loud
+        v.addEventListener('timeupdate', off, { once: true })
         setTimeout(off, 2500)
-        try { const r = w.play(); if (r && r.catch) r.catch(() => { w.muted = true; const q = w.play(); if (q && q.catch) q.catch(() => {}) }) } catch (e) {}
+        try { const r = v.play(); if (r && r.catch) r.catch(() => { v.muted = true; const q = v.play(); if (q && q.catch) q.catch(() => {}) }) } catch (e) {}
       })
       this.setState({ fit: '' })
       this.loadClips()
@@ -1589,7 +1590,7 @@ class Component extends DCLogic {
     const w = this.clipEl('write')
     if (!w) { this.stop('cr'); this.timers().cr = setTimeout(() => this.clipsReady(), 200); return }
     const source = this._urls
-    const go = () => { if (source !== this._urls || this._vready) return; this.armIdle(); this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.after(); (this._postReady || []).splice(0).forEach((f) => f()); this.planFirst() }
+    const go = () => { if (source !== this._urls || this._vready) return; this.armIdle(); this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.planFirst(); this.after(); (this._postReady || []).splice(0).forEach((f) => f()) }
     if (!this.has('write') || w.readyState >= 3) go()
     else { w.addEventListener('canplaythrough', go, { once: true }); w.addEventListener('loadeddata', () => setTimeout(go, 300), { once: true }); setTimeout(go, 4000) }
   }
@@ -1873,11 +1874,23 @@ class Component extends DCLogic {
     this.stop('ps')
     this.timers().ps = setTimeout(() => this.planShow(), 450 + this.pre() * 1000)
   }
-  // 一进场景先放的那条（scenes.js 的 first），放完回默认待机。不是回应谁，不弹「任务完成」那类气泡
+  // 一进场景先放哪条、从第几秒放起（scenes.js 的 first），放完回默认待机。不经过待机，封面要用那一秒的画面；不是回应谁，不弹「任务完成」那类气泡
   planFirst() {
-    const k = this.plan() && this.scenes()[window.__desk].first
+    const [k, t = 0] = (this.plan() && [].concat(this.scenes()[window.__desk].first || [])) || []
     if (!k || !this.has(k)) return
-    this.planGo(k); this.stop('rs')
+    const el = this.clipEl(k), t0 = performance.now()
+    this._cur = k; this.planLog(k)
+    el.muted = !this.st().loud
+    el.style.transitionDuration = '0s'; el.style.opacity = '0'
+    el.style.zIndex = String(this._z = (this._z || 1) + 1)
+    try { el.currentTime = t } catch (e) {}
+    this.watchEnd(el, k)
+    const show = () => {   // 跳到位、画面出来了再露，免得闪一下第 0 秒
+      if (this.cur() !== k) return
+      if ((el.seeking || el.readyState < 2 || el.currentTime <= t) && performance.now() - t0 < 2500) { requestAnimationFrame(show); return }
+      el.style.opacity = '1'
+    }
+    show()
   }
   planLog(k) { (this._plog = this._plog || []).push(this.base(k)); if (this._plog.length > 60) this._plog.shift() }
   planIdle() {
