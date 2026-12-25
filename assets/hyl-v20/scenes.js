@@ -7,9 +7,10 @@
   // 每条成片压了两份：av1 最小，放不了的（多半是 iPhone、Safari）用 hevc。原片不在网站里
   const can = c => document.createElement('video').canPlayType('video/mp4; codecs="' + c + '"') === 'probably'
   const codec = new URLSearchParams(location.search).get('codec') || (can('av01.0.08M.10') ? 'av1' : 'hevc')
+  // 12-25 色调照 01 校过、背景降过噪，带版本号免得放缓存里的旧片
   // 带 ~ 的是同一条的第二份，自己接自己时也能叠着淡入淡出
   function deskClips() {
-    const v = {}, f = n => '../assets/hyl-desk-r02/' + codec + '/' + n + '.mp4'
+    const v = {}, f = n => '../assets/hyl-desk-r02/' + codec + '/' + n + '.mp4' + '?v=2'
     v.write = v['write~'] = f('01')
     ;['02','03','04','05','06','07','08','09','10','11','12','14','15','16','17','18'].forEach(n => { v['n' + n] = f(n) })
     v['n07~'] = f('07'); v['n16~'] = f('16')
@@ -17,8 +18,8 @@
   }
   // 阁楼：编号是《动画交互》阁楼分表的行号，write 是 01 默认待机
   function loftClips() {
-    const v = {}, f = n => '../assets/hyl-loft-r01/' + codec + '/' + n + '.mp4'
-    v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/loft.mp4'
+    const v = {}, f = n => '../assets/hyl-loft-r01/' + codec + '/' + n + '.mp4' + '?v=2'
+    v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/loft.mp4?v=2'
     ;['02','03','04','05','06','07','08','09','10','11','12','13','14','15','16'].forEach(n => { v['n' + n] = f(n) })
     v['n07~'] = f('07'); v['n14~'] = f('14')
     return v
