@@ -26,9 +26,10 @@
   // 预览页点「收到消息」「发一条消息」时随机用一句
   const lines = ['明天下午三点提醒我交报告', '中午12点提醒我吃饭', '周五晚上七点和小林吃火锅', '明天记得买牛奶', '小咪我喝水了', '好累呀', '打车花了23元', '小咪在吗']
   // 目前只有默认待机的场景：循环待机，界面点了没反应。补了别的视频后，照书桌那样写 plan 并去掉 quiet
-  const idle = (id, n, x, y) => {
-    const u = '../assets/hyl-idle/', w = u + codec + '/' + id + '.mp4'
-    return { n, x, y, p: u + id + '.webp', s: u + id + '-s.webp', v: { write: w, 'write~': w }, plan: { idle: [] }, quiet: true }
+  // 换过片子的带版本号 r，免得放缓存里的旧片
+  const idle = (id, n, x, y, r = '') => {
+    const u = '../assets/hyl-idle/', w = u + codec + '/' + id + '.mp4' + r
+    return { n, x, y, p: u + id + '.webp' + r, s: u + id + '-s.webp' + r, v: { write: w, 'write~': w }, plan: { idle: [] }, quiet: true }
   }
   const scenes = {
     desk: {
@@ -76,10 +77,10 @@
       fix: { n07: [.9887,-2.2,-6.1], n12: [.9784,0,3.6], n14: [.9878,-2,-5.2], n15: [.981,-1.6,1.2], n16: [.977,-.2,4.9] }
     },
     kitchen: idle('kitchen', '厨房', .52, .42),
-    bath: idle('bath', '浴室', .535, .41),
+    bath: idle('bath', '浴室', .535, .41, '?v=2'),
     chef: idle('chef', '面包房', .515, .36),
     office: idle('office', '工位', .66, .49),
-    read: idle('read', '窗边', .505, .456),
+    read: idle('read', '窗边', .505, .456, '?v=2'),
     crib: idle('crib', '婴儿床', .514, .545),
     white: { n: '原版演示', x: .55, y: .45, p: '../assets/house2-poster.jpg', s: '../assets/home/white-s.jpg',
       v: {write:'../assets/house2-write-hq.mp4', daze:'../assets/house2-daze-al.mp4', type:'../assets/house2-type2-al.mp4'} }
