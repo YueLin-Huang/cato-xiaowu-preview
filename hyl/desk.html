@@ -150,7 +150,7 @@ function go(k) {
   const c = cat()
   if (!c || k === want) return
   want = k; quiet()
-  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1225j&scene=' + k
+  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1225k&scene=' + k
 }
 function quiet() {
   const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
@@ -192,7 +192,7 @@ setInterval(() => {
   $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
   document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
 }, 150)
-frame.src = 'Cab2HomeV20.dc.html?v=1225j&scene=desk'
+frame.src = 'Cab2HomeV20.dc.html?v=1225k&scene=desk'
 </script>
 </body>
 </html>
