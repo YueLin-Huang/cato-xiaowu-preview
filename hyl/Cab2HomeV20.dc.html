@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1225d"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225d">
+<script src="../assets/hyl-v20/scenes.js?v=1225e"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225e">
 </head>
 <body>
 <x-dc>
@@ -1737,18 +1737,21 @@ class Component extends DCLogic {
     })
     if (this.planQ().length) this.planSoon(); else this.planIdle()
   }
-  // 待机、空镜里有事要做：不等整段放完，在接下来一小段里挑和第一帧最像的时刻切走。其他片段都放完再接
+  // 待机里有事要做：等猫晃回原位、睁着眼的时候切走，不然两只猫错开叠着会有残影，最多等 4 秒左右；空镜没有猫，2 秒内挑最像的时刻。其他片段都放完再接
   planSoon(wait) {
     const c = this.base(this.cur()), L = (this.scenes()[window.__desk].soft || {})[c], v = this.clipEl(this.cur())
     if (!L || !v || this.timers().cut || !this.planQ().length) return
-    const t0 = v.currentTime + Math.max(wait || 0, this.pre() + .05), t1 = t0 + (c === 'write' ? 1 : 2)
+    const t0 = v.currentTime + Math.max(wait || 0, this.pre() + .05), t1 = t0 + 2, m = c === 'write' && this.scenes()[window.__desk].calm
     let at = -1
-    L.forEach((x, i) => { if (i * .2 >= t0 && i * .2 <= t1 && (at < 0 || x < L[at])) at = i })
+    if (m) at = L.findIndex((x, i) => i * .2 >= t0 && Math.max(L[i - 1], x, L[i + 1]) <= m)   // 前后 0.2 秒也要稳，淡入正好落在里面；找不到就等这段放完
+    else L.forEach((x, i) => { if (i * .2 >= t0 && i * .2 <= t1 && (at < 0 || x < L[at])) at = i })
     if (at < 0) return
     const fire = () => {
       this.timers().cut = null
       if (v !== this.clipEl(this.cur()) || !this.planQ().length) return
       if (v.paused) { this.timers().cut = setTimeout(fire, 300); return }
+      const left = at * .2 - this.pre() - v.currentTime   // 手机卡的时候视频会播得比钟慢，以视频放到哪为准
+      if (left > .04) { this.timers().cut = setTimeout(fire, left * 1000 / (v.playbackRate || 1)); return }
       this._cut = .3; this.planNext(); this._cut = 0
     }
     this.timers().cut = setTimeout(fire, Math.max(0, at * .2 - this.pre() - v.currentTime) * 1000 / (v.playbackRate || 1))
