@@ -1633,9 +1633,9 @@ class Component extends DCLogic {
   // 所有要放的动作排成一队，当前这段放完才接下一条；队伍空了回默认待机，咪不在时循环空镜。
   plan() { return this.scenes()[window.__desk].plan || null }
   base(k) { return String(k).replace('~', '') }
-  planOpt() { return this._po || (this._po = { fix: true, reply: true, idle: 30 }) }
+  planOpt() { return this._po || (this._po = { fix: true, reply: true, idle: 30, loop: false }) }
   planQ() { return this._pq || (this._pq = []) }
-  planReset() { this.planFlush(); this.stop('cut'); this.stop('rs'); this.stop('nt'); this.noteShow(false); this._note = ''; this._pq = []; this._away = false; this._tapped = false; this._doneN = this.planDone(); this._pending = false; this._lastIdle = ''; this._lastReply = '' }
+  planReset() { this.planFlush(); this.stop('cut'); this.stop('rs'); this.stop('nt'); this.noteShow(false); this._note = ''; this._pq = []; this._loopKey = ''; this._away = false; this._tapped = false; this._doneN = this.planDone(); this._pending = false; this._lastIdle = ''; this._lastReply = '' }
   planLoad() {
     const box = document.querySelector('.h2-vids')
     if (!box) return
@@ -1779,7 +1779,41 @@ class Component extends DCLogic {
     }
     this.timers().cut = setTimeout(fire, Math.max(0, at * .2 - this.pre() - v.currentTime) * 1000 / (v.playbackRate || 1))
   }
-  planClear() { this.planFlush(); this._pq = []; this._pending = false; this.stop('cut'); this.planIdle() }
+  planClear() { this.planFlush(); this._pq = []; this._loopKey = ''; this._pending = false; this.stop('cut'); this.planIdle() }
+  planLoop(on) {
+    const yes = Boolean(on)
+    this.planOpt().loop = yes
+    if (!yes) { this._loopKey = ''; return }
+    const c = this.base(this.cur())
+    if (c && c !== 'write' && this.has(c)) this._loopKey = c
+  }
+  planPlayNow(k, opts) {
+    if (!this.plan() || !this._vready) return false
+    const key = this.base(k)
+    if (!this.has(key)) return false
+    this.planFlush()
+    this._pq = []
+    this._pending = false
+    this._answered = false
+    this.stop('cut')
+    this.stop('idle')
+    if (opts && opts.loop != null) this.planOpt().loop = Boolean(opts.loop)
+    this._loopKey = this.planOpt().loop && key !== 'write' ? key : ''
+    if (key === this.plan().type) this._note = this.randLine()
+    this._cut = .25
+    this.planGo(key)
+    this._cut = 0
+    return true
+  }
+  planIdleNow() {
+    if (!this.plan() || !this._vready) return
+    this.planOpt().loop = false
+    this.planClear()
+    this._away = false
+    this._cut = .25
+    this.planGo('write')
+    this._cut = 0
+  }
   // 收到消息 → 等回复时循环思考 → 回复一到，正在思考就马上停，回到待机，弹回复，再随机做一个通用回应
   // 连着发几条：收到消息只播一次，等到都有结果
   planMsg() {
@@ -1872,7 +1906,10 @@ class Component extends DCLogic {
     if (this.planQ().includes('@tap') && performance.now() - this._tapAt > 3000) this._pq = this.planQ().filter((k) => k !== '@tap')
     const Q = this.planQ()
     if (this._answered && !this._away && !Q.includes('@msg')) { this.planGo('write'); return }
-    if (!Q.length) { this.planGo(this._away ? p.empty : 'write'); return }
+    if (!Q.length) {
+      if (this._loopKey && this.has(this._loopKey)) { this.planGo(this._loopKey); return }
+      this.planGo(this._away ? p.empty : 'write'); return
+    }
     if (this._away && Q[0] !== p.back && Q[0] !== p.empty) { this._pq = Q.filter((k) => k !== p.back && k !== p.empty); this.planGo(p.back); return }
     if (Q[0] === '@wait') { this.planGo(p.think); return }
     const k = Q.shift()
@@ -1907,7 +1944,7 @@ class Component extends DCLogic {
   }
   planState() {
     const v = this.clipEl(this.cur())
-    return { ready: Boolean(this._vready && this.plan()), cur: this.base(this.cur()), left: v && isFinite(v.duration) ? Math.max(0, v.duration - v.currentTime) : 0, queue: this.planQ().slice(), soon: Boolean(this.timers().cut), gone: this.planGone(), log: this._plog || [] }
+    return { ready: Boolean(this._vready && this.plan()), cur: this.base(this.cur()), left: v && isFinite(v.duration) ? Math.max(0, v.duration - v.currentTime) : 0, queue: this.planQ().slice(), soon: Boolean(this.timers().cut), gone: this.planGone(), loop: Boolean(this.planOpt().loop), loopKey: this._loopKey || '', log: this._plog || [] }
   }
   armIdle() {
     this.stop('idle')
@@ -1959,8 +1996,12 @@ class Component extends DCLogic {
     if (window.__desk === 'white' && k === 'write' && this.has('daze')) this.goClip('daze')
     else this.goClip('write')
   }
-  // 每放出一帧看一眼：离结尾还剩「淡入淡出的时长」时就开始换下一段，两段叠着放
-  lead(el) { return Math.max(0.06, Math.min(this.xf() + this.pre(), (el.duration || 0) / 3)) }
+  // 每放出一帧看一眼：离结尾还剩「淡入淡出的时长」时就开始换下一段，两段叠着放；单条同源循环时播到最后再无缝回 0
+  lead(el, k) {
+    const base = this.base(k || this.cur())
+    if (this._loopKey && this._loopKey === base && !this.has(base + '~') && !this.planQ().length) return 0.06
+    return Math.max(0.06, Math.min(this.xf() + this.pre(), (el.duration || 0) / 3))
+  }
   // AI 视频开头几帧常常不动：下一段先在看不见时播 0.2 秒，再开始淡入，画面一露出来就是动的
   pre() { return this.plan() ? .2 : 0 }
   // 每条开头能静止多久不一样（scenes.js 的 still）：趁猫还没动就淡完，免得手已经伸出去了还叠着上一段，看着像残影。返回 [先藏着播几秒, 淡入几秒]
@@ -1971,7 +2012,11 @@ class Component extends DCLogic {
     return [Math.max(0, Math.min(.2, s - f)), f]
   }
   watchEnd(el, k) {
-    const near = (t) => { const d = el.duration; return isFinite(d) && d > 0 && t >= d - this.lead(el) }
+    const near = (t) => {
+      if (el._restarting && performance.now() - el._restarting < 350) return false
+      const d = el.duration
+      return isFinite(d) && d > 0 && t >= d - this.lead(el, k)
+    }
     if (!el._tu) { el._tu = true; el.addEventListener('timeupdate', () => { if (this.cur() === k && !el.paused && near(el.currentTime)) this.clipEnd(k) }) }
     if (!el.requestVideoFrameCallback || el._rv) return
     const cb = (now, md) => {
@@ -1999,7 +2044,7 @@ class Component extends DCLogic {
     }
     el.muted = !this.st().loud
     if (wait && el === wait.on) { if (wait.el !== el) { wait.el.pause(); wait.el.style.opacity = '0' } this.playIf(el, true); this.watchEnd(el, k); return }
-    if (el === old) { try { el.currentTime = 0 } catch (e) {} this.playIf(el, true); this.watchEnd(el, k); return }
+    if (el === old) { el._restarting = performance.now(); try { el.currentTime = 0 } catch (e) {} this.playIf(el, true); this.watchEnd(el, k); return }
     if (el.currentTime > 0.05) { try { el.currentTime = 0 } catch (e) {} }
     const source = this._urls
     this.clipAll().filter(v => v !== old && v !== el).forEach(v => { v.pause(); v.style.opacity = '0' })
