@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1225g"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225g">
+<script src="../assets/hyl-v20/scenes.js?v=1225h"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225h">
 </head>
 <body>
 <x-dc>
@@ -1589,7 +1589,7 @@ class Component extends DCLogic {
     const w = this.clipEl('write')
     if (!w) { this.stop('cr'); this.timers().cr = setTimeout(() => this.clipsReady(), 200); return }
     const source = this._urls
-    const go = () => { if (source !== this._urls || this._vready) return; this.armIdle(); this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.after(); (this._postReady || []).splice(0).forEach((f) => f()) }
+    const go = () => { if (source !== this._urls || this._vready) return; this.armIdle(); this._vready = true; this._cur = 'write'; this._lp = 1; this.showLoad(); this.after(); (this._postReady || []).splice(0).forEach((f) => f()); this.planFirst() }
     if (!this.has('write') || w.readyState >= 3) go()
     else { w.addEventListener('canplaythrough', go, { once: true }); w.addEventListener('loadeddata', () => setTimeout(go, 300), { once: true }); setTimeout(go, 4000) }
   }
@@ -1872,6 +1872,12 @@ class Component extends DCLogic {
     this.planIdle()
     this.stop('ps')
     this.timers().ps = setTimeout(() => this.planShow(), 450 + this.pre() * 1000)
+  }
+  // 一进场景先放的那条（scenes.js 的 first），放完回默认待机。不是回应谁，不弹「任务完成」那类气泡
+  planFirst() {
+    const k = this.plan() && this.scenes()[window.__desk].first
+    if (!k || !this.has(k)) return
+    this.planGo(k); this.stop('rs')
   }
   planLog(k) { (this._plog = this._plog || []).push(this.base(k)); if (this._plog.length > 60) this._plog.shift() }
   planIdle() {
