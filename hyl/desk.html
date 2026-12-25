@@ -12,7 +12,7 @@
 <title>CATO 小屋 · 场景联动</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#201d26;color:#f3eef2;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html,body{margin:0;width:100%;height:100%;height:100vh;background:#201d26;color:#f3eef2;font:14px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 html,body{height:100dvh;touch-action:manipulation}
 body{display:flex;overflow:hidden}
 main{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -90,7 +90,7 @@ const touch = matchMedia('(pointer:coarse)').matches
 const root = document.documentElement, gap = () => root.classList.contains('menu') ? 24 : 0
 // 手机竖着打开时画面铺满屏幕：宽度撑满，高度跟着浏览器露出来的地方走；电脑、横屏、开着菜单时整块画面按比例放进去
 function fit() {
-  const w = main.clientWidth, h = main.clientHeight, fill = touch && !gap() && w < h, H = fill ? Math.max(560, h / w * 390) : 848
+  const w = main.clientWidth, h = main.clientHeight, fill = !gap() && w < h, H = fill ? Math.max(560, h / w * 390) : 848
   frame.style.setProperty('--h', H + 'px')
   frame.style.setProperty('--scale', Math.min((w - gap()) / 390, (h - gap()) / H))
   try { frame.contentDocument.documentElement.toggleAttribute('data-fill', fill); cat().planFit() } catch (e) {}
@@ -117,20 +117,42 @@ function key(e) {
 $('#full').onclick = full; $('#hide').onclick = () => menu(false)
 addEventListener('keydown', key)
 main.addEventListener('pointerdown', e => tap(e.clientY < innerHeight * .15))
-// 安卓手机：第一次点画面就进全屏。iPhone 的浏览器不让网页收起上下栏，要「添加到主屏幕」
+// 安卓手机：第一次点画面就进全屏（微信 <web-view> 下禁用自动全屏，避免闪烁或提示）。
+const inWeChat = /MicroMessenger/i.test(navigator.userAgent) || window.__wxjs_environment === 'miniprogram'
 const app = matchMedia('(display-mode:standalone)').matches || navigator.standalone, canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen)
-let first = touch && canFull && !app
+let first = touch && canFull && !app && !inWeChat
 function firstTap(e) { if (!first || root.classList.contains('menu') || e.clientY < 120) return;   // 顶部留给「连点三下」
   first = false; if (!document.fullscreenElement) (root.requestFullscreen || root.webkitRequestFullscreen).call(root)?.catch?.(() => {}) }
 main.addEventListener('click', firstTap)
+function wakeVideo() {
+  try { frame.contentWindow?.__wakeCatVideo?.() } catch (e) {}
+}
+function fireWeChatAutoplay() {
+  try {
+    if (window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === 'function') {
+      window.WeixinJSBridge.invoke('getNetworkType', {}, wakeVideo)
+    }
+  } catch (e) {}
+  wakeVideo()
+}
+if (typeof window.WeixinJSBridge === 'object') fireWeChatAutoplay()
+else document.addEventListener('WeixinJSBridgeReady', fireWeChatAutoplay, false)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { fit(); fireWeChatAutoplay() } })
+addEventListener('pageshow', () => { fit(); fireWeChatAutoplay() })
+addEventListener('orientationchange', () => setTimeout(fit, 120))
+window.visualViewport?.addEventListener('resize', fit)
+main.addEventListener('touchstart', wakeVideo, { passive: true })
+main.addEventListener('pointerdown', wakeVideo, { passive: true })
 frame.addEventListener('load', () => {
   const d = frame.contentDocument
-  fit(); d.addEventListener('click', firstTap, true)
+  fit(); setTimeout(fit, 120); fireWeChatAutoplay()
+  d.addEventListener('click', firstTap, true)
   d.documentElement.style.touchAction = 'manipulation'
   d.addEventListener('keydown', key)
   d.addEventListener('pointerdown', e => tap(e.clientY < 120 && !e.target.closest('button')), true)
 })
-menu(!touch); addEventListener('resize', fit)
+const qs = new URLSearchParams(location.search)
+menu(qs.has('menu') ? qs.get('menu') === '1' : !touch); addEventListener('resize', fit)
 function lists(k) {
   const S = SET[k], box = $('#lists')
   if (!S || box.dataset.of === k) return
@@ -144,17 +166,32 @@ function lists(k) {
 }
 // 换场景。书桌、阁楼以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
 const SCENE = { desk: '书桌', kitchen: '厨房', loft: '阁楼', bath: '浴室', chef: '面包房', crib: '婴儿床', read: '窗边看书', office: '工位' }
+function resolveScene(v) {
+  if (!v) return 'desk'
+  const raw = v.trim(), low = raw.toLowerCase()
+  if (Object.hasOwn(SCENE, low)) return low
+  const hit = Object.entries(SCENE).find(([, label]) => label === raw)
+  return hit ? hit[0] : 'desk'
+}
+function syncUrl(k) {
+  try {
+    const u = new URL(location.href)
+    if (u.searchParams.get('scene') !== k) { u.searchParams.set('scene', k); history.replaceState(null, '', u) }
+  } catch (e) {}
+}
 Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
-let want = 'desk'
+const initScene = resolveScene(qs.get('scene'))
+let want = initScene
 function go(k) {
   const c = cat()
   if (!c || k === want) return
-  want = k; quiet()
+  want = k; quiet(); syncUrl(k)
   if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1225e&scene=' + k
 }
 function quiet() {
   const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
   lists(want)
+  if (SCENE[want]) document.title = 'CATO 小屋 · ' + SCENE[want]
   frame.inert = q; root.classList.toggle('quiet', q)
   document.querySelectorAll('[data-scene]').forEach(b => { b.classList.toggle('on', b.dataset.scene === want); b.setAttribute('aria-pressed', b.dataset.scene === want) })
 }
@@ -178,21 +215,21 @@ document.addEventListener('click', e => {
   else if (f === 'all') { c.planClear(); c.planPush(...Object.values(SET[now].list).flat()) }
   else if (f === 'clear') c.planClear()
 })
-let seen = null, now = 'desk'
+let seen = null, now = initScene
 setInterval(() => {
   const c = cat(), s = c && c._vready && c.plan() ? c.planState() : null
   document.querySelectorAll('[data-k],[data-flow]').forEach(b => { b.disabled = !s })
   const at = c && !c._ov?.querySelector('.sp') ? frame.contentWindow.__desk : now   // 画面里自己换了场景，菜单跟着变
-  if (at !== now) { now = at; if (want !== at) { want = at; quiet() } }
+  if (at !== now) { now = at; if (want !== at) { want = at; quiet(); syncUrl(at) } }
   if (!s) { $('#cur').textContent = c && !c.plan() ? '这个场景还没有视频' : '读取视频中 ' + Math.round((c && c._lp || 0) * 100) + '%'; $('#nxt').textContent = ''; return }
-  if (seen !== c) { if (!seen && !root.classList.contains('menu')) tip(touch ? (canFull || app ? '连点画面顶部三下，打开菜单' : '点分享，选「添加到主屏幕」，打开就是全屏。连点画面顶部三下是菜单') : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000); seen = c; opts() }
+  if (seen !== c) { if (!seen && !root.classList.contains('menu') && qs.get('tip') !== '0') tip(touch ? (canFull || app ? '连点画面顶部三下，打开菜单' : '点分享，选「添加到主屏幕」，打开就是全屏。连点画面顶部三下是菜单') : '按 M 或连点画面顶部三下，打开菜单；按 F 全屏', 5000); seen = c; opts(); fireWeChatAutoplay() }
   $('#cur').textContent = (SCENE[want] || '') + ' · ' + nameOf(s.cur)
   const v = c.clipEl(c.cur()), n = s.queue[0]
   $('#bar').style.width = v && v.duration ? 100 * v.currentTime / v.duration + '%' : 0
   $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
   document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
 }, 150)
-frame.src = 'Cab2HomeV20.dc.html?v=1225e&scene=desk'
+frame.src = 'Cab2HomeV20.dc.html?v=1225e&scene=' + initScene
 </script>
 </body>
 </html>

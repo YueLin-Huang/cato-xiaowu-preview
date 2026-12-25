@@ -572,7 +572,7 @@ html.dk-night .h2-vids video{visibility:hidden}
 <div class="h2 {{cls}}">
 <div class="{{pgHome}}">
 <div class="h2-poster"></div>
-<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><div class="h2-vids"><video ref="{{refCW}}" class="h2-vid h2-clip" muted="" playsinline="" preload="auto" aria-label="猫猫小屋场景"></video><video ref="{{refCD}}" class="h2-vid h2-clip" muted="" playsinline="" preload="auto" aria-hidden="true"></video><video ref="{{refCT}}" class="h2-vid h2-clip" muted="" playsinline="" preload="auto" aria-hidden="true"></video><video ref="{{refThink}}" class="h2-vid h2-clip" muted="" playsinline="" preload="auto" aria-hidden="true"></video><video ref="{{refCB}}" class="h2-vid h2-clip" muted="" playsinline="" preload="auto" aria-hidden="true"></video></div></sc-if>
+<sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><div class="h2-vids"><video ref="{{refCW}}" class="h2-vid h2-clip" autoplay="" muted="" playsinline="" webkit-playsinline="" x5-playsinline="true" x5-video-player-type="h5-page" preload="auto" aria-label="猫猫小屋场景"></video><video ref="{{refCD}}" class="h2-vid h2-clip" muted="" playsinline="" webkit-playsinline="" x5-playsinline="true" x5-video-player-type="h5-page" preload="auto" aria-hidden="true"></video><video ref="{{refCT}}" class="h2-vid h2-clip" muted="" playsinline="" webkit-playsinline="" x5-playsinline="true" x5-video-player-type="h5-page" preload="auto" aria-hidden="true"></video><video ref="{{refThink}}" class="h2-vid h2-clip" muted="" playsinline="" webkit-playsinline="" x5-playsinline="true" x5-video-player-type="h5-page" preload="auto" aria-hidden="true"></video><video ref="{{refCB}}" class="h2-vid h2-clip" muted="" playsinline="" webkit-playsinline="" x5-playsinline="true" x5-video-player-type="h5-page" preload="auto" aria-hidden="true"></video></div></sc-if>
 <sc-if value="{{live}}" hint-placeholder-val="{{ false }}"><div class="h2-load" ref="{{refLoad}}" aria-live="polite"><b><i></i></b><span>咪正在准备 0%</span></div></sc-if>
 <div class="h2-dusk-t"></div>
 <div class="h2-dusk-b"></div>
@@ -721,8 +721,29 @@ class Component extends DCLogic {
 
   playIf(v, yes) {
     if (!v) return
-    if (yes) { if (v.paused) { try { const r = v.play(); if (r && r.catch) r.catch(() => {}) } catch (e) {} } }
-    else if (!v.paused) v.pause()
+    if (yes) {
+      if (v.paused) {
+        const retry = () => {
+          try {
+            v.muted = true
+            const q = v.play()
+            if (q && q.catch) q.catch(() => {})
+          } catch (e) {}
+        }
+        try {
+          const r = v.play()
+          if (r && r.catch) {
+            r.catch(() => {
+              const bridge = window.WeixinJSBridge || (window.parent && window.parent.WeixinJSBridge)
+              if (bridge && typeof bridge.invoke === 'function') {
+                try { bridge.invoke('getNetworkType', {}, retry); return } catch (e) {}
+              }
+              retry()
+            })
+          }
+        } catch (e) {}
+      }
+    } else if (!v.paused) v.pause()
   }
 
   // ---------- 预置的内容：本子里的事、对话里的话（示范数据） ----------
@@ -1514,10 +1535,12 @@ class Component extends DCLogic {
     if (!el || el._ready) return
     el._ready = true
     el.muted = true; el.defaultMuted = true; el.loop = false; el.playsInline = true
-    el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
+    el.setAttribute('muted', ''); el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '')
+    el.setAttribute('x5-playsinline', 'true'); el.setAttribute('x5-video-player-type', 'h5-page')
+    if (k === 'write') { el.autoplay = true; el.setAttribute('autoplay', '') }
     el.preload = 'auto'
     el.style.transitionDuration = this.xf() + 's'
-    if (k === 'write') { el.poster = (this.scenes()[window.__desk] || this.scenes().wood).p; el.style.opacity = this.clipSrc().write ? '1' : '0'; el.style.zIndex = '1' }
+    if (k === 'write') { el.poster = (this.scenes()[window.__desk] || this.scenes().desk || this.scenes().loft || this.scenes().wood).p; el.style.opacity = this.clipSrc().write ? '1' : '0'; el.style.zIndex = '1' }
     // 这种格式放不了，换成 hevc 那份再试一次。有的浏览器不报错，只有声音没有画面，也算放不了
     const swap = () => {
       const U = this._urls, alt = this.plan() && el._alt !== U && window.hylPreview.alt(this.clipSrc()[k])
@@ -2049,12 +2072,12 @@ class Component extends DCLogic {
     if (to === 'focus' && from !== 'focus') this.focusEnter()
   }
 
-  // 小屋视频的显示方式：铺满屏幕（左右裁一点）或完整画面（上下垫模糊）；长按「日程本」切换，记在这台手机上
+  // 小屋视频的显示方式：默认铺满屏幕（左右裁一点）；长按「日程本」切回完整画面（上下垫模糊），记在这台手机上
   fitFull() {
     const f = this.st().fit
     if (f) return f === 'full'
-    try { const v = localStorage.getItem('hyl-fit-' + window.__desk); if (v) return v === 'full' } catch (e) {}
-    return window.__desk !== 'white'
+    try { const v = localStorage.getItem('hyl-fit-fill-' + window.__desk); if (v) return v === 'full' } catch (e) {}
+    return false
   }
   setNav(el) {
     if (!el || el._lp) return
@@ -2090,7 +2113,7 @@ class Component extends DCLogic {
       t = setTimeout(() => {
         this._lpBook = true
         const full = !this.fitFull()
-        try { localStorage.setItem('hyl-fit-' + window.__desk, full ? 'full' : 'fill') } catch (e) {}
+        try { localStorage.setItem('hyl-fit-fill-' + window.__desk, full ? 'full' : 'fill') } catch (e) {}
         this.setState({ fit: full ? 'full' : 'fill' })
         this.toast(full ? '小屋：完整画面' : '小屋：铺满屏幕')
         try { navigator.vibrate && navigator.vibrate(12) } catch (e) {}
@@ -2873,6 +2896,35 @@ html.nb-on .h2-ni:not(.nb-ni){opacity:.7}
   document.addEventListener('click',function(e){if(!hit(e))return;e.stopPropagation();e.preventDefault()
     var f=document.querySelector('.pg-nb iframe');try{f&&f.contentWindow.postMessage({cab:'nbNew'},'*')}catch(er){}},true)
   window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.cab==='nbRd')H.classList.toggle('nb-rd',!!d.on)})
+})()
+</script>
+<script>
+/* 微信 <web-view> 自动播放兜底：WeixinJSBridgeReady + getNetworkType + 切回前台恢复播放 */
+(function(){
+  function wake(){
+    try{
+      var c=window.__cat
+      if(!c||!c._vready||c.isStill())return
+      var v=c.clipEl(c.cur())
+      if(!v||!v.paused||!c.has(c.cur()))return
+      v.muted=!c.st().loud
+      var r=v.play()
+      if(r&&r.catch)r.catch(function(){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})})
+    }catch(e){}
+  }
+  function trigger(){
+    try{
+      var b=window.WeixinJSBridge||(window.parent&&window.parent.WeixinJSBridge)
+      if(b&&typeof b.invoke==='function'){b.invoke('getNetworkType',{},wake);return}
+    }catch(e){}
+    wake()
+  }
+  window.__wakeCatVideo=wake
+  if(typeof window.WeixinJSBridge==='object')trigger()
+  else document.addEventListener('WeixinJSBridgeReady',trigger,false)
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)trigger()})
+  window.addEventListener('pageshow',trigger)
+  document.addEventListener('touchstart',wake,{passive:true})
 })()
 </script>
 </body>
