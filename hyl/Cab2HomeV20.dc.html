@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1224c"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1224c">
+<script src="../assets/hyl-v20/scenes.js?v=1225a"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225a">
 </head>
 <body>
 <x-dc>
@@ -1676,7 +1676,7 @@ class Component extends DCLogic {
       if (on !== this._nt?.classList.contains('on')) this.noteShow(on)
     }, 80)
   }
-  // 画面大小不一样的几条，显示时对齐到 01
+  // 有些成片横、纵放大得不一样（看着像被拉伸），显示时按 fix 校正回 01：[横向比例, 纵向比例, 横移, 纵移]，按 1080×1920 算
   planFit() {
     const fix = this.scenes()[window.__desk].fix || {}, at = this.scenes()[window.__desk].note, w0 = this.clipEl('write')
     if (this._nt && at && w0) {
@@ -1690,15 +1690,23 @@ class Component extends DCLogic {
     Object.keys(this.clips()).forEach((k) => {
       const v = this.clipEl(k), m = this.plan() && this.planOpt().fix && fix[this.base(k)]
       if (!v) return
-      // 缩小的会在右边、下边露出一条底图，边缘渐隐就看不出接缝
-      const g = m && m[0] < 1 ? 'linear-gradient(to left,transparent,#000 36px),' + (this.fitFull() ? 'linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)' : 'linear-gradient(to top,transparent,#000 36px)') : ''
+      // 缩小的会在边上露出一条底图，露出 2 像素以上的那边渐隐，就看不出接缝
+      const G = [], full = this.fitFull(), edge = (to) => G.push('linear-gradient(to ' + to + ',transparent,#000 36px)')
+      if (m) {
+        if (m[2] > 2) edge('right')
+        if (1080 * m[0] + m[2] < 1078) edge('left')
+        const top = m[3] > 2, bot = 1920 * m[1] + m[3] < 1918
+        if (full && (G.length || top || bot)) G.push('linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)')
+        else { if (top) edge('bottom'); if (bot) edge('top') }
+      }
+      const g = G.join(',')
       v.style.webkitMaskImage = v.style.maskImage = g
-      v.style.webkitMaskComposite = g && 'source-in'; v.style.maskComposite = g && 'intersect'
+      v.style.webkitMaskComposite = G.length > 1 ? 'source-in' : ''; v.style.maskComposite = G.length > 1 ? 'intersect' : ''
       if (!m) { v.style.transform = ''; return }
       const w = v.offsetWidth, h = v.offsetHeight, c = Math.max(w / 1080, h / 1920)
-      const ox = this.fitFull() ? 0 : (w - 1080 * c) * .6, oy = this.fitFull() ? 0 : (h - 1920 * c) * .5
+      const ox = full ? 0 : (w - 1080 * c) * .6, oy = full ? 0 : (h - 1920 * c) * .5
       v.style.transformOrigin = '0 0'
-      v.style.transform = 'matrix(' + [m[0], 0, 0, m[0], ox * (1 - m[0]) + m[1] * c, oy * (1 - m[0]) + m[2] * c].join(',') + ')'
+      v.style.transform = 'matrix(' + [m[0], 0, 0, m[1], ox * (1 - m[0]) + m[2] * c, oy * (1 - m[1]) + m[3] * c].join(',') + ')'
     })
   }
   pick(list, last) { const L = list.filter((k) => k !== last && this.has(k)); return L[Math.floor(Math.random() * L.length)] || list[0] }
