@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1225b"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225b">
+<script src="../assets/hyl-v20/scenes.js?v=1225c"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1225c">
 </head>
 <body>
 <x-dc>
@@ -1937,6 +1937,13 @@ class Component extends DCLogic {
   lead(el) { return Math.max(0.06, Math.min(this.xf() + this.pre(), (el.duration || 0) / 3)) }
   // AI 视频开头几帧常常不动：下一段先在看不见时播 0.2 秒，再开始淡入，画面一露出来就是动的
   pre() { return this.plan() ? .2 : 0 }
+  // 每条开头能静止多久不一样（scenes.js 的 still）：趁猫还没动就淡完，免得手已经伸出去了还叠着上一段，看着像残影。返回 [先藏着播几秒, 淡入几秒]
+  enter(k) {
+    const s = (this.scenes()[window.__desk].still || {})[this.base(k)]
+    if (s == null || this.query('fade')) return [this.pre(), this._cut || this.xf()]
+    const f = Math.max(.08, Math.min(.2, s))
+    return [Math.max(0, Math.min(.2, s - f)), f]
+  }
   watchEnd(el, k) {
     const near = (t) => { const d = el.duration; return isFinite(d) && d > 0 && t >= d - this.lead(el) }
     if (!el._tu) { el._tu = true; el.addEventListener('timeupdate', () => { if (this.cur() === k && !el.paused && near(el.currentTime)) this.clipEnd(k) }) }
@@ -1949,7 +1956,7 @@ class Component extends DCLogic {
     }
     el._rv = el.requestVideoFrameCallback(cb)
   }
-  // 换到下一段：放在最上面，从头开始放，动起来以后用 0.5 秒淡入；
+  // 换到下一段：放在最上面，从头开始放，再淡入，时长看 enter；
   // 当前这段在底下继续放到结尾，淡完以后停下、倒回开头，下次用时第一帧是现成的。
   goClip(k) {
     const el = this.clipEl(k), wait = this._wait   // wait：上一次换段还没露出来，屏幕上仍是再前面那段
@@ -1970,13 +1977,13 @@ class Component extends DCLogic {
     if (el.currentTime > 0.05) { try { el.currentTime = 0 } catch (e) {} }
     const source = this._urls
     this.clipAll().filter(v => v !== old && v !== el).forEach(v => { v.pause(); v.style.opacity = '0' })
-    const f = this._cut || this.xf()
+    const [pre, f] = this.enter(k)
     this._z = (this._z || 1) + 1
     el.style.transitionDuration = f + 's'
     el.style.opacity = '0'
     el.style.zIndex = String(this._z)
     let shown = false
-    const mine = this._wait = { el, on: old }, pre = this.pre(), t0 = performance.now()
+    const mine = this._wait = { el, on: old }, t0 = performance.now()
     const show = () => {
       if (shown || this._wait !== mine || this.cur() !== k || source !== this._urls) return
       const left = pre - el.currentTime
