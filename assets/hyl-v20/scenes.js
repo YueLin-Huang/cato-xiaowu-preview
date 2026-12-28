@@ -99,12 +99,14 @@
     },
     kitchen: {
       ...idle('kitchen', '喝水咪', .52, .42, '?v=3'),
+      p: '../assets/hyl-idle/kitchen.webp?v=4', s: '../assets/hyl-idle/kitchen-s.webp?v=4',
       quiet: false,
       v: kitchenClips(),
       // n12 犯懒是特殊行为，不会自己出现，只在菜单里点
       plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
-      // 每次进来先倒一次牛奶，再接待机；倒牛奶只当开场，不在随机回应里
-      first: 'n08',
+      // 每次进来先倒一次牛奶，再接待机；倒牛奶只当开场，不在随机回应里。
+      // 从 0.22 秒放起：再往前杯里还是拉花。封面就是这一帧按 fix 对齐后的画面，换片要连封面一起换；咪一开场就动，封面淡出（fade，秒）要短，不然有重影
+      first: ['n08', .22], fade: .12,
       // 通知条左下角的尖角对着烤面包机，让开弹起来的吐司；写法同阁楼
       note: [470, 455, 'up'],
       lines,

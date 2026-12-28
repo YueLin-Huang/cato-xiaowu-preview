@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1228c"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1228c">
+<script src="../assets/hyl-v20/scenes.js?v=1228d"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1228d">
 </head>
 <body>
 <x-dc>
@@ -1369,10 +1369,13 @@ class Component extends DCLogic {
         if (n !== this._sw) return
         let gone = false
         const off = () => { if (gone) return; gone = true; document.querySelectorAll('.h2-poster.xs').forEach((x) => { x.classList.remove('on'); setTimeout(() => x.remove(), 650) }) }
+        if (S.fade) c.style.transitionDuration = S.fade + 's'
         if (!S.v.write || !w) { off(); return }
         const v = this.clipEl(this.cur()) || w
         v.muted = !this.st().loud
-        v.addEventListener('timeupdate', off, { once: true })
+        // 开场那条还没露出来就先不撤封面，免得露出底下的待机
+        const seen = () => { if (!gone && v !== w && v.style.opacity !== '1') return; v.removeEventListener('timeupdate', seen); off() }
+        v.addEventListener('timeupdate', seen)
         setTimeout(off, 2500)
         try { const r = v.play(); if (r && r.catch) r.catch(() => { v.muted = true; const q = v.play(); if (q && q.catch) q.catch(() => {}) }) } catch (e) {}
       })
