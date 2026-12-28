@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1228f"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1228f">
+<script src="../assets/hyl-v20/scenes.js?v=1228g"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1228g">
 </head>
 <body>
 <x-dc>
@@ -1774,7 +1774,7 @@ class Component extends DCLogic {
   // 算一条最快回到原位的路，一跳一跳走；没有近路就等这条放完
   planHome(wait) {
     const S = this.scenes()[window.__desk], c = this.base(this.cur()), v = this.clipEl(this.cur())
-    const H = S.home[c] || [], J = (S.hops || {})[c] || [], end = (v.duration || 0) - this.lead(v)
+    const H = S.home[c] || [], J = (S.hops || {})[c] || [], end = (v.duration || 0) - this.lead(v, c)
     const way = (t, need, n, rest = 0) => {   // rest：刚跳完，等淡入结束才能再换
       let best = [end - t, null]
       H.forEach(([a, b]) => { const x = Math.max(t + rest, a); if (x <= b && x - t < best[0]) best = [x - t, { cut: x }] })
@@ -2016,7 +2016,8 @@ class Component extends DCLogic {
     else this.goClip('write')
   }
   // 每放出一帧看一眼：离结尾还剩「淡入淡出的时长」时就开始换下一段，两段叠着放
-  lead(el) { return Math.max(0.06, Math.min(this.xf() + this.pre(), (el.duration || 0) / 3)) }
+  // scenes.js 的 tail：有几条咪到最后一刻才站定，离结尾这么多秒再换，不然咪还没落稳就叠上下一段，看着是重影
+  lead(el, k) { const t = this.query('fade') ? null : (this.scenes()[window.__desk]?.tail || {})[this.base(k)]; return Math.max(0.06, Math.min(t ?? this.xf() + this.pre(), (el.duration || 0) / 3)) }
   // AI 视频开头几帧常常不动：下一段先在看不见时播 0.2 秒，再开始淡入，画面一露出来就是动的
   pre() { return this.plan() ? .2 : 0 }
   // 每条开头能静止多久不一样（scenes.js 的 still）：趁猫还没动就淡完，免得手已经伸出去了还叠着上一段，看着像残影。返回 [先藏着播几秒, 淡入几秒]
@@ -2029,7 +2030,7 @@ class Component extends DCLogic {
     return [Math.max(0, Math.min(.2, s - f)), f]
   }
   watchEnd(el, k) {
-    const near = (t) => { const d = el.duration; return isFinite(d) && d > 0 && t >= d - this.lead(el) }
+    const near = (t) => { const d = el.duration; return isFinite(d) && d > 0 && t >= d - this.lead(el, k) }
     if (!el._tu) { el._tu = true; el.addEventListener('timeupdate', () => { if (this.cur() === k && !el.paused && near(el.currentTime)) this.clipEnd(k) }) }
     if (!el.requestVideoFrameCallback || el._rv) return
     const cb = (now, md) => {
