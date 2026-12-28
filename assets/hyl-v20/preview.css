@@ -42,3 +42,5 @@ html[data-quiet] .h2-bubs,html[data-quiet] .desk-note,html[data-quiet] .desk-mar
 
 /* 阁楼的猫小一点、低一点，气泡往下挪，离猫近些 */
 html[data-room=loft] .h2-bubs{margin-bottom:-24px}
+/* 厨房的猫站在凳子上，气泡往上挪，别压住发条 */
+html[data-room=kitchen] .h2-bubs{margin-bottom:26px}
