@@ -9,10 +9,11 @@
   const codec = new URLSearchParams(location.search).get('codec') || (can('av01.0.08M.10') ? 'av1' : 'hevc')
   // 12-25 色调照 01 校过、背景降过噪，带版本号免得放缓存里的旧片
   // 带 ~ 的是同一条的第二份，自己接自己时也能叠着淡入淡出
+  // 11 彩色卡纸 12-29 停用：不载入、不随机，菜单里灰着；片子还在，要恢复就加回这里、plan.reply，并去掉 desk.html 的 off
   function deskClips() {
     const v = {}, f = n => '../assets/hyl-desk-r02/' + codec + '/' + n + '.mp4' + '?v=3'
     v.write = v['write~'] = f('01')
-    ;['02','03','04','05','06','07','08','09','10','11','12','14','15','16','17','18'].forEach(n => { v['n' + n] = f(n) })
+    ;['02','03','04','05','06','07','08','09','10','12','14','15','16','17','18'].forEach(n => { v['n' + n] = f(n) })
     v['n07~'] = f('07'); v['n16~'] = f('16')
     return v
   }
@@ -66,6 +67,14 @@
     v['n07~'] = f('07'); v['n15~'] = f('15')
     return v
   }
+  // 浴室：编号是《动画交互》浴室分表的行号，write 是 01 默认待机
+  function bathClips() {
+    const v = {}, f = n => '../assets/hyl-bath-r01/' + codec + '/' + n + '.mp4?v=1'
+    v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/bath.mp4?v=3'
+    ;['02','03','04','05','06','07','08','09','10','11','12','13','14','15','16'].forEach(n => { v['n' + n] = f(n) })
+    v['n07~'] = f('07'); v['n14~'] = f('14')
+    return v
+  }
   // 预览页点「收到消息」「发一条消息」时随机用一句
   const lines = ['明天下午三点提醒我交报告', '中午12点提醒我吃饭', '周五晚上七点和小林吃火锅', '明天记得买牛奶', '小咪我喝水了', '好累呀', '打车花了23元', '小咪在吗']
   // 目前只有默认待机的场景：循环待机，界面点了没反应。补了别的视频后，照书桌那样写 plan 并去掉 quiet
@@ -80,7 +89,7 @@
       p: '../assets/hyl-desk-r02/poster.webp?v=3', s: '../assets/hyl-desk-r02/poster-s.webp?v=3',
       v: deskClips(),
       // 《动画交互》书桌分表：编号就是表里的行号，write 是 01 默认待机
-      plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11','n12'], nag: 'n14', due: 'n15', empty: 'n16', leave: 'n17', back: 'n18' },
+      plan: { idle: ['n08','n03','n04','n05','n02'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n12'], nag: 'n14', due: 'n15', empty: 'n16', leave: 'n17', back: 'n18' },
       // 每次进书桌先敲一遍键盘
       first: 'n08',
       // 收到消息的通知条：左上角放在画面哪里（1080×1920 的像素）
@@ -111,7 +120,7 @@
       quiet: false,
       v: loftClips(),
       // n11 睡大觉是特殊行为，进场时放后半段（first），整条只能在菜单里点
-      plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n08','n09','n10'], nag: 'n12', due: 'n13', empty: 'n14', leave: 'n15', back: 'n16' },
+      plan: { idle: ['n03','n04','n05','n02'], type: 'n06', think: 'n07', reply: ['n08','n09','n10'], nag: 'n12', due: 'n13', empty: 'n14', leave: 'n15', back: 'n16' },
       // 通知条左下角的尖角对着床头的闹钟；'up' 表示给的是左下角，往上长
       note: [330, 742, 'up'],
       // 收到消息时猫耳旁的两道提示线：[x, y, 第几秒出现, 第几秒收起]
@@ -137,7 +146,7 @@
       quiet: false,
       v: kitchenClips(),
       // n12 犯懒是特殊行为，不会自己出现，只在菜单里点
-      plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
+      plan: { idle: ['n05','n03','n04','n02'], type: 'n06', think: 'n07', reply: ['n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
       // 每次进来先倒一次牛奶，再接待机；倒牛奶只当开场，不在随机回应里。
       // 从 0.22 秒放起：再往前杯里还是拉花。封面就是这一帧按 fix 对齐后的画面，换片要连封面一起换；咪一开场就动，封面淡出（fade，秒）要短，不然有重影
       first: ['n08', .22], fade: .12,
@@ -158,13 +167,12 @@
       // 画面大小对齐待机，写法同书桌
       fix: { n02: [1.0001,1.0011,-0.2,-0.9], n03: [1.0003,1.0072,-0.1,-7], n04: [1.0318,1.0205,0.5,-2.2], n05: [1.0005,1.01,-0.2,-9.9], n06: [1.0004,1.0123,-0.2,-11.8], n07: [0.9998,1.0051,0.2,-4.9], n08: [0.9998,0.9975,0.2,2.7], n09: [1,1.0021,-0.2,-2.4], n10: [1.0045,1.0097,-1.5,0.5], n11: [1.0003,1.0031,-0.2,-2.8], n12: [0.9998,1.005,0.1,-5.1], n13: [1.0041,1.013,-1.6,-12.6], n14: [1,1.0028,-0.1,-2.6], n15: [1.0005,1.0122,-0.4,-11.9], n16: [1.0038,1.0054,-1.3,-5.2], n17: [1.0038,1.0041,-1.4,-3.9] }
     },
-    bath: idle('bath', '洗澡咪', .535, .41, '?v=2'),
     chef: {
       ...idle('chef', '厨师咪', .515, .36, '?v=4'),
       quiet: false,
       v: chefClips(),
       // n12 犯困掉帽子是特殊行为，不会自己出现，只在菜单里点
-      plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
+      plan: { idle: ['n03','n04','n05','n02'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
       // 通知条从烤炉里弹出来：给的是右下角，尖角对着炉门（preview.css 里翻了个面）
       note: [872, 512, 'up'],
       lines,
@@ -190,7 +198,7 @@
       quiet: false,
       v: officeClips(),
       // n11 摸鱼是特殊行为，不会自己出现，只在菜单里点
-      plan: { idle: ['n02','n03','n04'], type: 'n05', think: 'n06', reply: ['n07','n08','n09','n10'], nag: 'n12', due: 'n13', empty: 'n14', leave: 'n15', back: 'n16' },
+      plan: { idle: ['n03','n04','n02'], type: 'n05', think: 'n06', reply: ['n07','n08','n09','n10'], nag: 'n12', due: 'n13', empty: 'n14', leave: 'n15', back: 'n16' },
       // 通知条放在电脑下面、桌子前沿
       note: [205, 1075],
       lines,
@@ -214,7 +222,7 @@
       quiet: false,
       v: readClips(),
       // n12 盖书睡觉是特殊行为，不会自己出现，只在菜单里点
-      plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
+      plan: { idle: ['n03','n04','n05','n02'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
       // 通知条放在咪下面、窗台座箱的木板上
       note: [470, 1120],
       lines,
@@ -238,7 +246,7 @@
       quiet: false,
       v: cribClips(),
       // n12 闹脾气是特殊行为，不会自己出现，只在菜单里点
-      plan: { idle: ['n02','n03','n04','n05'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
+      plan: { idle: ['n03','n04','n05','n02'], type: 'n06', think: 'n07', reply: ['n08','n09','n10','n11'], nag: 'n13', due: 'n14', empty: 'n15', leave: 'n16', back: 'n17' },
       // 消息是小黄鸭叫的：通知条从小黄鸭下面弹出来，尖角在左上（样式见 preview.css）
       note: [330, 1312],
       lines,
@@ -257,6 +265,7 @@
       // 大的缩放已经在降噪时对齐到 01（校色降噪.py 的 RAW），这里只剩一两个像素的微调
       fix: { n07: [1.0004,0.9993,-0.3,1], n17: [1.0011,0.9998,-0.8,0.3] }
     },
+    bath: idle('bath', '洗澡咪', .535, .41, '?v=2'),
     white: { n: '原版演示', x: .55, y: .45, p: '../assets/house2-poster.jpg', s: '../assets/home/white-s.jpg',
       v: {write:'../assets/house2-write-hq.mp4', daze:'../assets/house2-daze-al.mp4', type:'../assets/house2-type2-al.mp4'} }
   }

@@ -68,40 +68,45 @@ select{font:inherit;color:inherit;background:#3a3543;border:0;border-radius:8px;
   </div>
 </aside>
 <script>
-// 每个场景的片段名字和分组，编号就是《动画交互》里那张分表的行号
-const SHARED = { write: '01 默认待机', '@wait': '等回复', '@reply': '随机一个通用回应', '@tap': '点咪的回应' }
+// 每个场景的片段名字和分组，n 后面的编号就是《动画交互》里那张分表的行号，页面上不显示。off：灰着、不能点的
+const SHARED = { write: '默认待机', '@wait': '等回复', '@reply': '随机一个通用回应', '@tap': '点咪的回应' }
 const SET = {
   desk: {
-    name: { n02:'02 望一旁', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 喝水', n06:'06 收到消息', n07:'07 思考中', n08:'08 敲键盘', n09:'09 拖鼠标', n10:'10 拿本子写', n11:'11 彩色卡纸', n12:'12 星星眼', n14:'14 任务催促', n15:'15 提醒到点', n16:'16 空镜', n17:'17 离开', n18:'18 回来' },
-    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11','n12'], 提醒: ['n14','n15'], 离开和回来: ['n17','n16','n18'] }
+    name: { n02:'望一旁', n03:'打瞌睡', n04:'伸懒腰', n05:'喝水', n06:'收到消息', n07:'思考中', n08:'敲键盘', n09:'拖鼠标', n10:'拿本子写', n11:'彩色卡纸', n12:'星星眼', n14:'任务催促', n15:'提醒到点', n16:'空镜', n17:'离开', n18:'回来' },
+    list: { 没人找它: ['n08','n03','n04','n05','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11','n12'], 提醒: ['n14','n15'], 离开和回来: ['n17','n16','n18'] },
+    off: ['n11']
   },
   loft: {
-    name: { n02:'02 望天窗', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 蹭抱枕', n06:'06 收到消息', n07:'07 思考中', n08:'08 拍闹钟', n09:'09 打招呼', n10:'10 打气', n11:'11 睡大觉', n12:'12 任务催促', n13:'13 提醒到点', n14:'14 空镜', n15:'15 离开', n16:'16 回来' },
-    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
+    name: { n02:'望天窗', n03:'打瞌睡', n04:'伸懒腰', n05:'蹭抱枕', n06:'收到消息', n07:'思考中', n08:'拍闹钟', n09:'打招呼', n10:'打气', n11:'睡大觉', n12:'任务催促', n13:'提醒到点', n14:'空镜', n15:'离开', n16:'回来' },
+    list: { 没人找它: ['n03','n04','n05','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
   },
   kitchen: {
-    name: { n02:'02 望窗外', n03:'03 晃一下站稳', n04:'04 伸懒腰', n05:'05 喝咖啡', n06:'06 收到消息', n07:'07 思考中', n08:'08 倒奶', n09:'09 叉腰点头', n10:'10 拍手', n11:'11 打招呼', n12:'12 犯懒', n13:'13 任务催促', n14:'14 提醒到点', n15:'15 空镜', n16:'16 离开', n17:'17 回来' },
-    list: { 开场: ['n08'], 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
+    name: { n02:'望窗外', n03:'晃一下站稳', n04:'伸懒腰', n05:'喝咖啡', n06:'收到消息', n07:'思考中', n08:'倒奶', n09:'叉腰点头', n10:'拍手', n11:'打招呼', n12:'犯懒', n13:'任务催促', n14:'提醒到点', n15:'空镜', n16:'离开', n17:'回来' },
+    list: { 开场: ['n08'], 没人找它: ['n05','n03','n04','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
   },
   chef: {
-    name: { n02:'02 望烤炉', n03:'03 闻面团打喷嚏', n04:'04 伸懒腰', n05:'05 戳面团', n06:'06 收到消息', n07:'07 思考中', n08:'08 拍面团', n09:'09 挥小锅铲', n10:'10 擀面杖', n11:'11 晃正厨师帽', n12:'12 犯困掉帽子', n13:'13 任务催促', n14:'14 提醒到点', n15:'15 空镜', n16:'16 离开', n17:'17 回来' },
-    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
+    name: { n02:'望烤炉', n03:'闻面团打喷嚏', n04:'伸懒腰', n05:'戳面团', n06:'收到消息', n07:'思考中', n08:'拍面团', n09:'挥小锅铲', n10:'擀面杖', n11:'晃正厨师帽', n12:'犯困掉帽子', n13:'任务催促', n14:'提醒到点', n15:'空镜', n16:'离开', n17:'回来' },
+    list: { 没人找它: ['n03','n04','n05','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
   },
   read: {
-    name: { n02:'02 望窗外', n03:'03 打瞌睡眼镜滑落', n04:'04 伸懒腰', n05:'05 看书发笑', n06:'06 收到消息', n07:'07 思考中', n08:'08 翻页点头', n09:'09 举书偷看', n10:'10 星星眼看懂了', n11:'11 推眼镜点头', n12:'12 盖书睡觉', n13:'13 任务催促', n14:'14 提醒到点', n15:'15 空镜', n16:'16 离开', n17:'17 回来' },
-    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
+    name: { n02:'望窗外', n03:'打瞌睡眼镜滑落', n04:'伸懒腰', n05:'看书发笑', n06:'收到消息', n07:'思考中', n08:'翻页点头', n09:'举书偷看', n10:'星星眼看懂了', n11:'推眼镜点头', n12:'盖书睡觉', n13:'任务催促', n14:'提醒到点', n15:'空镜', n16:'离开', n17:'回来' },
+    list: { 没人找它: ['n03','n04','n05','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
   },
   crib: {
-    name: { n02:'02 望星星月亮', n03:'03 打瞌睡惊醒', n04:'04 打小喷嚏', n05:'05 蹭糖果抱枕', n06:'06 收到消息', n07:'07 思考中', n08:'08 左右晃一晃', n09:'09 奶瓶飞来喝奶', n10:'10 戴领带', n11:'11 锅铲变蛋糕', n12:'12 闹脾气', n13:'13 任务催促', n14:'14 提醒到点', n15:'15 空镜', n16:'16 离开', n17:'17 回来' },
-    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
+    name: { n02:'望星星月亮', n03:'打瞌睡惊醒', n04:'打小喷嚏', n05:'蹭糖果抱枕', n06:'收到消息', n07:'思考中', n08:'左右晃一晃', n09:'奶瓶飞来喝奶', n10:'戴领带', n11:'锅铲变蛋糕', n12:'闹脾气', n13:'任务催促', n14:'提醒到点', n15:'空镜', n16:'离开', n17:'回来' },
+    list: { 没人找它: ['n03','n04','n05','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
+  },
+  bath: {
+    name: { n02:'小黄鸭绕一圈', n03:'打瞌睡泡泡胡子', n04:'吹小黄鸭', n05:'站起来喝水', n06:'收到消息', n07:'思考中', n08:'拍泡泡', n09:'得意晃脑袋', n10:'交代小黄鸭', n11:'泡懒澡', n12:'任务催促', n13:'提醒到点', n14:'空镜', n15:'离开', n16:'回来' },
+    list: { 没人找它: ['n03','n04','n05','n02'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
   },
   office: {
-    name: { n02:'02 望窗外', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 收到消息', n06:'06 思考中', n07:'07 叼吐司打字', n08:'08 举吐司欢呼', n09:'09 滑触控板', n10:'10 递吐司', n11:'11 摸鱼', n12:'12 任务催促', n13:'13 提醒到点', n14:'14 空镜', n15:'15 离开', n16:'16 回来' },
-    list: { 没人找它: ['n02','n03','n04'], 消息和思考: ['n05','n06'], 通用回应: ['n07','n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
+    name: { n02:'望窗外', n03:'打瞌睡', n04:'伸懒腰', n05:'收到消息', n06:'思考中', n07:'叼吐司打字', n08:'举吐司欢呼', n09:'滑触控板', n10:'递吐司', n11:'摸鱼', n12:'任务催促', n13:'提醒到点', n14:'空镜', n15:'离开', n16:'回来' },
+    list: { 没人找它: ['n03','n04','n02'], 消息和思考: ['n05','n06'], 通用回应: ['n07','n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
   }
 }
 const nameOf = k => {
-  const p = cat()?.plan() || {}, t = { '@msg': p.type, '@due': p.due, '@nag': p.nag }[k] || k
+  const p = cat()?.plan() || {}, t = { '@msg': p.type, '@due': p.due, '@nag': p.nag }[k] || k.replace('@idle', '')
   return SHARED[t] || (SET[now] || SET.desk).name[t] || t
 }
 const $ = s => document.querySelector(s), frame = $('iframe'), main = $('main')
@@ -158,11 +163,11 @@ function lists(k) {
   Object.entries(S.list).forEach(([t, L]) => {
     const h = document.createElement('h2'), g = document.createElement('div')
     h.textContent = t; g.className = 'g'
-    L.forEach(c => { const b = document.createElement('button'); b.dataset.k = c; b.textContent = S.name[c]; b.disabled = true; g.appendChild(b) })
+    L.forEach(c => { const b = document.createElement('button'); b.dataset.k = t === '没人找它' ? c + '@idle' : c; b.textContent = S.name[c]; b.disabled = true; b.toggleAttribute('data-off', Boolean(S.off?.includes(c))); g.appendChild(b) })
     box.append(h, g)
   })
 }
-// 换场景，名字是咪的名字。书桌、厨房、阁楼、面包房、工位、窗边、婴儿床以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
+// 换场景，名字是咪的名字。只有待机的场景（scenes.js 里 quiet 的）：菜单只留场景，画面里的界面点了也没反应，补了视频再放开
 const SCENE = { desk: '默认咪', kitchen: '喝水咪', chef: '厨师咪', office: '打工咪', read: '读书咪', crib: '宝宝咪', bath: '洗澡咪', loft: '睡觉咪' }
 Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
 let want = 'desk'
@@ -170,7 +175,7 @@ function go(k) {
   const c = cat()
   if (!c || k === want) return
   want = k; quiet()
-  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1229f&scene=' + k
+  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1229g&scene=' + k
 }
 function quiet() {
   const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
@@ -195,13 +200,13 @@ document.addEventListener('click', e => {
   else if (b.dataset.k) c.planPush(b.dataset.k)
   else if (f === 'msg') c.send(c.randLine())
   else if (f === 'trip') { const p = c.plan(); c.planPush(p.leave, p.empty, p.back) }
-  else if (f === 'all') { c.planClear(); c.planPush(...Object.values(SET[now].list).flat()) }
+  else if (f === 'all') { c.planClear(); const had = new Set(); c.planPush(...[...document.querySelectorAll('#lists button:not([data-off])')].map(b => b.dataset.k).filter(k => { const x = k.replace('@idle', ''), y = !had.has(x); had.add(x); return y })) }
   else if (f === 'clear') c.planClear()
 })
 let seen = null, now = 'desk'
 setInterval(() => {
   const c = cat(), s = c && c._vready && c.plan() ? c.planState() : null
-  document.querySelectorAll('[data-k],[data-flow]').forEach(b => { b.disabled = !s })
+  document.querySelectorAll('[data-k],[data-flow]').forEach(b => { b.disabled = !s || b.hasAttribute('data-off') })
   const at = c && !c._ov?.querySelector('.sp') ? frame.contentWindow.__desk : now   // 画面里自己换了场景，菜单跟着变
   if (at !== now) { now = at; if (want !== at) { want = at; quiet() } }
   if (!s) { $('#cur').textContent = c && !c.plan() ? '这个场景还没有视频' : '读取视频中 ' + Math.round((c && c._lp || 0) * 100) + '%'; $('#nxt').textContent = ''; return }
@@ -210,9 +215,9 @@ setInterval(() => {
   const v = c.clipEl(c.cur()), n = s.queue[0]
   $('#bar').style.width = v && v.duration ? 100 * v.currentTime / v.duration + '%' : 0
   $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
-  document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
+  document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur + (s.idle ? '@idle' : '')); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
 }, 150)
-frame.src = 'Cab2HomeV20.dc.html?v=1229f&scene=desk'
+frame.src = 'Cab2HomeV20.dc.html?v=1229g&scene=desk'
 </script>
 </body>
 </html>

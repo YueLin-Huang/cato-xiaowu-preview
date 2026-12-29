@@ -6,8 +6,8 @@
 <script src="../_runtime/react.js"></script>
 <script src="../_runtime/react-dom.js"></script>
 <script src="../_runtime/support.js"></script>
-<script src="../assets/hyl-v20/scenes.js?v=1229f"></script>
-<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1229f">
+<script src="../assets/hyl-v20/scenes.js?v=1229g"></script>
+<link rel="stylesheet" href="../assets/hyl-v20/preview.css?v=1229g">
 </head>
 <body>
 <x-dc>
@@ -1617,7 +1617,7 @@ class Component extends DCLogic {
   base(k) { return String(k).replace('~', '') }
   planOpt() { return this._po || (this._po = { fix: true, reply: true, idle: 30 }) }
   planQ() { return this._pq || (this._pq = []) }
-  planReset() { this.planFlush(); this.stop('cut'); this.stop('rs'); this.stop('nt'); this.noteShow(false); this._note = ''; this._pq = []; this._away = false; this._tapped = false; this._doneN = this.planDone(); this._pending = false; this._lastIdle = ''; this._lastReply = '' }
+  planReset() { this.planFlush(); this.stop('cut'); this.stop('rs'); this.stop('nt'); this.noteShow(false); this._note = ''; this._pq = []; this._away = false; this._tapped = false; this._doneN = this.planDone(); this._pending = false; this._lastIdle = ''; this._idleN = null; this._idling = false; this._lastReply = '' }
   planLoad() {
     const box = document.querySelector('.h2-vids')
     if (!box) return
@@ -1915,18 +1915,20 @@ class Component extends DCLogic {
     if (Q[0] === '@wait') { this.planGo(p.think); return }
     const k = Q.shift()
     if (k === p.type) this._note = this.randLine()   // 单独点「收到消息」：随机一句
+    if (k.endsWith('@idle')) { this.planGo(k.slice(0, -5), true); return }
     if (k !== '@reply' && k !== '@tap') { this.planGo({ '@due': p.due, '@nag': p.nag, '@msg': p.type }[k] || k); return }
     this.planGo(this._lastReply = this.pick(p.reply, this._lastReply))
     this._tapped = k === '@tap'
   }
-  planGo(k) {
+  planGo(k, idle) {   // idle：没人找它时自己做的，不是回应谁，不弹「任务完成」那类气泡
+    this._idling = Boolean(idle)
     if (!this.has(k)) k = this._away ? this.plan().empty : 'write'
     if (k === this.cur() && this.has(k + '~')) k += '~'
     this._tapped = false
     this.stop('cut')
     this.planLog(k)
     this.goClip(k)
-    this.planSpeak(k)
+    if (idle) this.stop('rs'); else this.planSpeak(k)
     this.planNote(k)
     if (this.base(k) !== 'write') { this.stop('idle'); return }
     this._answered = false
@@ -1939,7 +1941,7 @@ class Component extends DCLogic {
     const [k, t = 0] = (this.plan() && [].concat(this.scenes()[window.__desk].first || [])) || []
     if (!k || !this.has(k)) return
     const el = this.clipEl(k), t0 = performance.now()
-    this._cur = k; this.planLog(k)
+    this._cur = k; this.planLog(k); this._idling = this.plan().idle.includes(k)
     el.muted = !this.st().loud
     el.style.transitionDuration = '0s'; el.style.opacity = '0'
     el.style.zIndex = String(this._z = (this._z || 1) + 1)
@@ -1953,17 +1955,24 @@ class Component extends DCLogic {
     show()
   }
   planLog(k) { (this._plog = this._plog || []).push(this.base(k)); if (this._plog.length > 60) this._plog.shift() }
+  // 没人找它：每次进场景先照 scenes.js 里 idle 的顺序播一轮，之后随机。开场已经放过第一个的，从第二个起
+  idlePick() {
+    const L = this.plan().idle, f = [].concat(this.scenes()[window.__desk].first || [])[0]
+    if (this._idleN == null) { this._idleN = f === L[0] ? 1 : 0; this._lastIdle = f || '' }
+    while (this._idleN < L.length && !this.has(L[this._idleN])) this._idleN += 1
+    return this._lastIdle = this._idleN < L.length ? L[this._idleN++] : this.pick(L, this._lastIdle)
+  }
   planIdle() {
     if (this.timers().idle || this.base(this.cur()) !== 'write' || this.planQ().length || !this.planOpt().idle || !this.plan().idle.length) return
     this.timers().idle = setTimeout(() => {
       this.timers().idle = null
       if (this.page() !== 'home' || this.st().chat || document.hidden) { this.planIdle(); return }
-      if (this.base(this.cur()) === 'write' && !this.planQ().length) this.planPush(this._lastIdle = this.pick(this.plan().idle, this._lastIdle))
+      if (this.base(this.cur()) === 'write' && !this.planQ().length) this.planPush(this.idlePick() + '@idle')
     }, this.planOpt().idle * 1000)
   }
   planState() {
     const v = this.clipEl(this.cur())
-    return { ready: Boolean(this._vready && this.plan()), cur: this.base(this.cur()), left: v && isFinite(v.duration) ? Math.max(0, v.duration - v.currentTime) : 0, queue: this.planQ().slice(), soon: Boolean(this.timers().cut), gone: this.planGone(), log: this._plog || [] }
+    return { ready: Boolean(this._vready && this.plan()), cur: this.base(this.cur()), idle: this._idling, left: v && isFinite(v.duration) ? Math.max(0, v.duration - v.currentTime) : 0, queue: this.planQ().slice(), soon: Boolean(this.timers().cut), gone: this.planGone(), log: this._plog || [] }
   }
   armIdle() {
     this.stop('idle')
