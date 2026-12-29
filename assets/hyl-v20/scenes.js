@@ -54,7 +54,7 @@
     v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/read.mp4?v=3'
     ;['02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17'].forEach(n => { v['n' + n] = f(n) })
     v.n04 = '../assets/hyl-read-r01/' + codec + '/04.mp4?v=2'   // 12-29 张嘴换成定稿表情的嘴
-    v.n05 = '../assets/hyl-read-r01/' + codec + '/05.mp4?v=4'   // 12-29 笑剪短，笑完边收嘴边睁眼
+    v.n05 = '../assets/hyl-read-r01/' + codec + '/05.mp4?v=5'   // 12-29 笑剪短，笑完嘴慢慢合、眼睛直接切
     v['n07~'] = f('07'); v['n15~'] = f('15')
     return v
   }
