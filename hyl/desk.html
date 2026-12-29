@@ -87,6 +87,10 @@ const SET = {
     name: { n02:'02 望烤炉', n03:'03 闻面团打喷嚏', n04:'04 伸懒腰', n05:'05 戳面团', n06:'06 收到消息', n07:'07 思考中', n08:'08 拍面团', n09:'09 挥小锅铲', n10:'10 擀面杖', n11:'11 晃正厨师帽', n12:'12 犯困掉帽子', n13:'13 任务催促', n14:'14 提醒到点', n15:'15 空镜', n16:'16 离开', n17:'17 回来' },
     list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
   },
+  read: {
+    name: { n02:'02 望窗外', n03:'03 打瞌睡眼镜滑落', n04:'04 伸懒腰', n05:'05 看书发笑', n06:'06 收到消息', n07:'07 思考中', n08:'08 翻页点头', n09:'09 举书偷看', n10:'10 星星眼看懂了', n11:'11 推眼镜点头', n12:'12 盖书睡觉', n13:'13 任务催促', n14:'14 提醒到点', n15:'15 空镜', n16:'16 离开', n17:'17 回来' },
+    list: { 没人找它: ['n02','n03','n04','n05'], 消息和思考: ['n06','n07'], 通用回应: ['n08','n09','n10','n11'], 特殊行为: ['n12'], 提醒: ['n13','n14'], 离开和回来: ['n16','n15','n17'] }
+  },
   office: {
     name: { n02:'02 望窗外', n03:'03 打瞌睡', n04:'04 伸懒腰', n05:'05 收到消息', n06:'06 思考中', n07:'07 叼吐司打字', n08:'08 举吐司欢呼', n09:'09 滑触控板', n10:'10 递吐司', n11:'11 摸鱼', n12:'12 任务催促', n13:'13 提醒到点', n14:'14 空镜', n15:'15 离开', n16:'16 回来' },
     list: { 没人找它: ['n02','n03','n04'], 消息和思考: ['n05','n06'], 通用回应: ['n07','n08','n09','n10'], 特殊行为: ['n11'], 提醒: ['n12','n13'], 离开和回来: ['n15','n14','n16'] }
@@ -154,7 +158,7 @@ function lists(k) {
     box.append(h, g)
   })
 }
-// 换场景，名字是咪的名字。书桌、厨房、阁楼、面包房、工位以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
+// 换场景，名字是咪的名字。书桌、厨房、阁楼、面包房、工位、窗边以外目前只有待机：菜单只留场景，画面里的界面点了也没反应（补了视频再放开，见 scenes.js 的 quiet）
 const SCENE = { desk: '默认咪', kitchen: '喝水咪', chef: '厨师咪', office: '打工咪', read: '读书咪', crib: '宝宝咪', bath: '洗澡咪', loft: '睡觉咪' }
 Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
 let want = 'desk'
@@ -162,7 +166,7 @@ function go(k) {
   const c = cat()
   if (!c || k === want) return
   want = k; quiet()
-  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1228g&scene=' + k
+  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1229a&scene=' + k
 }
 function quiet() {
   const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
@@ -204,7 +208,7 @@ setInterval(() => {
   $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
   document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
 }, 150)
-frame.src = 'Cab2HomeV20.dc.html?v=1228g&scene=desk'
+frame.src = 'Cab2HomeV20.dc.html?v=1229a&scene=desk'
 </script>
 </body>
 </html>
