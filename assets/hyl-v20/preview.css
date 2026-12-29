@@ -49,3 +49,5 @@ html[data-room=office] .h2-bubs{margin-bottom:16px}
 html[data-room=chef] .h2-bubs{margin-bottom:54px}
 /* 厨师咪的通知条从右边的烤炉弹出来，尖角在右下 */
 html[data-room=chef] .desk-note{translate:-100% 0;transform-origin:right bottom;border-radius:16px 16px 4px 16px}
+/* 宝宝咪的通知条从小黄鸭下面弹出来，尖角在左上，对着小黄鸭 */
+html[data-room=crib] .desk-note{transform-origin:left top;border-radius:4px 16px 16px 16px}
