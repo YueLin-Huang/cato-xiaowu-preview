@@ -53,6 +53,7 @@
     const v = {}, f = n => '../assets/hyl-read-r01/' + codec + '/' + n + '.mp4?v=1'
     v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/read.mp4?v=3'
     ;['02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17'].forEach(n => { v['n' + n] = f(n) })
+    v.n05 = '../assets/hyl-read-r01/' + codec + '/05.mp4?v=2'   // 12-29 笑剪短，7.5 秒
     v['n07~'] = f('07'); v['n15~'] = f('15')
     return v
   }
