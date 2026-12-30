@@ -63,8 +63,8 @@
   }
   // 婴儿床：编号是《动画交互》婴儿床分表的行号，write 是 01 默认待机
   function cribClips() {
-    const v = {}, f = n => '../assets/hyl-crib-r01/' + codec + '/' + n + '.mp4?v=1'
-    v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/crib.mp4?v=2'
+    const v = {}, f = n => '../assets/hyl-crib-r01/' + codec + '/' + n + '.mp4?v=2'
+    v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/crib.mp4?v=3'
     ;['02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17'].forEach(n => { v['n' + n] = f(n) })
     v['n07~'] = f('07'); v['n15~'] = f('15')
     return v
@@ -244,7 +244,7 @@
       fix: { n04: [1.001,0.9999,-0.2,0.2], n08: [1.0004,0.9999,0,-0.1] }
     },
     crib: {
-      ...idle('crib', '宝宝咪', .514, .545, '?v=2'),
+      ...idle('crib', '宝宝咪', .514, .545, '?v=3'),
       quiet: false,
       v: cribClips(),
       // n12 闹脾气是特殊行为，不会自己出现，只在菜单里点
