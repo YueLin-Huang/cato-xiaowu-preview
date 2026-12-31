@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>CATO 专注小屋 · 预览</title>
+<style>
+/* hyl 的专注小屋预览：上下滑（或点右边的点、键盘 ↑↓）切换场景；场景、图和视频都读 assets/hyl-focus/list.json */
+:root{--ink:#eef1f6;--mute:rgba(238,241,246,.62);--glass:rgba(20,26,40,.42);--line:rgba(255,255,255,.14);--lamp:#f3b963}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow:hidden;touch-action:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#frame{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#000}
+@media (max-aspect-ratio:9/16){#frame{width:100%;height:100%;aspect-ratio:auto}} /* 手机竖屏：铺满全屏，左右略裁 */
+.layer{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.layer.on{opacity:1}
+.layer video{opacity:0;transition:opacity .6s ease}.layer video.on{opacity:1}
+.layer video,.layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;display:flex;align-items:center;gap:8px;z-index:6}
+.chip{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.chip b{font-weight:600}.chip i{font-style:normal;color:var(--mute);margin-left:6px}
+#dots{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;z-index:3}
+#dots button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(255,255,255,.3)}
+#dots button.on{background:var(--ink);height:18px;border-radius:5px}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:0 0 calc(env(safe-area-inset-bottom) + 34px);display:flex;justify-content:center;gap:22px;z-index:3}
+.bar button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.bar button svg{width:20px;height:20px}.bar button.on{border-color:rgba(243,185,99,.7);color:var(--lamp)}
+.lbl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 96px);text-align:center;font-size:12.5px;color:var(--mute);z-index:3}
+#start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,7,12,.55);backdrop-filter:blur(2px);text-align:center;padding:24px;cursor:pointer}
+#start b{font-size:20px;font-weight:600}#start span{color:var(--mute);font-size:14px}
+#start.hide{display:none}
+#start.loading{cursor:default}
+.pbar{width:min(62%,240px);height:3px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--lamp);transition:width .25s}
+#start:not(.loading) .pbar{display:none}
+@media (prefers-reduced-motion:reduce){.layer{transition:none}}
+.bar button[hidden]{display:none}
+/* 场景图：右上角入口 → 网格 → 点开看大图（左右滑） */
+.top{justify-content:space-between}
+#galBtn{cursor:pointer;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px}
+#gal{position:absolute;inset:0;z-index:8;background:#07090e;display:none;flex-direction:column}
+#gal.on{display:flex}
+#gal header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+#gal header b{font-size:16px;font-weight:600}#gal header span{color:var(--mute);font-size:12px;margin-left:8px}
+#gal header button,#view button{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px}
+#grid{flex:1;min-height:0;align-content:start;grid-auto-rows:max-content;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px calc(env(safe-area-inset-bottom) + 20px);touch-action:pan-y}
+#grid figure{position:relative;border-radius:10px;overflow:hidden;background:#111;aspect-ratio:9/16;cursor:pointer}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+#view{position:absolute;inset:0;z-index:9;background:#000;display:none}
+#view.on{display:block}
+#view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#view .vt{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;z-index:2}
+#view .cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);text-align:center;font-size:13px;color:var(--mute);z-index:2}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <div id="layers"></div>
+  <div class="top"><span class="chip"><b id="name">专注小屋</b><i id="tag"></i></span><button class="chip" id="galBtn">场景图</button></div>
+  <div id="gal"><header><div><b>和咪一起去旅行</b><span id="galN"></span></div><button id="galClose">回到场景</button></header><div id="grid"></div></div>
+  <div id="view"><div class="vt"><span class="chip" id="viewN"></span><button id="viewClose">关闭</button></div><img id="viewImg" alt=""><p class="cap">左右滑动看下一张</p></div>
+  <div id="dots" aria-label="切换场景"></div>
+  <p class="lbl" id="hint">上下滑动切换场景</p>
+  <div class="bar">
+    <button id="play" aria-label="暂停"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+  </div>
+  <div id="start" class="loading"><b id="startT">正在加载 0%</b><div class="pbar"><i id="pfill"></i></div><span id="startS">第一个场景加载好就能进</span></div>
+</div></div>
+<script type="module">
+// 加视频：文件放 assets/hyl-focus/av1/<k>.mp4 和 hevc/<k>.mp4，list.json 里那一条的 v 写上版本号；v 为空就只显示图片
+const B = '../assets/hyl-focus/', $ = id => document.getElementById(id);
+const S = await (await fetch(B + 'list.json?t=' + Date.now())).json();
+const big = s => B + s.k + '.jpg', small = s => B + s.k + '_t.jpg';
+const clips = s => [['av1', 'av01.0.12M.10'], ['hevc', 'hvc1.2.4.L153.B0']].map(([d, c]) => `<source src="${B}${d}/${s.k}.mp4?v=${s.v}" type='video/mp4; codecs="${c}"'>`).join('');
+const start = $('start'), gal = $('gal'), grid = $('grid'), view = $('view'), vimg = $('viewImg'), dots = $('dots');
+const PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>', PLAY = '<path d="M8 5.5v13l11-6.5z"/>';
+let cur = -1, playing = true, ready = false, galOpen = false, gi = 0;
+const hash = h => { try{ history.replaceState(null, '', '#' + h) }catch(e){} };
+
+const L = S.map((s, i) => {
+  const d = document.createElement('div'); d.className = 'layer'; $('layers').appendChild(d);
+  const b = document.createElement('button'); b.setAttribute('aria-label', s.name); b.onclick = () => go(i); dots.appendChild(b);
+  return d;
+});
+function load(i){  // 只留当前和上下相邻的场景，手机内存够用
+  const d = L[i], s = S[i]; if (d.firstChild) return;
+  d.innerHTML = `<img src="${small(s)}" alt="${s.name}"><img src="${big(s)}" alt="">` + (s.v ? `<video muted playsinline loop preload="auto">${clips(s)}</video>` : '');
+  const v = d.querySelector('video'); if (v) v.onplaying = () => v.classList.add('on');
+}
+function unload(i){ const v = L[i].querySelector('video'); if (v){ v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); } L[i].innerHTML = ''; }
+function sync(){ L.forEach((d, i) => { const v = d.querySelector('video'); if (!v) return; if (i === cur && playing && ready && !galOpen) v.play().catch(() => {}); else v.pause(); }); }
+function go(i){
+  i = (i + S.length) % S.length; if (i === cur) return;
+  cur = i;
+  const near = [i, (i + 1) % S.length, (i - 1 + S.length) % S.length]; near.forEach(load);
+  L.forEach((l, j) => { l.classList.toggle('on', j === i); dots.children[j].classList.toggle('on', j === i); });
+  $('name').textContent = S[i].name; $('tag').textContent = S[i].tag; $('play').hidden = !S[i].v;
+  if (!galOpen) hash(S[i].k);
+  sync();
+  setTimeout(() => { if (cur === i) L.forEach((d, j) => { if (!near.includes(j) && d.firstChild) unload(j); }); }, 1000);  // 等淡出完再收
+}
+$('play').onclick = () => { playing = !playing; $('playIcon').innerHTML = playing ? PAUSE : PLAY; $('play').setAttribute('aria-label', playing ? '暂停' : '播放'); sync(); };
+
+// 进场：第一个场景的图下载好就能点
+async function enter(){
+  try{
+    const r = await fetch(big(S[cur])), len = +r.headers.get('content-length'), rd = r.body.getReader(); let got = 0;
+    for(;;){ const {done, value} = await rd.read(); if (done) break; got += value.length; const p = len ? Math.min(100, Math.round(100 * got / len)) : 50; $('pfill').style.width = p + '%'; $('startT').textContent = '正在加载 ' + p + '%'; }
+  }catch(e){}
+  ready = true; start.classList.remove('loading'); $('startT').textContent = '轻点开始'; $('startS').textContent = '上下滑动切换场景'; sync();
+}
+start.onclick = () => { if (ready) start.classList.add('hide'); };
+
+let y0 = null, lastWheel = 0;
+const locked = () => galOpen || !start.classList.contains('hide');
+addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, {passive:true});
+addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (!locked() && Math.abs(dy) > 50) go(cur + (dy < 0 ? 1 : -1)); });
+addEventListener('wheel', e => { if (locked()) return; const n = Date.now(); if (Math.abs(e.deltaY) > 30 && n - lastWheel > 900){ lastWheel = n; go(cur + (e.deltaY > 0 ? 1 : -1)); } }, {passive:true});
+
+// 场景图：网格 → 点开看大图（左右滑）
+$('galN').textContent = S.length + ' 张';
+function openGal(){
+  galOpen = true; gal.classList.add('on'); hash('gallery'); sync();
+  if (!grid.firstChild){
+    grid.innerHTML = S.map(s => `<figure><img loading="lazy" src="${small(s)}" alt="${s.name}"><figcaption>${s.name}</figcaption></figure>`).join('');
+    [...grid.children].forEach((f, i) => f.onclick = () => openView(i));
+  }
+}
+function closeGal(){ galOpen = false; gal.classList.remove('on'); view.classList.remove('on'); hash(S[cur].k); sync(); }
+function openView(i){
+  gi = (i + S.length) % S.length; const my = gi, im = new Image();
+  vimg.src = small(S[gi]); im.onload = () => { if (gi === my) vimg.src = im.src; }; im.src = big(S[gi]);
+  $('viewN').textContent = S[gi].name + ' · ' + (gi + 1) + '/' + S.length; view.classList.add('on');
+}
+$('galBtn').onclick = openGal; $('galClose').onclick = closeGal; $('viewClose').onclick = () => view.classList.remove('on');
+let vx = null;
+view.addEventListener('touchstart', e => { vx = e.touches[0].clientX }, {passive:true});
+view.addEventListener('touchend', e => { if (vx === null) return; const dx = e.changedTouches[0].clientX - vx; vx = null; if (Math.abs(dx) > 40) openView(gi + (dx < 0 ? 1 : -1)); });
+addEventListener('keydown', e => {
+  if (view.classList.contains('on')){ if (e.key === 'ArrowRight') openView(gi + 1); if (e.key === 'ArrowLeft') openView(gi - 1); if (e.key === 'Escape') view.classList.remove('on'); return; }
+  if (galOpen){ if (e.key === 'Escape') closeGal(); return; }
+  if (locked()) return; if (e.key === 'ArrowDown') go(cur + 1); if (e.key === 'ArrowUp') go(cur - 1);
+});
+
+const h = location.hash.slice(1);
+if (h === 'gallery') openGal();
+go(Math.max(0, S.findIndex(s => s.k === h)));
+enter();
+setTimeout(() => $('hint').style.opacity = 0, 6000);
+</script>
+</body>
+</html>
