@@ -47,6 +47,8 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 #grid figure{position:relative;border-radius:10px;overflow:hidden;background:#111;aspect-ratio:9/16;cursor:pointer}
 #grid img{width:100%;height:100%;object-fit:cover;display:block}
 #grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;font-size:12px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+#grid .nov img{filter:brightness(.4)}
+#grid .nov::after{content:'无视频';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:600;letter-spacing:.08em}
 #view{position:absolute;inset:0;z-index:9;background:#000;display:none}
 #view.on{display:block}
 #view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -71,7 +73,7 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 <script type="module">
 // 加视频：文件放 assets/hyl-focus/av1/<k>.mp4 和 hevc/<k>.mp4，list.json 里那一条的 v 写上版本号；声音放 snd/，用 放声音.py；v 为空的不进首页，只在场景图里看
 const B = '../assets/hyl-focus/', $ = id => document.getElementById(id);
-const S = await (await fetch(B + 'list.json?t=' + Date.now())).json();
+const S = (await (await fetch(B + 'list.json?t=' + Date.now())).json()).sort((a, b) => !a.v - !b.v);  // 场景图里有视频的在前，没视频的调暗排在下面
 const H = S.filter(s => s.v);  // 首页只放有视频的场景；没视频的只在场景图里看
 const big = s => B + s.k + '.jpg', small = s => B + s.k + '_t.jpg';
 const clips = s => [['av1', 'av01.0.12M.10'], ['hevc', 'hvc1.2.4.L153.B0']].map(([d, c]) => `<source src="${B}${d}/${s.k}.mp4?v=${s.v}" type='video/mp4; codecs="${c}"'>`).join('');
@@ -164,7 +166,7 @@ $('galN').textContent = S.length + ' 张';
 function openGal(){
   galOpen = true; gal.classList.add('on'); hash('gallery'); sync();
   if (!grid.firstChild){
-    grid.innerHTML = S.map(s => `<figure><img loading="lazy" src="${small(s)}" alt="${s.name}"><figcaption>${s.name}</figcaption></figure>`).join('');
+    grid.innerHTML = S.map(s => `<figure${s.v ? '' : ' class="nov"'}><img loading="lazy" src="${small(s)}" alt="${s.name}"><figcaption>${s.name}</figcaption></figure>`).join('');
     [...grid.children].forEach((f, i) => f.onclick = () => S[i].v ? pick(H.indexOf(S[i])) : openView(i));
   }
 }
