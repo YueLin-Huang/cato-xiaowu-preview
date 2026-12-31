@@ -8,7 +8,6 @@
 {"k": "camper", "name": "露营车", "tag": "睡觉咪 · 山间晨雾", "v": null},
 {"k": "snowdome", "name": "雪山玻璃屋", "tag": "睡觉咪 · 极光", "v": "98015479", "snd": {"v": "2b373ddd", "len": 66.0}},
 {"k": "autumn", "name": "秋天小屋", "tag": "读书咪 · 落叶", "v": null},
-{"k": "greenhouse", "name": "玻璃花房", "tag": "读书咪 · 下雨", "v": null},
 {"k": "library", "name": "图书馆", "tag": "读书咪 · 夜里", "v": "4b21deae"},
 {"k": "train", "name": "白天火车", "tag": "上班咪 · 窗外的田野", "v": null},
 {"k": "seahouse", "name": "海边民宿", "tag": "上班咪 · 傍晚", "v": null},
