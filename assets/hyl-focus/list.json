@@ -1,8 +1,8 @@
 [
 {"k": "town", "name": "蓝调小镇", "tag": "默认咪 · 入夜的海边小镇", "v": "774f7f0b"},
 {"k": "picnic", "name": "山坡野餐", "tag": "默认咪 · 日落", "v": null},
-{"k": "tent", "name": "湖边帐篷", "tag": "默认咪 · 清晨薄雾", "v": null},
-{"k": "laundry1", "name": "露台晾床单 1", "tag": "默认咪 · 日落", "v": null},
+{"k": "tent", "name": "湖边帐篷", "tag": "默认咪 · 清晨薄雾", "v": "35fb3920"},
+{"k": "laundry1", "name": "露台晾床单 1", "tag": "默认咪 · 日落", "v": "340a584b"},
 {"k": "laundry2", "name": "露台晾床单 2", "tag": "默认咪 · 柔一点的日落", "v": null},
 {"k": "glasshouse", "name": "雨天花房", "tag": "默认咪 · 下雨", "v": "aaf6ac97"},
 {"k": "plane", "name": "夜航飞机", "tag": "睡觉咪 · 云层上面", "v": null},
@@ -14,13 +14,13 @@
 {"k": "train", "name": "白天火车", "tag": "上班咪 · 窗外的田野", "v": null},
 {"k": "seahouse", "name": "海边民宿", "tag": "上班咪 · 傍晚", "v": null},
 {"k": "airport", "name": "候机厅", "tag": "上班咪 · 下雪", "v": "6a7a86ad"},
-{"k": "porch", "name": "夏天外廊", "tag": "喝水咪 · 雨后", "v": null},
+{"k": "porch", "name": "田野外廊", "tag": "喝水咪 · 雨后", "v": "bf3c202c"},
 {"k": "beachbar", "name": "海边冰饮店", "tag": "喝水咪 · 日落", "v": null},
 {"k": "aquarium", "name": "水族馆", "tag": "宝宝咪 · 水母", "v": null},
 {"k": "car", "name": "汽车后座", "tag": "宝宝咪 · 夜路", "v": null},
 {"k": "carousel", "name": "旋转木马", "tag": "宝宝咪 · 入夜的游乐园", "v": null},
 {"k": "ramen", "name": "雨夜拉面摊", "tag": "厨师咪 · 下雨", "v": "ab441ec4"},
 {"k": "stew", "name": "木屋炖汤", "tag": "厨师咪 · 山里起雾", "v": null},
-{"k": "onsen", "name": "雪天温泉", "tag": "洗澡咪 · 雪后", "v": null},
+{"k": "onsen", "name": "秋天温泉", "tag": "洗澡咪 · 红叶", "v": "a15987e2"},
 {"k": "bamboo", "name": "竹林木桶", "tag": "洗澡咪 · 下雨", "v": null}
 ]
