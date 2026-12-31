@@ -12,7 +12,7 @@
 {"k": "library", "name": "图书馆", "tag": "读书咪 · 夜里", "v": null},
 {"k": "train", "name": "白天火车", "tag": "上班咪 · 窗外的田野", "v": null},
 {"k": "seahouse", "name": "海边民宿", "tag": "上班咪 · 傍晚", "v": null},
-{"k": "airport", "name": "候机厅", "tag": "上班咪 · 下雪", "v": "6a7a86ad", "snd": {"v": "d59a7f12", "len": 77.0, "fx": "4a88e898"}},
+{"k": "airport", "name": "候机厅", "tag": "上班咪 · 下雪", "v": "6a31bfab", "snd": {"v": "d59a7f12", "len": 77.0, "fx": "4a88e898"}},
 {"k": "porch", "name": "田野外廊", "tag": "喝水咪 · 雨后", "v": "c3ae110c"},
 {"k": "beachbar", "name": "海边冰饮店", "tag": "喝水咪 · 日落", "v": null},
 {"k": "aquarium", "name": "水族馆", "tag": "宝宝咪 · 水母", "v": null},
