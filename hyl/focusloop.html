@@ -35,7 +35,6 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 .pbar i{display:block;height:100%;width:0;background:var(--lamp);transition:width .25s}
 #start:not(.loading) .pbar{display:none}
 @media (prefers-reduced-motion:reduce){.layer{transition:none}}
-.bar button[hidden]{display:none}
 /* 场景图：右上角入口 → 网格 → 有视频的回首页播放，没视频的看大图（左右滑） */
 .top{justify-content:space-between}
 #galBtn{cursor:pointer;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px}
@@ -69,9 +68,10 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
   <div id="start" class="loading"><b id="startT">正在加载 0%</b><div class="pbar"><i id="pfill"></i></div><span id="startS">第一个场景加载好就能进</span></div>
 </div></div>
 <script type="module">
-// 加视频：文件放 assets/hyl-focus/av1/<k>.mp4 和 hevc/<k>.mp4，list.json 里那一条的 v 写上版本号；v 为空就只显示图片
+// 加视频：文件放 assets/hyl-focus/av1/<k>.mp4 和 hevc/<k>.mp4，list.json 里那一条的 v 写上版本号；v 为空的不进首页，只在场景图里看
 const B = '../assets/hyl-focus/', $ = id => document.getElementById(id);
 const S = await (await fetch(B + 'list.json?t=' + Date.now())).json();
+const H = S.filter(s => s.v);  // 首页只放有视频的场景；没视频的只在场景图里看
 const big = s => B + s.k + '.jpg', small = s => B + s.k + '_t.jpg';
 const clips = s => [['av1', 'av01.0.12M.10'], ['hevc', 'hvc1.2.4.L153.B0']].map(([d, c]) => `<source src="${B}${d}/${s.k}.mp4?v=${s.v}" type='video/mp4; codecs="${c}"'>`).join('');
 const start = $('start'), gal = $('gal'), grid = $('grid'), view = $('view'), vimg = $('viewImg'), dots = $('dots');
@@ -79,25 +79,25 @@ const PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y=
 let cur = -1, playing = true, ready = false, galOpen = false, gi = 0;
 const hash = h => { try{ history.replaceState(null, '', '#' + h) }catch(e){} };
 
-const L = S.map((s, i) => {
+const L = H.map((s, i) => {
   const d = document.createElement('div'); d.className = 'layer'; $('layers').appendChild(d);
   const b = document.createElement('button'); b.setAttribute('aria-label', s.name); b.onclick = () => go(i); dots.appendChild(b);
   return d;
 });
 function load(i){  // 只留当前和上下相邻的场景，手机内存够用
-  const d = L[i], s = S[i]; if (d.firstChild) return;
-  d.innerHTML = `<img src="${small(s)}" alt="${s.name}"><img src="${big(s)}" alt="">` + (s.v ? `<video muted playsinline loop preload="auto">${clips(s)}</video>` : '');
+  const d = L[i], s = H[i]; if (d.firstChild) return;
+  d.innerHTML = `<img src="${small(s)}" alt="${s.name}"><img src="${big(s)}" alt="">` + `<video muted playsinline loop preload="auto">${clips(s)}</video>`;
   const v = d.querySelector('video'); if (v) v.onplaying = () => v.classList.add('on');
 }
 function unload(i){ const v = L[i].querySelector('video'); if (v){ v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); } L[i].innerHTML = ''; }
 function sync(){ L.forEach((d, i) => { const v = d.querySelector('video'); if (!v) return; if (i === cur && playing && ready && !galOpen) v.play().catch(() => {}); else v.pause(); }); }
 function go(i){
-  i = (i + S.length) % S.length; if (i === cur) return;
+  i = (i + H.length) % H.length; if (i === cur) return;
   cur = i;
-  const near = [i, (i + 1) % S.length, (i - 1 + S.length) % S.length]; near.forEach(load);
+  const near = [i, (i + 1) % H.length, (i - 1 + H.length) % H.length]; near.forEach(load);
   L.forEach((l, j) => { l.classList.toggle('on', j === i); dots.children[j].classList.toggle('on', j === i); });
-  $('name').textContent = S[i].name; $('tag').textContent = S[i].tag; $('play').hidden = !S[i].v;
-  if (!galOpen) hash(S[i].k);
+  $('name').textContent = H[i].name; $('tag').textContent = H[i].tag;
+  if (!galOpen) hash(H[i].k);
   sync();
   setTimeout(() => { if (cur === i) L.forEach((d, j) => { if (!near.includes(j) && d.firstChild) unload(j); }); }, 1000);  // 等淡出完再收
 }
@@ -106,7 +106,7 @@ $('play').onclick = () => { playing = !playing; $('playIcon').innerHTML = playin
 // 进场：第一个场景的图下载好就能点
 async function enter(){
   try{
-    const r = await fetch(big(S[cur])), len = +r.headers.get('content-length'), rd = r.body.getReader(); let got = 0;
+    const r = await fetch(big(H[cur])), len = +r.headers.get('content-length'), rd = r.body.getReader(); let got = 0;
     for(;;){ const {done, value} = await rd.read(); if (done) break; got += value.length; const p = len ? Math.min(100, Math.round(100 * got / len)) : 50; $('pfill').style.width = p + '%'; $('startT').textContent = '正在加载 ' + p + '%'; }
   }catch(e){}
   ready = true; start.classList.remove('loading'); $('startT').textContent = '轻点开始'; $('startS').textContent = '上下滑动切换场景'; sync();
@@ -125,10 +125,10 @@ function openGal(){
   galOpen = true; gal.classList.add('on'); hash('gallery'); sync();
   if (!grid.firstChild){
     grid.innerHTML = S.map(s => `<figure><img loading="lazy" src="${small(s)}" alt="${s.name}"><figcaption>${s.name}</figcaption></figure>`).join('');
-    [...grid.children].forEach((f, i) => f.onclick = () => S[i].v ? pick(i) : openView(i));
+    [...grid.children].forEach((f, i) => f.onclick = () => S[i].v ? pick(H.indexOf(S[i])) : openView(i));
   }
 }
-function closeGal(){ galOpen = false; gal.classList.remove('on'); view.classList.remove('on'); hash(S[cur].k); sync(); }
+function closeGal(){ galOpen = false; gal.classList.remove('on'); view.classList.remove('on'); hash(H[cur].k); sync(); }
 function pick(i){ ready = true; start.classList.add('hide'); go(i); if (!playing) $('play').click(); closeGal(); }  // 有视频的场景：选了图就回首页播放它的循环
 function openView(i){
   gi = (i + S.length) % S.length; const my = gi, im = new Image();
@@ -147,7 +147,7 @@ addEventListener('keydown', e => {
 
 const h = location.hash.slice(1);
 if (h === 'gallery') openGal();
-go(Math.max(0, S.findIndex(s => s.k === h)));
+go(Math.max(0, H.findIndex(s => s.k === h)));
 enter();
 setTimeout(() => $('hint').style.opacity = 0, 6000);
 </script>
