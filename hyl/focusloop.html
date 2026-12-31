@@ -25,7 +25,7 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 #dots button.on{background:var(--ink);height:18px;border-radius:5px}
 .bar{position:absolute;left:0;right:0;bottom:0;padding:0 0 calc(env(safe-area-inset-bottom) + 34px);display:flex;justify-content:center;gap:22px;z-index:3}
 .bar button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);display:flex;align-items:center;justify-content:center}
-.bar button svg{width:20px;height:20px}.bar button.on{border-color:rgba(243,185,99,.7);color:var(--lamp)}
+.bar button svg{width:20px;height:20px}.bar button[hidden]{display:none}.bar button.on{border-color:rgba(243,185,99,.7);color:var(--lamp)}
 .lbl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 96px);text-align:center;font-size:12.5px;color:var(--mute);z-index:3}
 #start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,7,12,.55);backdrop-filter:blur(2px);text-align:center;padding:24px;cursor:pointer}
 #start b{font-size:20px;font-weight:600}#start span{color:var(--mute);font-size:14px}
@@ -64,11 +64,12 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
   <p class="lbl" id="hint">上下滑动切换场景</p>
   <div class="bar">
     <button id="play" aria-label="暂停"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+    <button id="snd" class="on" aria-label="关掉声音" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path id="sndIcon" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
   </div>
   <div id="start" class="loading"><b id="startT">正在加载 0%</b><div class="pbar"><i id="pfill"></i></div><span id="startS">第一个场景加载好就能进</span></div>
 </div></div>
 <script type="module">
-// 加视频：文件放 assets/hyl-focus/av1/<k>.mp4 和 hevc/<k>.mp4，list.json 里那一条的 v 写上版本号；v 为空的不进首页，只在场景图里看
+// 加视频：文件放 assets/hyl-focus/av1/<k>.mp4 和 hevc/<k>.mp4，list.json 里那一条的 v 写上版本号；声音放 snd/，用 放声音.py；v 为空的不进首页，只在场景图里看
 const B = '../assets/hyl-focus/', $ = id => document.getElementById(id);
 const S = await (await fetch(B + 'list.json?t=' + Date.now())).json();
 const H = S.filter(s => s.v);  // 首页只放有视频的场景；没视频的只在场景图里看
@@ -84,13 +85,52 @@ const L = H.map((s, i) => {
   const b = document.createElement('button'); b.setAttribute('aria-label', s.name); b.onclick = () => go(i); dots.appendChild(b);
   return d;
 });
+// 声音：视频本身无声，白噪音单独循环。list.json 的 snd = {v 版本, len 一圈几秒, fx 小音效版本}；m4a 前后各多 1 秒，从第 1 秒起循环，接头才不断
+// fx（候机厅敲键盘）从视频第 0 秒算起，一直对着视频播到哪，偏了就重新对
+let ctx = null, amb = null, fx = null, soundOn = true;
+const bufs = {}, sfile = (s, f) => B + 'snd/' + f + '?v=' + (f.includes('_fx') ? s.snd.fx : s.snd.v);
+const raw = u => raw[u] = raw[u] || fetch(u).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).catch(e => { delete raw[u]; throw e; });
+const decode = u => bufs[u] = bufs[u] || raw(u).then(a => new Promise((ok, no) => ctx.decodeAudioData(a.slice(0), ok, no))).catch(e => { delete bufs[u]; throw e; });
+const files = s => s.snd ? [sfile(s, s.k + '.m4a'), ...(s.snd.fx ? [sfile(s, s.k + '_fx.wav')] : [])] : [];
+const want = () => playing && ready && !galOpen && soundOn && start.classList.contains('hide');
+function fade(g, v, t){ const n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(v, n + t); }
+function stopFx(){ if (fx){ try{ fx.src.stop() }catch(e){} fx = null; } }
+async function sound(){
+  $('snd').hidden = !H[cur].snd;
+  if (!start.classList.contains('hide')) return;
+  if (!ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try{ if (navigator.audioSession) navigator.audioSession.type = 'playback' }catch(e){} ctx = new C(); }  // playback：iPhone 静音键开着也能出声
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  const s = H[cur];
+  if (amb && amb.k !== s.k){ const o = amb; amb = null; stopFx(); fade(o.g, 0, 1.2); o.src.stop(ctx.currentTime + 1.3); }
+  if (!want()){ stopFx(); if (amb) fade(amb.g, 0, .5); return; }
+  if (!s.snd) return;
+  if (!amb){
+    let b, f; try{ [b, f] = await Promise.all(files(s).map(decode)); }catch(e){ return; }
+    if (H[cur] !== s || amb) return;  // 加载时已经划走了
+    const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; src.loop = true; src.loopStart = 1; src.loopEnd = 1 + s.snd.len;
+    g.gain.value = 0; src.connect(g).connect(ctx.destination); src.start(0, 1); amb = {k: s.k, src, g, f};
+  }
+  fade(amb.g, want() ? 1 : 0, 1.5);
+}
+(function follow(){  // 小音效跟着视频走
+  requestAnimationFrame(follow);
+  if (!amb || !amb.f || !want()) return;
+  const v = L[cur].querySelector('video'); if (!v || v.paused || v.seeking || v.readyState < 3) return stopFx();
+  const t = v.currentTime + (ctx.outputLatency || 0), at = fx ? fx.off + ctx.currentTime - fx.t0 : -9;
+  if (Math.abs(at - t) < .08) return;
+  stopFx(); if (t >= amb.f.duration) { fx = {src: {stop(){}}, off: t, t0: ctx.currentTime}; return; }
+  const src = ctx.createBufferSource(); src.buffer = amb.f; src.connect(amb.g); src.start(0, t); fx = {src, off: t, t0: ctx.currentTime};
+})();
+$('snd').onclick = () => { soundOn = !soundOn; $('snd').classList.toggle('on', soundOn); $('snd').setAttribute('aria-pressed', soundOn); $('snd').setAttribute('aria-label', soundOn ? '关掉声音' : '打开声音'); $('sndIcon').setAttribute('d', soundOn ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'); sound(); };
+
 function load(i){  // 只留当前和上下相邻的场景，手机内存够用
   const d = L[i], s = H[i]; if (d.firstChild) return;
   d.innerHTML = `<img src="${small(s)}" alt="${s.name}"><img src="${big(s)}" alt="">` + `<video muted playsinline loop preload="auto">${clips(s)}</video>`;
+  files(s).forEach(u => raw(u).catch(() => {}));
   const v = d.querySelector('video'); if (v) v.onplaying = () => v.classList.add('on');
 }
 function unload(i){ const v = L[i].querySelector('video'); if (v){ v.pause(); v.innerHTML = ''; v.removeAttribute('src'); v.load(); } L[i].innerHTML = ''; }
-function sync(){ L.forEach((d, i) => { const v = d.querySelector('video'); if (!v) return; if (i === cur && playing && ready && !galOpen) v.play().catch(() => {}); else v.pause(); }); }
+function sync(){ L.forEach((d, i) => { const v = d.querySelector('video'); if (!v) return; if (i === cur && playing && ready && !galOpen) v.play().catch(() => {}); else v.pause(); }); sound(); }
 function go(i){
   i = (i + H.length) % H.length; if (i === cur) return;
   cur = i;
@@ -109,9 +149,9 @@ async function enter(){
     const r = await fetch(big(H[cur])), len = +r.headers.get('content-length'), rd = r.body.getReader(); let got = 0;
     for(;;){ const {done, value} = await rd.read(); if (done) break; got += value.length; const p = len ? Math.min(100, Math.round(100 * got / len)) : 50; $('pfill').style.width = p + '%'; $('startT').textContent = '正在加载 ' + p + '%'; }
   }catch(e){}
-  ready = true; start.classList.remove('loading'); $('startT').textContent = '轻点开始'; $('startS').textContent = '上下滑动切换场景'; sync();
+  ready = true; start.classList.remove('loading'); $('startT').textContent = '轻点开始'; $('startS').textContent = '戴上耳机更好 · 上下滑动切换场景'; sync();
 }
-start.onclick = () => { if (ready) start.classList.add('hide'); };
+start.onclick = () => { if (ready){ start.classList.add('hide'); sound(); } };
 
 let y0 = null, lastWheel = 0;
 const locked = () => galOpen || !start.classList.contains('hide');
