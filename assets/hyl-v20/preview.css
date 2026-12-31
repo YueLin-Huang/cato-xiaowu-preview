@@ -16,7 +16,7 @@ html[data-room]:not([data-room=white]) .h2-glow{display:none}
 @media(prefers-reduced-motion:reduce){.desk-note,.desk-note.on{transform:none;transition:opacity .2s}}
 .h2 .sp{width:350px;max-height:calc(100% - 160px);display:grid;grid-template-columns:repeat(3,1fr);padding:15px;gap:14px 10px}
 .h2 .sp button,.h2 .sp i{width:100%}
-.h2 .sp i{height:140px}
+.h2 .sp i{height:122px}
 .h2 .sp b{font-size:14px}
 .h2 .sp .test-open,.h2 .sp .test-close{grid-column:1/-1;border-radius:15px;background:#e9dfea;color:#503655;min-height:44px;font-weight:600}
 .h2 .sp.test{grid-template-columns:1fr;gap:5px;color:#483548}
@@ -41,7 +41,7 @@ html[data-fill] .h2-fly{top:calc(50vh + 85px)}
 html[data-quiet] .h2-bubs,html[data-quiet] .desk-note,html[data-quiet] .desk-mark{visibility:hidden}
 
 /* 阁楼的猫小一点、低一点，气泡往下挪，离猫近些 */
-html[data-room=loft] .h2-bubs{margin-bottom:-24px}
+html[data-room=loft] .h2-bubs,html[data-room=loftdim] .h2-bubs{margin-bottom:-24px}
 /* 厨房的猫站在凳子上，气泡往上挪，别压住发条 */
 html[data-room=kitchen] .h2-bubs{margin-bottom:26px}
 html[data-room=office] .h2-bubs{margin-bottom:16px}

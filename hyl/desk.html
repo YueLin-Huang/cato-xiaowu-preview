@@ -168,14 +168,15 @@ function lists(k) {
   })
 }
 // 换场景，名字是咪的名字。只有待机的场景（scenes.js 里 quiet 的）：菜单只留场景，画面里的界面点了也没反应，补了视频再放开
-const SCENE = { desk: '默认咪', kitchen: '喝水咪', chef: '厨师咪', office: '打工咪', read: '读书咪', crib: '宝宝咪', bath: '洗澡咪', loft: '睡觉咪' }
+const SCENE = { desk: '默认咪', kitchen: '喝水咪', chef: '厨师咪', office: '打工咪', read: '读书咪', crib: '宝宝咪', bath: '洗澡咪', loft: '睡觉咪', loftdim: '睡觉咪（淡光版）' }
+SET.loftdim = SET.loft
 Object.keys(SCENE).forEach(k => { const b = document.createElement('button'); b.dataset.scene = k; b.textContent = SCENE[k]; $('#scenes').appendChild(b) })
 let want = 'desk'
 function go(k) {
   const c = cat()
   if (!c || k === want) return
   want = k; quiet()
-  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1230e&scene=' + k
+  if (c === seen && c.page() === 'home' && !c.st().chat) c.setScene(k, true); else frame.src = 'Cab2HomeV20.dc.html?v=1230f&scene=' + k
 }
 function quiet() {
   const s = cat() && frame.contentWindow.hylPreview?.scenes[want], q = s ? !s.plan || Boolean(s.quiet) : !SET[want]
@@ -217,7 +218,7 @@ setInterval(() => {
   $('#nxt').textContent = (n ? '接下来：' + s.queue.slice(0, 3).map(k => nameOf(k)).join('、') + (s.queue.length > 3 ? ' 等 ' + s.queue.length + ' 条' : '') : s.gone ? '咪不在，循环空镜' : root.classList.contains('quiet') ? '循环待机' : '放完回默认待机') + (s.soon ? '，马上接上' : '，还有 ' + s.left.toFixed(1) + ' 秒')
   document.querySelectorAll('button[data-k]').forEach(b => { b.classList.toggle('on', b.dataset.k === s.cur + (s.idle ? '@idle' : '')); b.classList.toggle('q', s.queue.includes(b.dataset.k)) })
 }, 150)
-frame.src = 'Cab2HomeV20.dc.html?v=1230e&scene=desk'
+frame.src = 'Cab2HomeV20.dc.html?v=1230f&scene=desk'
 </script>
 </body>
 </html>

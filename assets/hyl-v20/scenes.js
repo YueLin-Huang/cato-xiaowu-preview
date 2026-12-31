@@ -20,9 +20,10 @@
     return v
   }
   // 阁楼：编号是《动画交互》阁楼分表的行号，write 是 01 默认待机
-  function loftClips() {
-    const v = {}, f = n => '../assets/hyl-loft-r01/' + codec + '/' + n + '.mp4' + '?v=2'
-    v.write = v['write~'] = '../assets/hyl-idle/' + codec + '/loft.mp4?v=2'
+  // dim：淡光版，只有楼梯灯带压暗，其他和原版一样
+  function loftClips(dim) {
+    const v = {}, f = n => dim ? '../assets/hyl-loft-dim-r01/' + codec + '/' + n + '.mp4?v=1' : '../assets/hyl-loft-r01/' + codec + '/' + n + '.mp4' + '?v=2'
+    v.write = v['write~'] = dim ? f('01') : '../assets/hyl-idle/' + codec + '/loft.mp4?v=2'
     ;['02','03','04','05','06','07','08','09','10','11','12','13','14','15','16'].forEach(n => { v['n' + n] = f(n) })
     v['n07~'] = f('07'); v['n14~'] = f('14')
     return v
@@ -85,7 +86,7 @@
     const u = '../assets/hyl-idle/', w = u + codec + '/' + id + '.mp4' + r
     return { n, x, y, p: u + id + '.webp' + r, s: u + id + '-s.webp' + r, v: { write: w, 'write~': w }, plan: { idle: [] }, quiet: true }
   }
-  const scenes = {
+  const base = {
     desk: {
       ...scene('desk', '默认咪', .55, .455),
       p: '../assets/hyl-desk-r02/poster.webp?v=3', s: '../assets/hyl-desk-r02/poster-s.webp?v=3',
@@ -293,6 +294,12 @@
     white: { n: '原版演示', x: .55, y: .45, p: '../assets/house2-poster.jpg', s: '../assets/home/white-s.jpg',
       v: {write:'../assets/house2-write-hq.mp4', daze:'../assets/house2-daze-al.mp4', type:'../assets/house2-type2-al.mp4'} }
   }
+  // 睡觉咪淡光版：排在睡觉咪后面，只换视频、封面和垫底图，时间点、对齐、说的话都跟着原版走
+  const scenes = {}, dim = '../assets/hyl-loft-dim-r01/'
+  Object.keys(base).forEach(k => {
+    scenes[k] = base[k]
+    if (k === 'loft') scenes.loftdim = { ...base.loft, n: '睡觉咪（淡光版）', v: loftClips(true), p: dim + 'loft.webp?v=1', s: dim + 'loft-s.webp?v=1', under: dim + 'loft-bed.webp?v=1' }
+  })
   const query = new URLSearchParams(location.search)
   let key = query.get('scene')
   try { if (!key) key = localStorage.getItem('hyl-v20-scene') } catch {}
