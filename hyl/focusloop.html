@@ -36,7 +36,7 @@ html,body{height:100%;background:#05070c;color:var(--ink);font:15px/1.5 -apple-s
 #start:not(.loading) .pbar{display:none}
 @media (prefers-reduced-motion:reduce){.layer{transition:none}}
 .bar button[hidden]{display:none}
-/* 场景图：右上角入口 → 网格 → 点开看大图（左右滑） */
+/* 场景图：右上角入口 → 网格 → 有视频的回首页播放，没视频的看大图（左右滑） */
 .top{justify-content:space-between}
 #galBtn{cursor:pointer;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13px}
 #gal{position:absolute;inset:0;z-index:8;background:#07090e;display:none;flex-direction:column}
@@ -119,16 +119,17 @@ addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, {passive:true
 addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (!locked() && Math.abs(dy) > 50) go(cur + (dy < 0 ? 1 : -1)); });
 addEventListener('wheel', e => { if (locked()) return; const n = Date.now(); if (Math.abs(e.deltaY) > 30 && n - lastWheel > 900){ lastWheel = n; go(cur + (e.deltaY > 0 ? 1 : -1)); } }, {passive:true});
 
-// 场景图：网格 → 点开看大图（左右滑）
+// 场景图：网格 → 有视频的回首页播放，没视频的看大图（左右滑）
 $('galN').textContent = S.length + ' 张';
 function openGal(){
   galOpen = true; gal.classList.add('on'); hash('gallery'); sync();
   if (!grid.firstChild){
     grid.innerHTML = S.map(s => `<figure><img loading="lazy" src="${small(s)}" alt="${s.name}"><figcaption>${s.name}</figcaption></figure>`).join('');
-    [...grid.children].forEach((f, i) => f.onclick = () => openView(i));
+    [...grid.children].forEach((f, i) => f.onclick = () => S[i].v ? pick(i) : openView(i));
   }
 }
 function closeGal(){ galOpen = false; gal.classList.remove('on'); view.classList.remove('on'); hash(S[cur].k); sync(); }
+function pick(i){ ready = true; start.classList.add('hide'); go(i); if (!playing) $('play').click(); closeGal(); }  // 有视频的场景：选了图就回首页播放它的循环
 function openView(i){
   gi = (i + S.length) % S.length; const my = gi, im = new Image();
   vimg.src = small(S[gi]); im.onload = () => { if (gi === my) vimg.src = im.src; }; im.src = big(S[gi]);
